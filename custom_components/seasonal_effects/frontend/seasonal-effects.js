@@ -364,19 +364,43 @@
     </g>
     <circle cx="26" cy="53" r="4" fill="#222"/><circle cx="84" cy="53" r="4" fill="#222"/>`);
 
-  // Warm weer: ijscokar met parasol
+  // Warm weather: a retro ice-cream van with a big cone on the roof. Halfway it stops, opens its
+  // hatch and holds out a cone; little music notes float up while it drives (no sound).
   const IJS_TEKST = NL ? 'IJS' : 'ICE CREAM';
-  const IJSCO = svg('0 0 200 140', 180, 126, `
-    <path d="M100 18 L100 62" stroke="#888" stroke-width="3"/>
-    <path d="M40 34 Q100 -6 160 34 Z" fill="#e0483e"/>
-    <path d="M70 34 Q100 -6 85 34 Z M115 34 Q100 -6 130 34 Z" fill="#fff"/>
-    <rect x="40" y="62" width="120" height="44" rx="6" fill="#f7d9e3"/>
-    <path d="M40 74 L160 74" stroke="#ff7aa2" stroke-width="4"/>
-    <path d="M60 62 L66 46 L72 62 Z M94 62 L100 46 L106 62 Z M128 62 L134 46 L140 62 Z" fill="#d9a35a"/>
-    <circle cx="66" cy="44" r="7" fill="#fff4c2"/><circle cx="100" cy="44" r="7" fill="#ff9ab8"/><circle cx="134" cy="44" r="7" fill="#8a5a3c"/>
-    <text x="100" y="96" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#c96b9b">${IJS_TEKST}</text>
-    <path d="M160 70 L182 62" stroke="#888" stroke-width="3" stroke-linecap="round"/>
-    ${wiel(62, 116, 13)}${wiel(140, 116, 13)}`);
+  const IJSCO = (duur) => {
+    const tijd = `dur="${duur.toFixed(1)}s" fill="freeze"`;
+    const noot = (x, vertraging) => `<text x="${x}" y="0" font-family="sans-serif" font-size="15" fill="#e06a9a" opacity="0">♪
+      <animate attributeName="opacity" values="0;1;0" dur="2.6s" begin="${vertraging}s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;12 -26" dur="2.6s" begin="${vertraging}s" repeatCount="indefinite"/></text>`;
+    return svg('0 -44 256 168', 232, 152, `
+      ${noot(96, 0)}${noot(108, 1.3)}
+      <path d="M62 31 L72 -6 L82 31 Z" fill="#d9a35a"/>
+      <path d="M66 18 L78 18 M68 8 L76 8 M70 -1 L74 -1" stroke="#b9853f" stroke-width="1.5"/>
+      <circle cx="72" cy="-11" r="11" fill="#ff9ab8"/><circle cx="64" cy="-18" r="8" fill="#fff4c2"/>
+      <circle cx="80" cy="-19" r="7.5" fill="#8a5a3c"/><circle cx="73" cy="-28" r="3.5" fill="#e0483e"/>
+      <path d="M10 48 Q10 30 30 30 L196 30 Q224 30 236 60 L244 84 L244 104 L10 104 Z" fill="#fdf3e7"/>
+      <path d="M10 78 L244 78 L244 94 L10 94 Z" fill="#ff7aa2"/>
+      <path d="M10 94 Q20 100 30 94 Q40 100 50 94 Q60 100 70 94 Q80 100 90 94 Q100 100 110 94 Q120 100 130 94 Q140 100 150 94 Q160 100 170 94 Q180 100 190 94 Q200 100 210 94 Q220 100 230 94 Q238 99 244 94" fill="#fdf3e7"/>
+      <text x="100" y="90" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" letter-spacing="1" fill="#fff">${IJS_TEKST}</text>
+      <rect x="34" y="42" width="90" height="30" rx="4" fill="#5b3a29"/>
+      <circle cx="50" cy="66" r="5.5" fill="#fff4c2"/><circle cx="66" cy="66" r="5.5" fill="#ff9ab8"/>
+      <circle cx="82" cy="66" r="5.5" fill="#8a5a3c"/><circle cx="98" cy="66" r="5.5" fill="#a8e0c8"/>
+      <g opacity="0">
+        <path d="M110 70 L114 54 L118 70 Z" fill="#d9a35a"/><circle cx="114" cy="51" r="6" fill="#ff9ab8"/>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.44;.46;.56;.58;1" ${tijd}/>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -6;0 -6;0 0;0 0" keyTimes="0;.44;.47;.56;.58;1" ${tijd}/>
+      </g>
+      <rect x="34" y="42" width="90" height="30" rx="4" fill="#ffb3c9">
+        <animate attributeName="height" values="30;30;3;3;30;30" keyTimes="0;.40;.44;.58;.62;1" ${tijd}/>
+      </rect>
+      <path d="M28 42 L130 42 L136 33 L22 33 Z" fill="#ff7aa2"/>
+      <path d="M22 33 L136 33" stroke="#fff" stroke-width="1.5" stroke-dasharray="6 6"/>
+      <path d="M178 40 L206 40 Q218 42 224 58 L226 66 L178 66 Z" fill="#9cc3e6"/>
+      <circle cx="196" cy="53" r="5" fill="#f1c27d"/><path d="M190 60 Q196 54 202 60 Z" fill="#fff"/>
+      <rect x="240" y="86" width="7" height="6" rx="1" fill="#ffd34d"/>
+      <rect x="8" y="102" width="240" height="5" rx="2" fill="#c9c2b8"/>
+      ${wiel(56, 108, 14, 'hs-wiel2')}${wiel(200, 108, 14, 'hs-wiel2')}`);
+  };
 
   // Bedtijd: een maantje met sterretjes dat langzaam zakt
   const MAAN = svg('0 0 170 150', 170, 150, `
@@ -402,8 +426,8 @@
 #hs-voorbij .vlieg{position:absolute;right:-300px;will-change:transform;animation:hs-vlieg var(--duur) linear forwards}
 #hs-voorbij .vlieg svg{animation:hs-dobber 1.6s ease-in-out infinite alternate}
 #hs-voorbij .loop{position:absolute;left:calc(var(--breed,200px) * -1);bottom:var(--onder,0px);will-change:transform;animation:hs-loop var(--duur) linear both}
-#hs-voorbij .afval{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
-#hs-voorbij .afval .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
+#hs-voorbij .afval,#hs-voorbij .stopt{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
+#hs-voorbij .afval .hs-wiel2,#hs-voorbij .stopt .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
 #hs-voorbij .ei{position:absolute;bottom:2px;animation:hs-ei var(--duur,60s) ease-in-out forwards}
 #hs-voorbij .hs-ren{animation:hs-galop .5s ease-in-out infinite alternate}
@@ -504,7 +528,10 @@
     },
     'Pakket': () => [{cls: 'loop', svg: BUSJE, duur: rnd(14, 18), breed: 210}],
     'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
-    'IJsco': () => [{cls: 'loop', svg: IJSCO, duur: rnd(30, 38), breed: 200}],
+    'IJsco': () => {
+      const duur = rnd(30, 38);
+      return [{cls: 'stopt', svg: IJSCO(duur), duur, breed: 240}];
+    },
     'Bedtijd': () => [{cls: 'zak', svg: MAAN, duur: 20, left: rnd(55, 75) + 'vw'}]
   };
   // Geeft false terug als er nu niets kon (scherm uit, of er loopt al iets): de planner probeert het dan zo weer.
