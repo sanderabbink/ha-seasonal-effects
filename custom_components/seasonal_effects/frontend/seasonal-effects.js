@@ -150,7 +150,7 @@
 
   /* ---------- nieuwe figuren (december 2026) ---------- */
   const svg = (vb, w, h, inhoud) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inhoud}</svg>`;
-  const wiel = (x, y, r) => `<g class="hs-wiel"><circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b2b"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#bdbdbd"/><path d="M${x} ${y - r * 0.8} L${x} ${y + r * 0.8} M${x - r * 0.8} ${y} L${x + r * 0.8} ${y}" stroke="#8a8a8a" stroke-width="2"/></g>`;
+  const wiel = (x, y, r, cls = 'hs-wiel') => `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b2b"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#bdbdbd"/><path d="M${x} ${y - r * 0.8} L${x} ${y + r * 0.8} M${x - r * 0.8} ${y} L${x + r * 0.8} ${y}" stroke="#8a8a8a" stroke-width="2"/></g>`;
   const hart = (x, y, s, k) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6 C-6 -17 -24 -10 -17 5 L0 20 L17 5 C24 -10 6 -17 0 -6 Z" fill="${k}"/>
     <path transform="translate(${x} ${y}) scale(${s})" d="M-11 -6 Q-12 -1 -8 3" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
 
@@ -283,18 +283,54 @@
     recycling: ['#d98e4a', 'RECYCLING'], residual: ['#8fa9b8', 'GENERAL'], general: ['#8fa9b8', 'GENERAL'],
     rest: ['#8fa9b8', 'REST'], textile: ['#9b7ede', 'TEXTILE'], glass: ['#3fa364', 'GLASS']
   };
+  // A darker shade of a colour, for text and the bin.
+  const donker = (hex, f = 0.62) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f)
+    .toString(16).padStart(2, '0')).join('');
+  // A small icon per kind of waste (24 × 24), drawn in the waste colour on the name plate.
+  const AFVAL_ICOON = {
+    gft: 'M5 19 C5 9 11 4 20 4 C20 13 15 19 6 19 Z M6 19 L14 11',
+    papier: 'M6 3 H15 L19 7 V21 H6 Z M15 3 V7 H19 M9 11 H16 M9 14 H16 M9 17 H13',
+    pmd: 'M10 2 H14 V5 L16 8 V21 Q16 22 15 22 H9 Q8 22 8 21 V8 L10 5 Z M8 12 H16',
+    restafval: 'M6 8 H18 L17 21 H7 Z M5 8 H19 M10 8 V5 H14 V8 M10 12 V18 M14 12 V18',
+    textiel: 'M8 3 L4 6 L6 10 L8 9 V21 H16 V9 L18 10 L20 6 L16 3 Q12 6 8 3 Z',
+    glas: 'M10 2 H14 V7 Q17 9 17 13 V21 H7 V13 Q7 9 10 7 Z',
+    kerstbomen: 'M12 2 L18 11 H15 L19 17 H5 L9 11 H6 Z M11 17 H13 V21 H11 Z',
+    recycle: 'M12 3 L16 9 H13 M12 3 L8 9 M5 13 L3 18 H9 M3 18 L6 21 M19 13 L21 18 H15 M21 18 L18 21',
+  };
+  const ICOON_VAN = {organic: 'gft', green: 'gft', garden: 'gft', compost: 'gft', paper: 'papier', plastic: 'pmd',
+    packaging: 'pmd', recycling: 'recycle', residual: 'restafval', general: 'restafval', rest: 'restafval',
+    textile: 'textiel', glass: 'glas'};
+  // Rear loader in the colour of the waste. Halfway it stops, lifts the bin into the back and drives on.
   const VUILNISWAGEN = (soort) => {
-    const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 8)];
-    return svg('0 0 240 112', 220, 103, `
-      <rect x="10" y="22" width="150" height="62" rx="6" fill="${k}"/>
-      <path d="M10 34 L160 34 M10 72 L160 72" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
-      <text x="85" y="61" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="17" fill="#fff">${tekst}</text>
-      <rect x="2" y="28" width="12" height="54" rx="2" fill="#5f5f5f"/>
-      <path d="M162 40 L200 40 Q214 40 220 54 L230 72 L230 86 L162 86 Z" fill="#eeeeee"/>
-      <path d="M176 46 L198 46 Q207 46 211 55 L216 64 L176 64 Z" fill="#9cc3e6"/>
-      <rect x="160" y="82" width="74" height="6" fill="#666"/>
-      <rect x="184" y="32" width="10" height="8" rx="2" fill="#ff9100" class="hs-zwaai"/>
-      ${wiel(46, 92, 15)}${wiel(120, 92, 15)}${wiel(204, 92, 15)}`);
+    const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 9)];
+    const d = donker(k);
+    const icoon = AFVAL_ICOON[soort] || AFVAL_ICOON[ICOON_VAN[soort]] || AFVAL_ICOON.recycle;
+    const pas = tekst.length > 7 ? ` textLength="${Math.min(58, tekst.length * 8)}" lengthAdjust="spacingAndGlyphs"` : '';
+    return svg('-10 -30 260 152', 240, 140, `
+      <g class="hs-stof" fill="#cfd6dd"><circle cx="30" cy="10" r="6"/><circle cx="40" cy="4" r="4.5"/><circle cx="22" cy="2" r="3.5"/></g>
+      <path d="M34 30 Q34 16 48 16 L168 16 L168 90 L34 90 Z" fill="${k}"/>
+      <rect x="34" y="16" width="134" height="6" fill="#000" fill-opacity=".12"/>
+      <path d="M56 24 V86 M78 24 V86 M100 24 V86 M122 24 V86 M144 24 V86" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
+      <rect x="58" y="38" width="96" height="30" rx="6" fill="#fff"/>
+      <g transform="translate(64 41)"><path d="${icoon}" fill="none" stroke="${d}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="122" y="58" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="${d}"${pas}>${tekst}</text>
+      <path d="M8 38 L34 28 L34 92 L12 92 Q8 92 8 88 Z" fill="#4a4f57"/>
+      <path d="M8 80 L34 80" stroke="#ffd34d" stroke-width="4" stroke-dasharray="5 4"/>
+      <g class="hs-kliko">
+        <path d="M14 58 L27 36 L32 38 L19 60 Z" fill="#6b7078"/>
+        <rect x="-4" y="56" width="24" height="5" rx="2" fill="${donker(k, 0.45)}"/>
+        <path d="M-2 60 H18 L16 86 H0 Z" fill="${d}"/>
+        <circle cx="3" cy="87" r="3" fill="#222"/>
+      </g>
+      <path d="M168 32 L214 32 Q230 32 238 50 L244 66 L244 92 L168 92 Z" fill="#f4f4f4"/>
+      <path d="M180 38 L210 38 Q222 38 227 50 L230 58 L180 58 Z" fill="#9cc3e6"/>
+      <circle cx="198" cy="49" r="5" fill="#f1c27d"/><path d="M191 58 Q198 51 205 58 Z" fill="#ff9100"/>
+      <path d="M190 62 V88" stroke="#d6d6d6" stroke-width="2"/>
+      <rect x="182" y="24" width="16" height="8" rx="3" fill="#ff9100" class="hs-zwaai"/>
+      <rect x="240" y="72" width="7" height="6" rx="1" fill="#ffd34d"/>
+      <rect x="20" y="90" width="228" height="5" fill="#3b3f46"/>
+      <path d="M44 95 A20 20 0 0 1 84 95 L82 95 A16 16 0 0 0 46 95 Z M82 95 A20 20 0 0 1 118 95 L116 95 A16 16 0 0 0 84 95 Z M192 95 A20 20 0 0 1 232 95 L230 95 A16 16 0 0 0 194 95 Z" fill="#2f3237"/>
+      ${wiel(64, 98, 15, 'hs-wiel2')}${wiel(100, 98, 15, 'hs-wiel2')}${wiel(212, 98, 15, 'hs-wiel2')}`);
   };
 
   // Pakket: bezorgbusje met een doos op de zijkant
@@ -359,6 +395,10 @@
 #hs-voorbij .vlieg{position:absolute;right:-300px;will-change:transform;animation:hs-vlieg var(--duur) linear forwards}
 #hs-voorbij .vlieg svg{animation:hs-dobber 1.6s ease-in-out infinite alternate}
 #hs-voorbij .loop{position:absolute;left:calc(var(--breed,200px) * -1);bottom:var(--onder,0px);will-change:transform;animation:hs-loop var(--duur) linear both}
+#hs-voorbij .afval{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
+#hs-voorbij .afval .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
+#hs-voorbij .afval .hs-kliko{transform-box:fill-box;transform-origin:100% 0;animation:hs-kliko var(--duur) linear both}
+#hs-voorbij .afval .hs-stof{opacity:0;animation:hs-stof var(--duur) linear both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
 #hs-voorbij .ei{position:absolute;bottom:2px;animation:hs-ei var(--duur,60s) ease-in-out forwards}
 #hs-voorbij .hs-ren{animation:hs-galop .5s ease-in-out infinite alternate}
@@ -376,6 +416,10 @@
 @keyframes hs-wieg{from{transform:translateX(-14px) rotate(-3deg)}to{transform:translateX(14px) rotate(3deg)}}
 @keyframes hs-vlieg{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 340px))}}
 @keyframes hs-loop{from{transform:translateX(0)}to{transform:translateX(calc(100vw + var(--breed,200px) + 20px))}}
+@keyframes hs-afval{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:translateX(calc(50vw + var(--breed,240px) / 2))}62%{transform:translateX(calc(50vw + var(--breed,240px) / 2));animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:translateX(calc(100vw + var(--breed,240px) + 20px))}}
+@keyframes hs-wiel2{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:rotate(1800deg)}62%{transform:rotate(1800deg);animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:rotate(3600deg)}}
+@keyframes hs-kliko{0%,41%{transform:rotate(0)}49%{transform:rotate(128deg)}55%{transform:rotate(128deg)}61%,100%{transform:rotate(0)}}
+@keyframes hs-stof{0%,48%{opacity:0;transform:translateY(0)}51%{opacity:.9}59%{opacity:0;transform:translateY(-16px)}100%{opacity:0}}
 @keyframes hs-zak{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(58vh);opacity:0}}
 @keyframes hs-ei{0%{opacity:0;transform:translateY(-30px)}4%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
 @keyframes hs-dobber{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(6px) rotate(1.5deg)}}
@@ -451,7 +495,7 @@
         return {cls: 'loop', svg: KIND(jas, muts, lamp), duur: duur * rnd(0.94, 1.06), wacht: i * rnd(1.8, 2.8), breed: 70, stap: rnd(0.36, 0.48).toFixed(2) + 's'};
       });
     },
-    'Afval': (soort) => [{cls: 'loop', svg: VUILNISWAGEN(soort), duur: rnd(20, 26), breed: 240}],
+    'Afval': (soort) => [{cls: 'afval', svg: VUILNISWAGEN(soort), duur: rnd(26, 32), breed: 240}],
     'Pakket': () => [{cls: 'loop', svg: BUSJE, duur: rnd(14, 18), breed: 210}],
     'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
     'IJsco': () => [{cls: 'loop', svg: IJSCO, duur: rnd(30, 38), breed: 200}],
