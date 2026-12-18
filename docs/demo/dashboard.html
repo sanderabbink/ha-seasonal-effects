@@ -148,6 +148,8 @@
         x.pause();
       }
     }
+    // The bin and the dust run inside the drawing (SMIL): hold those at the same moment.
+    if (pos) for (const el of document.querySelectorAll('#hs-voorbij svg')) { el.setCurrentTime(pos); el.pauseAnimations(); }
   }, Number(q.get('pass_at') || 1500));
   // Stop every animation at one moment, so the screenshot does not depend on when it is taken.
   // With stop_at=x: as soon as the passer-by reaches x pixels from the left.

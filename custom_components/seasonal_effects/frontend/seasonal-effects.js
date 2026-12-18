@@ -301,13 +301,18 @@
     packaging: 'pmd', recycling: 'recycle', residual: 'restafval', general: 'restafval', rest: 'restafval',
     textile: 'textiel', glass: 'glas'};
   // Rear loader in the colour of the waste. Halfway it stops, lifts the bin into the back and drives on.
-  const VUILNISWAGEN = (soort) => {
+  const VUILNISWAGEN = (soort, duur) => {
     const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 9)];
     const d = donker(k);
     const icoon = AFVAL_ICOON[soort] || AFVAL_ICOON[ICOON_VAN[soort]] || AFVAL_ICOON.recycle;
+    // The bin and the dust are animated inside the drawing (SMIL), with the pivot fixed in the
+    // drawing's own coordinates, so every browser turns the bin around the same point.
+    const tijd = `dur="${duur.toFixed(1)}s" fill="freeze"`;
     const pas = tekst.length > 7 ? ` textLength="${Math.min(58, tekst.length * 8)}" lengthAdjust="spacingAndGlyphs"` : '';
-    return svg('-10 -30 260 152', 240, 140, `
-      <g class="hs-stof" fill="#cfd6dd"><circle cx="30" cy="10" r="6"/><circle cx="40" cy="4" r="4.5"/><circle cx="22" cy="2" r="3.5"/></g>
+    return svg('-14 -56 264 178', 240, 162, `
+      <g fill="#cfd6dd" opacity="0"><circle cx="30" cy="10" r="6"/><circle cx="40" cy="4" r="4.5"/><circle cx="22" cy="2" r="3.5"/>
+        <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.48;.51;.59;1" ${tijd}/>
+        <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -16;0 -16" keyTimes="0;.48;.59;1" ${tijd}/></g>
       <path d="M34 30 Q34 16 48 16 L168 16 L168 90 L34 90 Z" fill="${k}"/>
       <rect x="34" y="16" width="134" height="6" fill="#000" fill-opacity=".12"/>
       <path d="M56 24 V86 M78 24 V86 M100 24 V86 M122 24 V86 M144 24 V86" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
@@ -316,7 +321,9 @@
       <text x="122" y="58" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="${d}"${pas}>${tekst}</text>
       <path d="M8 38 L34 28 L34 92 L12 92 Q8 92 8 88 Z" fill="#4a4f57"/>
       <path d="M8 80 L34 80" stroke="#ffd34d" stroke-width="4" stroke-dasharray="5 4"/>
-      <g class="hs-kliko">
+      <g>
+        <animateTransform attributeName="transform" type="rotate" values="0 32 36;0 32 36;128 32 36;128 32 36;0 32 36;0 32 36"
+          keyTimes="0;.41;.49;.55;.61;1" ${tijd}/>
         <path d="M14 58 L27 36 L32 38 L19 60 Z" fill="#6b7078"/>
         <rect x="-4" y="56" width="24" height="5" rx="2" fill="${donker(k, 0.45)}"/>
         <path d="M-2 60 H18 L16 86 H0 Z" fill="${d}"/>
@@ -397,8 +404,6 @@
 #hs-voorbij .loop{position:absolute;left:calc(var(--breed,200px) * -1);bottom:var(--onder,0px);will-change:transform;animation:hs-loop var(--duur) linear both}
 #hs-voorbij .afval{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
 #hs-voorbij .afval .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
-#hs-voorbij .afval .hs-kliko{transform-box:fill-box;transform-origin:100% 0;animation:hs-kliko var(--duur) linear both}
-#hs-voorbij .afval .hs-stof{opacity:0;animation:hs-stof var(--duur) linear both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
 #hs-voorbij .ei{position:absolute;bottom:2px;animation:hs-ei var(--duur,60s) ease-in-out forwards}
 #hs-voorbij .hs-ren{animation:hs-galop .5s ease-in-out infinite alternate}
@@ -418,8 +423,6 @@
 @keyframes hs-loop{from{transform:translateX(0)}to{transform:translateX(calc(100vw + var(--breed,200px) + 20px))}}
 @keyframes hs-afval{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:translateX(calc(50vw + var(--breed,240px) / 2))}62%{transform:translateX(calc(50vw + var(--breed,240px) / 2));animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:translateX(calc(100vw + var(--breed,240px) + 20px))}}
 @keyframes hs-wiel2{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:rotate(1800deg)}62%{transform:rotate(1800deg);animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:rotate(3600deg)}}
-@keyframes hs-kliko{0%,41%{transform:rotate(0)}49%{transform:rotate(128deg)}55%{transform:rotate(128deg)}61%,100%{transform:rotate(0)}}
-@keyframes hs-stof{0%,48%{opacity:0;transform:translateY(0)}51%{opacity:.9}59%{opacity:0;transform:translateY(-16px)}100%{opacity:0}}
 @keyframes hs-zak{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(58vh);opacity:0}}
 @keyframes hs-ei{0%{opacity:0;transform:translateY(-30px)}4%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
 @keyframes hs-dobber{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(6px) rotate(1.5deg)}}
@@ -495,7 +498,10 @@
         return {cls: 'loop', svg: KIND(jas, muts, lamp), duur: duur * rnd(0.94, 1.06), wacht: i * rnd(1.8, 2.8), breed: 70, stap: rnd(0.36, 0.48).toFixed(2) + 's'};
       });
     },
-    'Afval': (soort) => [{cls: 'afval', svg: VUILNISWAGEN(soort), duur: rnd(26, 32), breed: 240}],
+    'Afval': (soort) => {
+      const duur = rnd(26, 32);
+      return [{cls: 'afval', svg: VUILNISWAGEN(soort, duur), duur, breed: 240}];
+    },
     'Pakket': () => [{cls: 'loop', svg: BUSJE, duur: rnd(14, 18), breed: 210}],
     'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
     'IJsco': () => [{cls: 'loop', svg: IJSCO, duur: rnd(30, 38), breed: 200}],
