@@ -87,7 +87,13 @@ def _dashboard_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
 def _browser_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
     """Browsers registered with Browser Mod, by browser id."""
     options = []
-    for device in dr.async_get(hass).devices.values():
+    registry = dr.async_get(hass)
+    devices = [
+        device
+        for entry in hass.config_entries.async_entries(BROWSER_MOD_DOMAIN)
+        for device in dr.async_entries_for_config_entry(registry, entry.entry_id)
+    ]
+    for device in devices:
         # Identifiers are usually (domain, id), but some integrations use more parts.
         for identifier in device.identifiers:
             if len(identifier) >= 2 and identifier[0] == BROWSER_MOD_DOMAIN:

@@ -343,3 +343,27 @@ async def test_styles_chosen(hass: HomeAssistant) -> None:
                         "home": {"vacuum_style": "cat"}})
     theme = "sensor.seasonal_effects_theme"
     assert hass.states.get(theme).attributes["styles"] == {"vacuum": "cat", "carnival": "mixed"}
+
+
+async def test_browser_options_only_lists_browser_mod_devices(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    from custom_components.seasonal_effects.config_flow import _browser_options
+
+    registry = dr.async_get(hass)
+    browser_entry = MockConfigEntry(domain="browser_mod")
+    browser_entry.add_to_hass(hass)
+    registry.async_get_or_create(
+        config_entry_id=browser_entry.entry_id,
+        identifiers={("browser_mod", "kitchen-123")},
+        name="Keukenscherm",
+    )
+    other_entry = MockConfigEntry(domain="other")
+    other_entry.add_to_hass(hass)
+    registry.async_get_or_create(
+        config_entry_id=other_entry.entry_id,
+        identifiers={("other", "lamp")},
+        name="Lamp",
+    )
+
+    assert _browser_options(hass) == [{"value": "kitchen-123", "label": "Keukenscherm (kitchen-123)"}]
