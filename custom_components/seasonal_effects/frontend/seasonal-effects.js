@@ -591,7 +591,8 @@
     const l = laag('hs-thema', css || `#hs-thema{display:none}`);
     if (vul) vul(l);
     document.body.appendChild(l);
-    planStart('thema', () => voorbij(naam), minMin, maxMin);
+    // The first one comes within a few seconds, so a new theme is visible at once.
+    planStart('thema', () => voorbij(naam), minMin, maxMin, [2, 6]);
     opruimen = themaStop;
   };
   // Vallende confetti (Koningsdag, Carnaval, en eenmalig op je verjaardag).
@@ -907,13 +908,14 @@
   window.addEventListener('location-changed', () => setTimeout(controleer, 0));
   window.addEventListener('popstate', () => setTimeout(controleer, 0));
 
-  // Check quickly until Home Assistant is there, then every 15 seconds.
+  // Check every second until Home Assistant is there, then every 2 seconds.
   let snel = 0;
   const opstart = setInterval(() => {
     controleer();
     if (laatst || ++snel > 60) clearInterval(opstart);
   }, 1000);
-  setInterval(controleer, 15000);
+  // Only reads the states the browser already has (no network), so it can run often.
+  setInterval(controleer, 2000);
 
   /* ---------- settings card: type: custom:seasonal-effects-card ---------- */
   const TEKSTEN = {
