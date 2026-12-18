@@ -924,6 +924,7 @@
       automatic: 'Automatisch', holidaysSection: 'Feestdagen', weatherSection: 'Weer', passSection: 'Voorbijkomers',
       holidays: 'Feestdagthema', snow: 'Sneeuw', rain: 'Regen en onweer', leaves: 'Herfstblaadjes',
       waste: 'Vuilniswagen', package: 'Bezorgbusje', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
+      edTitle: 'Titel', edStatus: 'Statusregel tonen', edTheme: 'Themakeuze tonen', edTry: 'Knoppen om voorbijkomers te proberen', edGroups: 'Groepen',
       snowModes: {automatic: 'Automatisch (weer)', on: 'Altijd aan', off: 'Uit'},
       tryIt: 'Laat nu op dit scherm zien', notFound: 'Seizoenseffecten is niet ingesteld.', off: 'uit',
       snowing: 'het sneeuwt', raining: 'regen', thunder: 'onweer', windy: 'blaadjes',
@@ -937,6 +938,7 @@
       automatic: 'Automatic', holidaysSection: 'Holidays', weatherSection: 'Weather', passSection: 'Passing by',
       holidays: 'Holiday theme', snow: 'Snow', rain: 'Rain and thunder', leaves: 'Autumn leaves',
       waste: 'Waste truck', package: 'Delivery van', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
+      edTitle: 'Title', edStatus: 'Show the status line', edTheme: 'Show the theme choice', edTry: 'Buttons to try passers-by', edGroups: 'Groups',
       snowModes: {automatic: 'Automatic (weather)', on: 'Always on', off: 'Off'},
       tryIt: 'Show it on this screen now', notFound: 'Seasonal Effects is not set up.', off: 'off',
       snowing: 'snowing', raining: 'rain', thunder: 'thunder', windy: 'leaves',
@@ -964,6 +966,7 @@
     ['weatherSection', ['snow', 'rain', 'leaves']],
     ['passSection', ['waste', 'package', 'vacuum', 'ice_cream', 'bedtime']],
   ];
+  const GROEP_ID = {holidaysSection: 'holidays', weatherSection: 'weather', passSection: 'passers_by'};
   const KAART_CSS = `
 :host{display:block}
 ha-card{display:block;padding:16px}
@@ -984,7 +987,12 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 
   class SeasonalEffectsCard extends HTMLElement {
     static getStubConfig() { return {}; }
-    setConfig(config) { this._config = config || {}; }
+    static getConfigElement() { return document.createElement('seasonal-effects-card-editor'); }
+    setConfig(config) {
+      this._config = config || {};
+      this._gebouwd = false;
+      this._toon();
+    }
     getCardSize() { return 7; }
     getGridOptions() { return {columns: 6, min_columns: 4}; }
 
@@ -1063,6 +1071,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       kop.appendChild(this._schakelaar('effects'));
       const status = document.createElement('div');
       status.className = 'status';
+      if (this._config.show_status === false) status.hidden = true;
       const inhoud = document.createElement('div');
       inhoud.className = 'inhoud';
       kaart.append(kop, status, inhoud);
@@ -1071,10 +1080,13 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       const rij = document.createElement('div');
       rij.className = 'rij';
       rij.innerHTML = `<ha-icon icon="mdi:calendar-star"></ha-icon><div class="naam">${t.theme}</div>`;
+      if (this._config.show_theme === false) rij.hidden = true;
       if (e.theme_mode) rij.appendChild(this._keuze(e.theme_mode, (o) => o === 'automatic' ? t.automatic : (t.themes[o] || o)));
       inhoud.appendChild(rij);
 
+      const groepen = Array.isArray(this._config.groups) ? this._config.groups : null;
       for (const [kopje, sleutels] of GROEPEN) {
+        if (groepen && !groepen.includes(GROEP_ID[kopje])) continue;
         // Snow is a choice (automatic / on / off) rather than a switch.
         const ent = (k) => (k === 'snow' ? e.snow_mode : e[k]);
         const zichtbaar = sleutels.filter((k) => conf[k] !== false && ent(k));
@@ -1086,7 +1098,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
           const r = document.createElement('div');
           r.className = 'rij';
           r.innerHTML = `<ha-icon icon="${ICONEN[k]}"></ha-icon><div class="naam">${t[k]}</div>`;
-          if (PROBEER[k]) {
+          if (PROBEER[k] && this._config.show_try !== false) {
             const b = document.createElement('button');
             b.className = 'probeer';
             b.title = t.tryIt;
@@ -1151,8 +1163,65 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       this._status.textContent = delen.join(' · ');
     }
   }
+  /* Visual editor for the card. */
+  class SeasonalEffectsCardEditor extends HTMLElement {
+    setConfig(config) {
+      this._config = {...(config || {})};
+      this._toon();
+    }
+
+    set hass(hass) {
+      this._hass = hass;
+      this._toon();
+    }
+
+    _t() {
+      const taal = String((this._hass && (this._hass.locale && this._hass.locale.language || this._hass.language)) || 'en');
+      return TEKSTEN[taal.startsWith('nl') ? 'nl' : 'en'];
+    }
+
+    _schema() {
+      const t = this._t();
+      return [
+        {name: 'title', selector: {text: {}}},
+        {name: 'show_status', default: true, selector: {boolean: {}}},
+        {name: 'show_theme', default: true, selector: {boolean: {}}},
+        {name: 'show_try', default: true, selector: {boolean: {}}},
+        {name: 'groups', selector: {select: {multiple: true, mode: 'list', options: [
+          {value: 'holidays', label: t.holidaysSection},
+          {value: 'weather', label: t.weatherSection},
+          {value: 'passers_by', label: t.passSection},
+        ]}}},
+      ];
+    }
+
+    _toon() {
+      if (!this._hass || !this._config) return;
+      const t = this._t();
+      if (!this._form) {
+        this._form = document.createElement('ha-form');
+        this._form.computeLabel = (s) => ({title: t.edTitle, show_status: t.edStatus, show_theme: t.edTheme,
+          show_try: t.edTry, groups: t.edGroups})[s.name] || s.name;
+        this._form.addEventListener('value-changed', (ev) => {
+          const config = {...ev.detail.value};
+          // Leave defaults out, so the YAML stays short.
+          for (const k of ['show_status', 'show_theme', 'show_try']) if (config[k] !== false) delete config[k];
+          if (!config.title) delete config.title;
+          if (Array.isArray(config.groups) && config.groups.length === 3) delete config.groups;
+          this._config = config;
+          this.dispatchEvent(new CustomEvent('config-changed', {detail: {config}, bubbles: true, composed: true}));
+        });
+        this.appendChild(this._form);
+      }
+      this._form.hass = this._hass;
+      this._form.schema = this._schema();
+      this._form.data = {groups: ['holidays', 'weather', 'passers_by'], ...this._config};
+    }
+  }
+
   if (!customElements.get('seasonal-effects-card')) {
     customElements.define('seasonal-effects-card', SeasonalEffectsCard);
+    customElements.define('seasonal-effects-card-editor', SeasonalEffectsCardEditor);
     window.customCards = window.customCards || [];
     window.customCards.push({
       type: 'seasonal-effects-card',

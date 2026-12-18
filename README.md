@@ -58,7 +58,15 @@ Add the card to any dashboard to turn things on and off in one place:
 type: custom:seasonal-effects-card
 ```
 
-It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. Optional: `title: My title`.
+It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
+
+| Option | Default | |
+|---|---|---|
+| `title` | Seasonal Effects | Card title. |
+| `show_status` | `true` | The line with today's theme, season and weather. |
+| `show_theme` | `true` | The theme choice. |
+| `show_try` | `true` | The ▶ buttons next to the passers-by. |
+| `groups` | all | Which groups to show: `holidays`, `weather`, `passers_by`. |
 
 ## Entities
 
