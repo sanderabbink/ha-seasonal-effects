@@ -45,15 +45,12 @@
         "sections": {
           "weather": {
             "name": "Weer",
-            "description": "Sneeuw, regen, onweer en dwarrelende blaadjes.",
+            "description": "Sneeuw, regen, onweer en dwarrelende blaadjes. Aan- en uitzetten doe je met de schakelaars of de instellingenkaart.",
             "data": {
               "weather_entity": "Weerentiteit",
               "temperature_entity": "Buitentemperatuur (optioneel)",
-              "snow": "Sneeuw in herfst en winter",
               "snow_on_below": "Sneeuw vanaf onder",
               "snow_off_above": "Geen sneeuw meer boven",
-              "rain": "Regen en onweer",
-              "leaves": "Dwarrelende blaadjes in de herfst",
               "leaves_wind": "Blaadjes vanaf windsnelheid"
             },
             "data_description": {
@@ -190,6 +187,33 @@
     "switch": {
       "effects": {
         "name": "Effecten"
+      },
+      "holidays": {
+        "name": "Feestdagthema"
+      },
+      "snow": {
+        "name": "Sneeuw"
+      },
+      "rain": {
+        "name": "Regen en onweer"
+      },
+      "leaves": {
+        "name": "Herfstblaadjes"
+      },
+      "waste": {
+        "name": "Vuilniswagen"
+      },
+      "package": {
+        "name": "Bezorgbusje"
+      },
+      "vacuum": {
+        "name": "Robotstofzuiger"
+      },
+      "ice_cream": {
+        "name": "IJscokar"
+      },
+      "bedtime": {
+        "name": "Bedtijdmaan"
       }
     }
   }

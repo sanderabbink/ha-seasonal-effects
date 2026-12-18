@@ -33,11 +33,8 @@ from .const import (
     CONF_COUNTRY,
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
-    CONF_LEAVES,
     CONF_LEAVES_WIND,
     CONF_PACKAGE_ENTITY,
-    CONF_RAIN,
-    CONF_SNOW,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
     CONF_TEMPERATURE_ENTITY,
@@ -57,6 +54,16 @@ from .const import (
     SECTION_WEATHER,
     SIGNAL_UPDATE,
     THEME_NONE,
+    TOGGLE_BEDTIME,
+    TOGGLE_HOLIDAYS,
+    TOGGLE_ICE_CREAM,
+    TOGGLE_LEAVES,
+    TOGGLE_PACKAGE,
+    TOGGLE_RAIN,
+    TOGGLE_SNOW,
+    TOGGLE_VACUUM,
+    TOGGLE_WASTE,
+    TOGGLES,
 )
 from .logic import season, snow_for, theme_for, weather_for
 
@@ -114,6 +121,7 @@ class EffectsManager:
         self.state = EffectsState()
         self.enabled = True
         self.override: str | None = None
+        self.toggles: dict[str, bool] = dict.fromkeys(TOGGLES, True)
         self._unsubs: list[Callable[[], None]] = []
 
     # ---------- options ----------
@@ -140,6 +148,25 @@ class EffectsManager:
     def browsers(self) -> list[str]:
         """Browser Mod browser ids that show the effects; empty means every browser."""
         return list(self.options.get(CONF_BROWSERS) or [])
+
+    @property
+    def configured(self) -> dict[str, bool]:
+        """Which parts have the entities they need, so the settings card can hide the rest."""
+        weather = self._section(SECTION_WEATHER)
+        home = self._section(SECTION_HOME)
+        has_weather = bool(weather.get(CONF_WEATHER_ENTITY))
+        has_temp = has_weather or bool(weather.get(CONF_TEMPERATURE_ENTITY))
+        return {
+            TOGGLE_HOLIDAYS: True,
+            TOGGLE_SNOW: has_temp,
+            TOGGLE_RAIN: has_weather,
+            TOGGLE_LEAVES: has_weather,
+            TOGGLE_WASTE: bool(home.get(CONF_WASTE_ENTITY)),
+            TOGGLE_PACKAGE: bool(home.get(CONF_PACKAGE_ENTITY)),
+            TOGGLE_VACUUM: bool(home.get(CONF_VACUUM_ENTITIES)),
+            TOGGLE_ICE_CREAM: has_temp,
+            TOGGLE_BEDTIME: bool(home.get(CONF_BEDTIME_ENTITY)),
+        }
 
     @property
     def country(self) -> str:
@@ -226,12 +253,13 @@ class EffectsManager:
         southern = (self.hass.config.latitude or 0) < 0
         current_season = season(now.date(), southern)
 
+        on = self.toggles
         automatic = theme_for(
             now,
             self.country,
             opts.get(CONF_THEMES, ALL_THEMES),
             birthday=self._birthday(),
-        )
+        ) if on[TOGGLE_HOLIDAYS] else THEME_NONE
 
         weather = self._state(weather_opts.get(CONF_WEATHER_ENTITY))
         condition = weather.state if weather else None
@@ -242,7 +270,7 @@ class EffectsManager:
         )
 
         snow = False
-        if weather_opts.get(CONF_SNOW, True) and (weather or temp_state):
+        if on[TOGGLE_SNOW] and (weather or temp_state):
             snow = snow_for(
                 self.state.snow,
                 current_season,
@@ -257,20 +285,20 @@ class EffectsManager:
             self._wind_kmh(wattrs, "wind_speed"),
             self._wind_kmh(wattrs, "wind_gust_speed"),
             weather_opts.get(CONF_LEAVES_WIND, DEFAULT_LEAVES_WIND),
-            rain=weather_opts.get(CONF_RAIN, True),
-            leaves=weather_opts.get(CONF_LEAVES, True),
+            rain=on[TOGGLE_RAIN],
+            leaves=on[TOGGLE_LEAVES],
         )
 
         waste_state = self._state(home.get(CONF_WASTE_ENTITY))
         waste = None
-        if waste_state and waste_state.state.strip().lower() not in EMPTY_STATES:
+        if on[TOGGLE_WASTE] and waste_state and waste_state.state.strip().lower() not in EMPTY_STATES:
             waste = waste_state.state.split(",")[0].strip().lower()
 
         package_state = self._state(home.get(CONF_PACKAGE_ENTITY))
         vacuums = []
         for entity_id in home.get(CONF_VACUUM_ENTITIES) or []:
             vac = self._state(entity_id)
-            if vac and vac.state == "cleaning":
+            if on[TOGGLE_VACUUM] and vac and vac.state == "cleaning":
                 vacuums.append(str(vac.attributes.get(ATTR_FRIENDLY_NAME) or entity_id))
 
         bedtime = self._state(home.get(CONF_BEDTIME_ENTITY))
@@ -284,10 +312,10 @@ class EffectsManager:
             snow=snow,
             weather=weather_effect,
             waste=waste,
-            package=bool(package_state and package_state.state == STATE_ON),
+            package=on[TOGGLE_PACKAGE] and bool(package_state and package_state.state == STATE_ON),
             vacuums=vacuums,
-            ice_cream=temperature is not None and temperature >= ice_above,
-            bedtime=bool(bedtime and bedtime.state == STATE_ON),
+            ice_cream=on[TOGGLE_ICE_CREAM] and temperature is not None and temperature >= ice_above,
+            bedtime=on[TOGGLE_BEDTIME] and bool(bedtime and bedtime.state == STATE_ON),
             tree_lights=bool(tree and tree.state == STATE_ON),
         )
         if new != self.state:
@@ -298,6 +326,13 @@ class EffectsManager:
     def async_set_enabled(self, enabled: bool) -> None:
         """Turn all effects on or off."""
         self.enabled = enabled
+        async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
+
+    @callback
+    def async_set_toggle(self, key: str, on: bool) -> None:
+        """Turn one part of the effects on or off."""
+        self.toggles[key] = on
+        self.async_update()
         async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
 
     @callback

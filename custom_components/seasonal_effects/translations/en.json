@@ -45,15 +45,12 @@
         "sections": {
           "weather": {
             "name": "Weather",
-            "description": "Snow, rain, thunder and falling leaves.",
+            "description": "Snow, rain, thunder and falling leaves. Turn them on and off with the switches or the settings card.",
             "data": {
               "weather_entity": "Weather entity",
               "temperature_entity": "Outside temperature (optional)",
-              "snow": "Snow in autumn and winter",
               "snow_on_below": "Snow from below",
               "snow_off_above": "No more snow above",
-              "rain": "Rain and thunder",
-              "leaves": "Falling leaves in autumn",
               "leaves_wind": "Leaves from wind speed"
             },
             "data_description": {
@@ -190,6 +187,33 @@
     "switch": {
       "effects": {
         "name": "Effects"
+      },
+      "holidays": {
+        "name": "Holiday theme"
+      },
+      "snow": {
+        "name": "Snow"
+      },
+      "rain": {
+        "name": "Rain and thunder"
+      },
+      "leaves": {
+        "name": "Autumn leaves"
+      },
+      "waste": {
+        "name": "Waste truck"
+      },
+      "package": {
+        "name": "Delivery van"
+      },
+      "vacuum": {
+        "name": "Robot vacuum"
+      },
+      "ice_cream": {
+        "name": "Ice-cream cart"
+      },
+      "bedtime": {
+        "name": "Bedtime moon"
       }
     }
   }

@@ -42,13 +42,23 @@ Under **Configure** you can then set:
 - **Dashboards**: only show the effects on these dashboards, for example only on `/kitchen`. Empty means every page, settings included.
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
 - **Themes**: which holidays get an animation.
-- **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); rain and thunder on or off; the wind speed from which leaves blow by.
+- **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
 - **Home**: a sensor with today's waste type, a package sensor, robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
 - **Birthday**: a calendar (for example the birthday calendar of your contacts) and optionally a keyword the event has to contain.
 
 ### Waste types
 
 The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
+
+## Settings card
+
+Add the card to any dashboard to turn things on and off in one place:
+
+```yaml
+type: custom:seasonal-effects-card
+```
+
+It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a switch for each part: holiday theme, snow, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. Optional: `title: My title`.
 
 ## Entities
 
@@ -58,6 +68,7 @@ The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, 
 | `select.seasonal_effects_theme_mode` | *Automatic*, or force a theme. Nice for trying them all out. |
 | `binary_sensor.seasonal_effects_snow` | On when it snows on the screens. Use it in your own automations too. |
 | `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
+| `switch.seasonal_effects_*` | One switch per part: holiday theme, snow, rain and thunder, autumn leaves, waste truck, delivery van, robot vacuum, ice-cream cart, bedtime moon. |
 
 ## Trying it out
 

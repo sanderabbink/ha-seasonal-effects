@@ -13,6 +13,8 @@
 //   seasonalEffects.passBy('Afval', 'paper') // also 'Pakket', 'Stofzuiger', 'IJsco', 'Bedtijd'
 //   seasonalEffects.weather('thunder')       // 'rain', 'leaves' or null
 //   seasonalEffects.confetti()
+//
+// It also defines the settings card: type: custom:seasonal-effects-card
 (() => {
   if (window.__seasonalEffects) return;
   window.__seasonalEffects = true;
@@ -912,4 +914,229 @@
     if (laatst || ++snel > 60) clearInterval(opstart);
   }, 1000);
   setInterval(controleer, 15000);
+
+  /* ---------- settings card: type: custom:seasonal-effects-card ---------- */
+  const TEKSTEN = {
+    nl: {
+      title: 'Seizoenseffecten', effects: 'Effecten', today: 'Vandaag', theme: 'Thema',
+      automatic: 'Automatisch', holidaysSection: 'Feestdagen', weatherSection: 'Weer', passSection: 'Voorbijkomers',
+      holidays: 'Feestdagthema', snow: 'Sneeuw', rain: 'Regen en onweer', leaves: 'Herfstblaadjes',
+      waste: 'Vuilniswagen', package: 'Bezorgbusje', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
+      tryIt: 'Laat nu op dit scherm zien', notFound: 'Seizoenseffecten is niet ingesteld.', off: 'uit',
+      snowing: 'het sneeuwt', raining: 'regen', thunder: 'onweer', windy: 'blaadjes',
+      seasons: {spring: 'lente', summer: 'zomer', autumn: 'herfst', winter: 'winter'},
+      themes: {none: 'Geen', new_year: 'Oud en Nieuw', birthday: 'Verjaardag', sinterklaas: 'Sinterklaas', christmas: 'Kerst',
+        kings_day: 'Koningsdag', easter: 'Pasen', carnival: 'Carnaval', valentine: 'Valentijnsdag', liberation_day: 'Bevrijdingsdag',
+        mothers_day: 'Moederdag', fathers_day: 'Vaderdag', halloween: 'Halloween', st_martin: 'Sint-Maarten'},
+    },
+    en: {
+      title: 'Seasonal Effects', effects: 'Effects', today: 'Today', theme: 'Theme',
+      automatic: 'Automatic', holidaysSection: 'Holidays', weatherSection: 'Weather', passSection: 'Passing by',
+      holidays: 'Holiday theme', snow: 'Snow', rain: 'Rain and thunder', leaves: 'Autumn leaves',
+      waste: 'Waste truck', package: 'Delivery van', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
+      tryIt: 'Show it on this screen now', notFound: 'Seasonal Effects is not set up.', off: 'off',
+      snowing: 'snowing', raining: 'rain', thunder: 'thunder', windy: 'leaves',
+      seasons: {spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter'},
+      themes: {none: 'None', new_year: "New Year's Eve", birthday: 'Birthday', sinterklaas: 'Sinterklaas', christmas: 'Christmas',
+        kings_day: "King's Day", easter: 'Easter', carnival: 'Carnival', valentine: "Valentine's Day", liberation_day: 'Liberation Day',
+        mothers_day: "Mother's Day", fathers_day: "Father's Day", halloween: 'Halloween', st_martin: "St. Martin's Day"},
+    },
+  };
+  const ICONEN = {
+    effects: 'mdi:creation', holidays: 'mdi:party-popper', snow: 'mdi:snowflake', rain: 'mdi:weather-lightning-rainy',
+    leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', vacuum: 'mdi:robot-vacuum',
+    ice_cream: 'mdi:ice-cream', bedtime: 'mdi:weather-night',
+  };
+  // What the try button shows on this screen.
+  const PROBEER = {
+    waste: (a) => ['Afval', (a && a.waste) || (NL ? 'gft' : 'paper')],
+    package: () => ['Pakket'],
+    vacuum: (a) => ['Stofzuiger', (a && a.vacuums && a.vacuums[0]) || 'Robot'],
+    ice_cream: () => ['IJsco'],
+    bedtime: () => ['Bedtijd'],
+  };
+  const GROEPEN = [
+    ['holidaysSection', ['holidays']],
+    ['weatherSection', ['snow', 'rain', 'leaves']],
+    ['passSection', ['waste', 'package', 'vacuum', 'ice_cream', 'bedtime']],
+  ];
+  const KAART_CSS = `
+:host{display:block}
+ha-card{display:block;padding:16px}
+.kop{display:flex;align-items:center;gap:12px}
+.kop .titel{font-size:20px;font-weight:500;flex:1}
+.status{color:var(--secondary-text-color);margin:4px 0 12px}
+.rij{display:flex;align-items:center;gap:12px;min-height:44px}
+.rij .naam{flex:1}
+.rij ha-icon{color:var(--state-icon-color,var(--paper-item-icon-color,#44739e))}
+.rij.uit ha-icon{color:var(--disabled-text-color,#999)}
+.groep{margin-top:8px;padding-top:8px;border-top:1px solid var(--divider-color,rgba(127,127,127,.25))}
+.groep h3{margin:4px 0;font-size:13px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--secondary-text-color)}
+.uitgeschakeld .groep{opacity:.45}
+select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#ccc);border-radius:6px;padding:6px 8px;max-width:60%}
+button.probeer{border:none;background:none;cursor:pointer;color:var(--primary-color);padding:6px;border-radius:50%;line-height:0}
+button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,127,.15))}
+.melding{color:var(--secondary-text-color)}`;
+
+  class SeasonalEffectsCard extends HTMLElement {
+    static getStubConfig() { return {}; }
+    setConfig(config) { this._config = config || {}; }
+    getCardSize() { return 7; }
+    getGridOptions() { return {columns: 6, min_columns: 4}; }
+
+    set hass(hass) {
+      this._hass = hass;
+      if (!this._info && !this._laden) this._haalInfo();
+      this._toon();
+    }
+
+    async _haalInfo() {
+      this._laden = true;
+      try {
+        this._info = await this._hass.callWS({type: 'seasonal_effects/config'});
+      } catch (e) {
+        this._info = {entities: null};
+      }
+      this._laden = false;
+      this._gebouwd = false;
+      this._toon();
+    }
+
+    _t() {
+      const taal = String((this._hass && (this._hass.locale && this._hass.locale.language || this._hass.language)) || 'en');
+      return TEKSTEN[taal.startsWith('nl') ? 'nl' : 'en'];
+    }
+
+    _schakelaar(sleutel) {
+      const ha = !!customElements.get('ha-switch');
+      const s = document.createElement(ha ? 'ha-switch' : 'input');
+      if (!ha) s.type = 'checkbox';
+      s.dataset.sleutel = sleutel;
+      s.addEventListener('change', () => {
+        const id = this._info.entities[sleutel];
+        if (id) this._hass.callService('switch', s.checked ? 'turn_on' : 'turn_off', {entity_id: id});
+      });
+      return s;
+    }
+
+    _bouw() {
+      const t = this._t();
+      if (!this.shadowRoot) this.attachShadow({mode: 'open'});
+      const root = this.shadowRoot;
+      root.innerHTML = '';
+      const style = document.createElement('style');
+      style.textContent = KAART_CSS;
+      const kaart = document.createElement('ha-card');
+      root.append(style, kaart);
+      const e = this._info && this._info.entities;
+      if (!e || !e.theme) {
+        kaart.innerHTML = `<div class="melding">${t.notFound}</div>`;
+        this._gebouwd = true;
+        return;
+      }
+      const conf = this._info.configured || {};
+
+      const kop = document.createElement('div');
+      kop.className = 'kop';
+      kop.innerHTML = `<ha-icon icon="${ICONEN.effects}"></ha-icon><div class="titel">${this._config.title || t.title}</div>`;
+      kop.appendChild(this._schakelaar('effects'));
+      const status = document.createElement('div');
+      status.className = 'status';
+      const inhoud = document.createElement('div');
+      inhoud.className = 'inhoud';
+      kaart.append(kop, status, inhoud);
+
+      // Theme: automatic, or a fixed one.
+      const rij = document.createElement('div');
+      rij.className = 'rij';
+      rij.innerHTML = `<ha-icon icon="mdi:calendar-star"></ha-icon><div class="naam">${t.theme}</div>`;
+      const sel = document.createElement('select');
+      const modus = this._hass.states[e.theme_mode];
+      const opties = (modus && modus.attributes.options) || ['automatic'];
+      for (const o of opties) {
+        const opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = o === 'automatic' ? t.automatic : (t.themes[o] || o);
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', () => {
+        if (e.theme_mode) this._hass.callService('select', 'select_option', {entity_id: e.theme_mode, option: sel.value});
+      });
+      rij.appendChild(sel);
+      inhoud.appendChild(rij);
+
+      for (const [kopje, sleutels] of GROEPEN) {
+        const zichtbaar = sleutels.filter((k) => conf[k] !== false && e[k]);
+        if (!zichtbaar.length) continue;
+        const g = document.createElement('div');
+        g.className = 'groep';
+        g.innerHTML = `<h3>${t[kopje]}</h3>`;
+        for (const k of zichtbaar) {
+          const r = document.createElement('div');
+          r.className = 'rij';
+          r.dataset.sleutel = k;
+          r.innerHTML = `<ha-icon icon="${ICONEN[k]}"></ha-icon><div class="naam">${t[k]}</div>`;
+          if (PROBEER[k]) {
+            const b = document.createElement('button');
+            b.className = 'probeer';
+            b.title = t.tryIt;
+            b.setAttribute('aria-label', `${t.tryIt}: ${t[k]}`);
+            b.innerHTML = '<ha-icon icon="mdi:play-circle-outline"></ha-icon>';
+            b.addEventListener('click', () => {
+              const s = this._hass.states[e.theme];
+              window.seasonalEffects.passBy(...PROBEER[k](s && s.attributes));
+            });
+            r.appendChild(b);
+          }
+          r.appendChild(this._schakelaar(k));
+          g.appendChild(r);
+        }
+        inhoud.appendChild(g);
+      }
+      this._status = status;
+      this._select = sel;
+      this._gebouwd = true;
+    }
+
+    _toon() {
+      if (!this._hass || !this._info) return;
+      if (!this._gebouwd) this._bouw();
+      const e = this._info.entities;
+      if (!e || !e.theme) return;
+      const t = this._t();
+      const root = this.shadowRoot;
+      const aan = (id) => !!id && !!this._hass.states[id] && this._hass.states[id].state === 'on';
+      for (const s of root.querySelectorAll('[data-sleutel]')) {
+        if (s.tagName === 'DIV') { s.classList.toggle('uit', !aan(e[s.dataset.sleutel])); continue; }
+        const v = aan(e[s.dataset.sleutel]);
+        if (s.checked !== v) s.checked = v;
+      }
+      root.querySelector('ha-card').classList.toggle('uitgeschakeld', !aan(e.effects));
+      const modus = this._hass.states[e.theme_mode];
+      if (modus && this._select.value !== modus.state && root.activeElement !== this._select) this._select.value = modus.state;
+
+      // Status line: today's theme, the season and the weather effect.
+      const s = this._hass.states[e.theme];
+      if (!s) return;
+      const a = s.attributes || {};
+      const delen = [`${t.today}: ${t.themes[a.automatic_theme] || t.themes[s.state] || s.state}`];
+      if (a.season) delen.push(t.seasons[a.season] || a.season);
+      if (a.snow) delen.push(t.snowing);
+      if (a.weather === 'rain') delen.push(t.raining);
+      if (a.weather === 'thunder') delen.push(t.thunder);
+      if (a.weather === 'leaves') delen.push(t.windy);
+      if (!aan(e.effects)) delen.push(`${t.effects} ${t.off}`);
+      this._status.textContent = delen.join(' · ');
+    }
+  }
+  if (!customElements.get('seasonal-effects-card')) {
+    customElements.define('seasonal-effects-card', SeasonalEffectsCard);
+    window.customCards = window.customCards || [];
+    window.customCards.push({
+      type: 'seasonal-effects-card',
+      name: NL ? 'Seizoenseffecten' : 'Seasonal Effects',
+      description: NL ? 'Zet de seizoenseffecten aan en uit.' : 'Turn the seasonal effects on and off.',
+      preview: true,
+    });
+  }
 })();

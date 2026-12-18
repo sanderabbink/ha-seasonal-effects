@@ -1,0 +1,25 @@
+{
+  "entity": {
+    "sensor": {
+      "theme": { "default": "mdi:party-popper" }
+    },
+    "select": {
+      "theme_mode": { "default": "mdi:calendar-star" }
+    },
+    "binary_sensor": {
+      "snow": { "default": "mdi:snowflake-off", "state": { "on": "mdi:snowflake" } }
+    },
+    "switch": {
+      "effects": { "default": "mdi:creation" },
+      "holidays": { "default": "mdi:party-popper" },
+      "snow": { "default": "mdi:snowflake" },
+      "rain": { "default": "mdi:weather-lightning-rainy" },
+      "leaves": { "default": "mdi:leaf" },
+      "waste": { "default": "mdi:trash-can" },
+      "package": { "default": "mdi:truck-delivery" },
+      "vacuum": { "default": "mdi:robot-vacuum" },
+      "ice_cream": { "default": "mdi:ice-cream" },
+      "bedtime": { "default": "mdi:weather-night" }
+    }
+  }
+}

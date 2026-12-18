@@ -25,11 +25,8 @@ SECTION_BIRTHDAY: Final = "birthday"
 # Weather section
 CONF_WEATHER_ENTITY: Final = "weather_entity"
 CONF_TEMPERATURE_ENTITY: Final = "temperature_entity"
-CONF_SNOW: Final = "snow"
 CONF_SNOW_ON_BELOW: Final = "snow_on_below"
 CONF_SNOW_OFF_ABOVE: Final = "snow_off_above"
-CONF_RAIN: Final = "rain"
-CONF_LEAVES: Final = "leaves"
 CONF_LEAVES_WIND: Final = "leaves_wind"
 
 # Home section
@@ -109,3 +106,25 @@ DEFAULT_LEAVES_WIND: Final = 30.0
 DEFAULT_ICE_CREAM_ABOVE: Final = 25.0
 
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
+
+# Switches for the parts of the effects; all on by default. "effects" is the master switch.
+TOGGLE_HOLIDAYS: Final = "holidays"
+TOGGLE_SNOW: Final = "snow"
+TOGGLE_RAIN: Final = "rain"
+TOGGLE_LEAVES: Final = "leaves"
+TOGGLE_WASTE: Final = "waste"
+TOGGLE_PACKAGE: Final = "package"
+TOGGLE_VACUUM: Final = "vacuum"
+TOGGLE_ICE_CREAM: Final = "ice_cream"
+TOGGLE_BEDTIME: Final = "bedtime"
+TOGGLES: Final = [
+    TOGGLE_HOLIDAYS,
+    TOGGLE_SNOW,
+    TOGGLE_RAIN,
+    TOGGLE_LEAVES,
+    TOGGLE_WASTE,
+    TOGGLE_PACKAGE,
+    TOGGLE_VACUUM,
+    TOGGLE_ICE_CREAM,
+    TOGGLE_BEDTIME,
+]

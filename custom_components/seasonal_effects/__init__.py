@@ -17,7 +17,7 @@ from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
 
-from .const import BROWSER_MOD_DOMAIN, DOMAIN, FRONTEND_URL
+from .const import BROWSER_MOD_DOMAIN, DOMAIN, FRONTEND_URL, TOGGLES
 from .manager import EffectsManager
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
@@ -82,15 +82,29 @@ def ws_config(
     entry = entries[0]
     manager: EffectsManager = entry.runtime_data
     users = manager.users
-    entity_id = er.async_get(hass).async_get_entity_id(
-        "sensor", DOMAIN, f"{entry.entry_id}_theme"
-    )
+    registry = er.async_get(hass)
+
+    def find(platform: str, key: str) -> str | None:
+        return registry.async_get_entity_id(platform, DOMAIN, f"{entry.entry_id}_{key}")
+
+    entity_id = find("sensor", "theme")
+    # For the settings card: every entity of the integration, by role.
+    entities = {
+        "theme": entity_id,
+        "theme_mode": find("select", "theme_mode"),
+        "snow_sensor": find("binary_sensor", "snow"),
+        "effects": find("switch", "effects"),
+        **{key: find("switch", key) for key in TOGGLES},
+    }
     connection.send_result(
         msg["id"],
         {
             "active": entity_id is not None
             and (not users or connection.user.id in users),
             "entity_id": entity_id,
+            "entities": entities,
+            "configured": manager.configured,
+            "country": manager.country,
             "dashboards": manager.dashboards,
             # Without Browser Mod nobody has a browser id: then the list would hide everything.
             "browsers": manager.browsers

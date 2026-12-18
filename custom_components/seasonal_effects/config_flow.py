@@ -24,11 +24,8 @@ from .const import (
     CONF_COUNTRY,
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
-    CONF_LEAVES,
     CONF_LEAVES_WIND,
     CONF_PACKAGE_ENTITY,
-    CONF_RAIN,
-    CONF_SNOW,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
     CONF_TEMPERATURE_ENTITY,
@@ -264,7 +261,6 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                         {
                             _optional(CONF_WEATHER_ENTITY, weather): _entity("weather"),
                             _optional(CONF_TEMPERATURE_ENTITY, weather): _entity("sensor"),
-                            vol.Optional(CONF_SNOW, default=weather.get(CONF_SNOW, True)): bool,
                             vol.Optional(
                                 CONF_SNOW_ON_BELOW,
                                 default=weather.get(CONF_SNOW_ON_BELOW, DEFAULT_SNOW_ON_BELOW),
@@ -273,8 +269,6 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                                 CONF_SNOW_OFF_ABOVE,
                                 default=weather.get(CONF_SNOW_OFF_ABOVE, DEFAULT_SNOW_OFF_ABOVE),
                             ): _number(-20, 25, 0.5, "°C"),
-                            vol.Optional(CONF_RAIN, default=weather.get(CONF_RAIN, True)): bool,
-                            vol.Optional(CONF_LEAVES, default=weather.get(CONF_LEAVES, True)): bool,
                             vol.Optional(
                                 CONF_LEAVES_WIND,
                                 default=weather.get(CONF_LEAVES_WIND, DEFAULT_LEAVES_WIND),

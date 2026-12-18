@@ -63,8 +63,8 @@ async def test_options_flow(hass: HomeAssistant) -> None:
         result["flow_id"],
         {
             "themes": ["christmas", "easter"],
-            "weather": {"weather_entity": "weather.home", "snow": True, "snow_on_below": 4,
-                        "snow_off_above": 6, "rain": True, "leaves": True, "leaves_wind": 30},
+            "weather": {"weather_entity": "weather.home", "snow_on_below": 4,
+                        "snow_off_above": 6, "leaves_wind": 30},
             "home": {"ice_cream_above": 25},
             "birthday": {},
         },
@@ -136,12 +136,14 @@ async def test_entities_follow_states(
     await client.send_json_auto_id({"type": "seasonal_effects/config"})
     msg = await client.receive_json()
     assert msg["success"]
-    assert msg["result"] == {
-        "active": True,
-        "entity_id": "sensor.seasonal_effects_theme",
-        "dashboards": [],
-        "browsers": [],
-    }
+    result = msg["result"]
+    assert result["active"] is True
+    assert result["entity_id"] == "sensor.seasonal_effects_theme"
+    assert result["dashboards"] == [] and result["browsers"] == []
+    assert result["entities"]["snow"] == "switch.seasonal_effects_snow"
+    assert result["entities"]["theme_mode"] == "select.seasonal_effects_theme_mode"
+    assert result["configured"]["waste"] is True
+    assert result["configured"]["package"] is False
 
     assert await hass.config_entries.async_unload(entry.entry_id)
 
@@ -196,3 +198,43 @@ async def test_no_browser_field_without_browser_mod(hass: HomeAssistant) -> None
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert "browsers" not in result["data_schema"].schema
+
+
+async def test_part_switches(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2026-12-18 10:00:00+01:00")
+    hass.states.async_set("weather.home", "snowy", {"temperature": 1})
+    hass.states.async_set("sensor.waste", "gft")
+    entry = await _setup(
+        hass,
+        {
+            "country": "nl",
+            "users": [],
+            "themes": ["christmas"],
+            "weather": {"weather_entity": "weather.home"},
+            "home": {"waste_entity": "sensor.waste"},
+        },
+    )
+    from homeassistant.helpers import entity_registry as er
+
+    def switch(key: str) -> str:
+        return er.async_get(hass).async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_{key}")
+
+    theme = "sensor.seasonal_effects_theme"
+    assert hass.states.get(theme).attributes["snow"] is True
+    assert hass.states.get(theme).attributes["waste"] == "gft"
+
+    for key in ("snow", "waste", "holidays"):
+        await hass.services.async_call(
+            "switch", "turn_off", {"entity_id": switch(key)}, blocking=True
+        )
+        assert hass.states.get(switch(key)).state == "off"
+    state = hass.states.get(theme)
+    assert state.attributes["snow"] is False
+    assert state.attributes["waste"] is None
+    assert state.state == "none"
+
+    await hass.services.async_call(
+        "switch", "turn_on", {"entity_id": switch("holidays")}, blocking=True
+    )
+    assert hass.states.get(theme).state == "christmas"
