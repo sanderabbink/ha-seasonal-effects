@@ -67,7 +67,7 @@ def _dashboard_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
         from homeassistant.components.lovelace.const import LOVELACE_DATA  # noqa: PLC0415
 
         dashboards = hass.data[LOVELACE_DATA].dashboards
-    except (ImportError, KeyError, AttributeError):
+    except Exception:  # noqa: BLE001 - the dashboard list is a nicety; never break the form
         return options
     for url_path, dashboard in dashboards.items():
         config = getattr(dashboard, "config", None) or {}
@@ -81,8 +81,10 @@ def _browser_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
     """Browsers registered with Browser Mod, by browser id."""
     options = []
     for device in dr.async_get(hass).devices.values():
-        for domain, browser_id in device.identifiers:
-            if domain == BROWSER_MOD_DOMAIN:
+        # Identifiers are usually (domain, id), but some integrations use more parts.
+        for identifier in device.identifiers:
+            if len(identifier) >= 2 and identifier[0] == BROWSER_MOD_DOMAIN:
+                browser_id = str(identifier[1])
                 name = device.name_by_user or device.name or browser_id
                 label = name if name == browser_id else f"{name} ({browser_id})"
                 options.append(selector.SelectOptionDict(value=browser_id, label=label))

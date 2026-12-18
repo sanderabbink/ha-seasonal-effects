@@ -238,3 +238,17 @@ async def test_part_switches(hass: HomeAssistant, freezer: FrozenDateTimeFactory
         "switch", "turn_on", {"entity_id": switch("holidays")}, blocking=True
     )
     assert hass.states.get(theme).state == "christmas"
+
+
+async def test_options_with_odd_device_identifiers(hass: HomeAssistant) -> None:
+    """Some integrations register identifiers with more than two parts."""
+    from homeassistant.helpers import device_registry as dr
+
+    other = MockConfigEntry(domain="legacy")
+    other.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=other.entry_id, identifiers={("legacy", "a", "b")}, name="Old device"
+    )
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "init"
