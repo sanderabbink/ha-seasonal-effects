@@ -1,41 +1,24 @@
 # Releasing
 
-Versions come from the git tag; `manifest.json` in the repository is not bumped by hand. When a release
-is published, the *Release* workflow writes the tag's version into `manifest.json`, builds
-`seasonal_effects.zip` and attaches it to the release. The Marketplace installs that zip.
+The Marketplace installs the source code of a release's tag, so the version in
+`custom_components/seasonal_effects/manifest.json` must match the tag. `scripts/release.sh` takes care
+of that.
 
-| Kind | Tag | GitHub |
+| Kind | Command | GitHub |
 |---|---|---|
-| Beta | `v0.2.0b1`, `v0.2.0b2`, ... | tick **Set as a pre-release** |
-| Release candidate | `v0.2.0rc1` | tick **Set as a pre-release** |
-| Normal release | `v0.2.0` | leave **Set as a pre-release** off |
+| Beta | `scripts/release.sh 0.2.0b1` | pre-release |
+| Release candidate | `scripts/release.sh 0.2.0rc1` | pre-release |
+| Normal release | `scripts/release.sh 0.2.0` | normal release |
 
 Users only see betas and release candidates when they turn on *Show beta versions* for this repository.
+Without that, they get the latest normal release; while there is none, they get `main`.
 
 ## Steps
 
-1. Make sure the *Validate* workflow is green on `main`.
-2. Create the release:
-
-   ```bash
-   gh release create v0.2.0b1 --prerelease --generate-notes --title "0.2.0b1"
-   ```
-
-   or, for a normal release:
-
-   ```bash
-   gh release create v0.2.0 --generate-notes --title "0.2.0"
-   ```
-
-3. Check that the *Release* workflow attached `seasonal_effects.zip`. If it failed (for example a beta
-   tag without the pre-release tick), delete the release and its tag and create it again:
-
-   ```bash
-   gh release delete v0.2.0b1 --cleanup-tag --yes
-   ```
-
-## Trying a build locally
-
-```bash
-.github/scripts/build_release.sh v0.2.0b1 true dist
-```
+1. Make sure the *Validate* workflow is green on `main` and you are on an up-to-date, clean `main`.
+2. Run the script. It sets the version in `manifest.json`, commits and pushes that, and creates the tag
+   and the GitHub release (a pre-release for a beta or release candidate).
+3. The *Release* workflow then checks that the tag matches `manifest.json` and the pre-release flag,
+   and attaches `seasonal_effects.zip` for people who install by hand. If it fails, delete the release
+   and its tag (`gh release delete v0.2.0b1 --cleanup-tag --yes`), fix the cause and run the script
+   again with the same version.

@@ -1,8 +1,7 @@
 name: Release
 
-# Publish a GitHub release with a tag like v0.2.0 (normal) or v0.2.0b1 / v0.2.0rc1 (beta, tick
-# "Set as a pre-release"). This workflow puts the version from the tag in manifest.json and attaches
-# seasonal_effects.zip, which is what the Marketplace installs.
+# Releases are made with scripts/release.sh. This workflow checks that the tag matches manifest.json
+# and the pre-release flag, and attaches seasonal_effects.zip for people who install by hand.
 
 on:
   release:
@@ -16,7 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build zip
+      - name: Check version and build zip
         run: .github/scripts/build_release.sh "${{ github.event.release.tag_name }}" "${{ github.event.release.prerelease }}" dist
       - name: Attach zip to the release
         env:

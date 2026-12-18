@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Build the release zip for a tag.
 #   build_release.sh <tag> <prerelease: true|false> [output dir]
-# The version comes from the tag (v0.2.0, v0.2.0b1, v0.2.0rc1, ...) and is written into manifest.json
-# inside the zip, so the repository itself never needs a version bump. A beta or release candidate
-# must be published as a GitHub pre-release, a normal version as a normal release.
+# Checks that the tag (v0.2.0, v0.2.0b1, v0.2.0rc1, ...) matches the version in manifest.json and that
+# a beta or release candidate is a GitHub pre-release and a normal version is not. The Marketplace
+# installs the source of the tag; the zip is only for people who install by hand.
 set -euo pipefail
 
 tag="${1:?tag missing}"
@@ -26,11 +26,15 @@ if [[ "$is_beta" != "$prerelease" ]]; then
 fi
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+manifest_version="$(jq -r .version "$root/custom_components/seasonal_effects/manifest.json")"
+if [[ "$manifest_version" != "$version" ]]; then
+  echo "Tag '$tag' does not match manifest.json version '$manifest_version'. Use scripts/release.sh." >&2
+  exit 1
+fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 cp -R "$root/custom_components/seasonal_effects/." "$work/"
 find "$work" -name __pycache__ -prune -exec rm -rf {} +
-jq --arg v "$version" '.version = $v' "$root/custom_components/seasonal_effects/manifest.json" > "$work/manifest.json"
 
 mkdir -p "$out"
 out="$(cd "$out" && pwd)"
