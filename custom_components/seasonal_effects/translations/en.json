@@ -37,7 +37,8 @@
       "effects": {
         "title": "Effects",
         "data": {
-          "themes": "Themes"
+          "themes": "Themes",
+          "carnival_style": "Look of the carnival float"
         },
         "data_description": {
           "themes": "Which holidays get an animation."
@@ -66,6 +67,7 @@
               "package_entity": "Package expected today",
               "mail_entity": "Mail expected today",
               "vacuum_entities": "Robot vacuums",
+              "vacuum_style": "Look of the robot vacuum",
               "ice_cream_above": "Ice-cream cart from",
               "bedtime_entity": "Bedtime",
               "tree_light_entity": "Christmas tree light"
@@ -114,6 +116,22 @@
         "fathers_day": "Father's Day",
         "halloween": "Halloween",
         "st_martin": "St. Martin's Day"
+      }
+    },
+    "vacuum_style": {
+      "options": {
+        "disc": "Round with a dust trail",
+        "face": "With a little face",
+        "cat": "With a cat on top",
+        "mixed": "Changing"
+      }
+    },
+    "carnival_style": {
+      "options": {
+        "head": "Big nodding head",
+        "dancers": "Dancers and confetti",
+        "band": "Small float with a brass band",
+        "mixed": "Changing"
       }
     }
   },

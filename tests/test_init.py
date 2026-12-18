@@ -329,3 +329,17 @@ async def test_mail(hass: HomeAssistant) -> None:
     await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
     await hass.async_block_till_done()
     assert hass.states.get(theme).attributes["mail"] is False
+
+
+async def test_styles(hass: HomeAssistant) -> None:
+    """The chosen looks reach the frontend; without a choice the defaults are used."""
+    await _setup(hass, {"country": "nl", "users": [], "themes": []})
+    theme = "sensor.seasonal_effects_theme"
+    assert hass.states.get(theme).attributes["styles"] == {"vacuum": "disc", "carnival": "dancers"}
+
+
+async def test_styles_chosen(hass: HomeAssistant) -> None:
+    await _setup(hass, {"country": "nl", "users": [], "themes": [], "carnival_style": "mixed",
+                        "home": {"vacuum_style": "cat"}})
+    theme = "sensor.seasonal_effects_theme"
+    assert hass.states.get(theme).attributes["styles"] == {"vacuum": "cat", "carnival": "mixed"}

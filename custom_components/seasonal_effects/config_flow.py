@@ -25,7 +25,13 @@ from .const import (
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
+    CONF_CARNIVAL_STYLE,
     CONF_MAIL_ENTITY,
+    CONF_VACUUM_STYLE,
+    CARNIVAL_STYLES,
+    DEFAULT_CARNIVAL_STYLE,
+    DEFAULT_VACUUM_STYLE,
+    VACUUM_STYLES,
     CONF_PACKAGE_ENTITY,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
@@ -137,6 +143,14 @@ def _number(minimum: float, maximum: float, step: float, unit: str) -> selector.
             step=step,
             unit_of_measurement=unit,
             mode=selector.NumberSelectorMode.BOX,
+        )
+    )
+
+
+def _style(key: str, styles: list[str]) -> selector.SelectSelector:
+    return selector.SelectSelector(
+        selector.SelectSelectorConfig(
+            options=styles, translation_key=key, mode=selector.SelectSelectorMode.DROPDOWN
         )
     )
 
@@ -259,6 +273,10 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                         mode=selector.SelectSelectorMode.LIST,
                     )
                 ),
+                vol.Optional(
+                    CONF_CARNIVAL_STYLE,
+                    default=opts.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
+                ): _style(CONF_CARNIVAL_STYLE, CARNIVAL_STYLES),
                 vol.Required(SECTION_WEATHER): section(
                     vol.Schema(
                         {
@@ -291,6 +309,10 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                                 ["binary_sensor", "input_boolean", "sensor"]
                             ),
                             _optional(CONF_VACUUM_ENTITIES, home): _entity("vacuum", multiple=True),
+                            vol.Optional(
+                                CONF_VACUUM_STYLE,
+                                default=home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
+                            ): _style(CONF_VACUUM_STYLE, VACUUM_STYLES),
                             vol.Optional(
                                 CONF_ICE_CREAM_ABOVE,
                                 default=home.get(CONF_ICE_CREAM_ABOVE, DEFAULT_ICE_CREAM_ABOVE),

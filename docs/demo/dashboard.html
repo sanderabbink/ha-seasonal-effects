@@ -94,6 +94,7 @@
       enabled: true, automatic_theme: theme, snow: q.has('snow'), weather: q.get('weather') || 'none',
       season: q.get('season') || 'winter', waste: null, package: false, mail: false, vacuums: ['Robbie'],
       ice_cream: false, bedtime: false, tree_lights: theme === 'christmas',
+      styles: {vacuum: q.get('vacuum_style') || 'disc', carnival: q.get('carnival_style') || 'dancers'},
     }),
     'select.seasonal_effects_theme_mode': st('automatic', {options: ['automatic', 'none', 'new_year', 'birthday', 'sinterklaas',
       'christmas', 'kings_day', 'easter', 'carnival', 'valentine', 'liberation_day', 'mothers_day', 'fathers_day', 'halloween', 'st_martin']}),
@@ -138,7 +139,7 @@
   // A passer-by for the picture, once the theme is drawn.
   const langs = q.get('pass');
   if (langs) setTimeout(() => {
-    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco']}[langs];
+    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco'], carnival: ['carnival']}[langs];
     if (args) window.seasonalEffects.passBy(...args);
     // With pass_pos=s: hold the passer-by s seconds into its walk (screenshots don't wait).
     const pos = Number(q.get('pass_pos'));

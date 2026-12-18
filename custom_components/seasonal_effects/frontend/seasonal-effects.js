@@ -158,25 +158,69 @@
   const HARTJES = svg('0 0 150 170', 130, 147, `${hart(50, 60, 1.5, '#e0483e')}${hart(105, 40, 1.15, '#ff7aa2')}${hart(88, 112, 0.95, '#c96b6b')}`);
 
   // Carnaval: praalwagen met een grote zotskap, getrokken door een trekker
-  const PRAALWAGEN = svg('0 0 300 160', 280, 149, `
-    <g class="hs-stapje">
-      <path d="M150 34 Q118 -6 92 26 Q120 22 130 58 Z" fill="#e0483e"/>
-      <path d="M150 34 Q150 -14 150 -2 Q164 22 156 60 L140 60 Z" fill="#ffd34d"/>
-      <path d="M150 34 Q182 -6 208 26 Q180 22 170 58 Z" fill="#3fa364"/>
-      <circle cx="92" cy="27" r="6" fill="#ffd34d"/><circle cx="150" cy="-1" r="6" fill="#e0483e"/><circle cx="208" cy="27" r="6" fill="#5b8def"/>
-      <path d="M118 58 Q150 48 182 58 L182 70 L118 70 Z" fill="#5b8def"/>
-    </g>
-    <path d="M70 70 L230 70 L226 104 L74 104 Z" fill="#ffffff"/>
-    <path d="M74 104 L92 70 L110 104 L128 70 L146 104 L164 70 L182 104 L200 70 L218 104" fill="none" stroke="#e0483e" stroke-width="4"/>
-    <path d="M72 70 L228 70" stroke="#ffd34d" stroke-width="5"/>
-    <path d="M80 70 L80 50 M220 70 L220 50" stroke="#8a5a2b" stroke-width="2.5"/>
-    <path d="M80 50 L96 55 L80 60 Z" fill="#3fa364"/><path d="M220 50 L236 55 L220 60 Z" fill="#e0483e"/>
-    <circle cx="105" cy="86" r="3" fill="#5b8def"/><circle cx="150" cy="92" r="3" fill="#3fa364"/><circle cx="196" cy="84" r="3" fill="#ffd34d"/>
-    <path d="M230 98 L250 98" stroke="#555" stroke-width="4"/>
-    <path d="M250 74 L276 74 L284 96 L250 104 Z" fill="#3fa364"/>
-    <path d="M256 60 L274 60 L276 76 L254 76 Z" fill="#9cc3e6" stroke="#2f7a4a" stroke-width="3"/>
-    <path d="M280 72 L282 62" stroke="#555" stroke-width="3"/>
-    ${wiel(100, 110, 13)}${wiel(200, 110, 13)}${wiel(262, 108, 16)}${wiel(288, 116, 8)}`);
+  const PRAAL_TREKKER = (x, kleur = '#3fa364', rand = '#2f7a4a') => `
+    <path d="M${x - 20} 98 L${x} 98" stroke="#555" stroke-width="4"/>
+    <path d="M${x} 74 L${x + 26} 74 L${x + 34} 96 L${x} 104 Z" fill="${kleur}"/>
+    <path d="M${x + 6} 60 L${x + 24} 60 L${x + 26} 76 L${x + 4} 76 Z" fill="#9cc3e6" stroke="${rand}" stroke-width="3"/>
+    <circle cx="${x + 15}" cy="66" r="4" fill="#f1c27d"/>
+    ${wiel(x + 12, 108, 16)}${wiel(x + 38, 116, 8)}`;
+  // Carnival float, in three looks to choose from.
+  const confettiRegen = (n, x0, x1) => Array.from({length: n}, (_, i) => {
+    const x = x0 + Math.random() * (x1 - x0), kl = ['#e0483e', '#ffd34d', '#3fa364', '#5b8def', '#c96b9b'][i % 5];
+    const d = (1.6 + Math.random() * 1.4).toFixed(1), b = (Math.random() * 2).toFixed(1);
+    return `<rect x="${x.toFixed(0)}" y="40" width="4" height="7" fill="${kl}" opacity="0">
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.1;.8;1" dur="${d}s" begin="${b}s" repeatCount="indefinite"/>
+      <animateTransform attributeName="transform" type="translate" values="0 0;${(Math.random() * 16 - 8).toFixed(0)} -36;${(Math.random() * 30 - 15).toFixed(0)} 20" dur="${d}s" begin="${b}s" repeatCount="indefinite"/></rect>`;
+  }).join('');
+  const danser = (x, huid, muts, pak, vertraging) => `<g class="hs-dans" style="animation-delay:${vertraging}s">
+    <circle cx="${x}" cy="30" r="8" fill="${huid}"/><path d="M${x - 8} 26 L${x} 12 L${x + 8} 26 Z" fill="${muts}"/>
+    <circle cx="${x}" cy="11" r="2.5" fill="#fff"/>
+    <path d="M${x} 38 V62 M${x} 44 L${x - 14} 32 M${x} 44 L${x + 14} 32 M${x} 62 L${x - 6} 72 M${x} 62 L${x + 6} 72" stroke="${pak}" stroke-width="5" stroke-linecap="round" fill="none"/></g>`;
+  const muzikant = (x, huid, muts, pak, instrument, vertraging) => `<g class="hs-stapje" style="animation-delay:${vertraging}s">
+    <circle cx="${x}" cy="56" r="8" fill="${huid}"/><path d="M${x - 8} 52 L${x} 38 L${x + 8} 52 Z" fill="${muts}"/>
+    <path d="M${x} 64 V90 M${x} 90 L${x - 6} 112 M${x} 90 L${x + 6} 112" stroke="${pak}" stroke-width="5" stroke-linecap="round"/>
+    ${instrument}</g>`;
+  const noten = (x, n) => Array.from({length: n}, (_, i) => `<text x="${x + i * 26}" y="30" font-family="sans-serif" font-size="14" fill="#ffd34d" opacity="0">${i % 2 ? '♫' : '♪'}
+    <animate attributeName="opacity" values="0;1;0" dur="2.4s" begin="${(i * 0.8).toFixed(1)}s" repeatCount="indefinite"/>
+    <animateTransform attributeName="transform" type="translate" values="0 0;10 -22" dur="2.4s" begin="${(i * 0.8).toFixed(1)}s" repeatCount="indefinite"/></text>`).join('');
+  const PRAALWAGENS = {
+    head: () => svg('0 -10 300 140', 280, 131, `
+      <g class="hs-knik">
+        <path d="M86 50 Q70 10 52 30 M154 50 Q170 10 188 30" stroke="#ffd34d" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <circle cx="52" cy="30" r="8" fill="#3fa364"/><circle cx="188" cy="30" r="8" fill="#5b8def"/>
+        <circle cx="120" cy="58" r="34" fill="#f1c27d"/>
+        <path d="M86 50 Q90 6 120 4 Q150 6 154 50 Z" fill="#e0483e"/><circle cx="120" cy="2" r="7" fill="#ffd34d"/>
+        <circle cx="108" cy="56" r="4" fill="#333"/><circle cx="132" cy="56" r="4" fill="#333"/>
+        <circle cx="96" cy="68" r="5" fill="#ff9ab8" opacity=".7"/><circle cx="144" cy="68" r="5" fill="#ff9ab8" opacity=".7"/>
+        <circle cx="120" cy="66" r="6" fill="#e0483e"/><path d="M104 76 Q120 92 136 76" stroke="#333" stroke-width="3" fill="none"/>
+      </g>
+      <path d="M40 92 H210 L206 106 H44 Z" fill="#5b8def"/>
+      <path d="M40 92 H210" stroke="#ffd34d" stroke-width="5"/>
+      <g fill="#e0483e"><circle cx="64" cy="100" r="3.5"/><circle cx="104" cy="100" r="3.5"/><circle cx="144" cy="100" r="3.5"/><circle cx="184" cy="100" r="3.5"/></g>
+      ${wiel(80, 110, 12)}${wiel(176, 110, 12)}${PRAAL_TREKKER(230)}`),
+    dancers: () => svg('0 -10 300 140', 280, 131, `
+      ${confettiRegen(14, 40, 210)}
+      <path d="M34 50 Q80 64 126 50 Q172 64 218 50" stroke="#ffd34d" stroke-width="2.5" fill="none"/>
+      <g fill="#e0483e"><path d="M56 56 l4 8 l4 -8 Z"/><path d="M100 58 l4 8 l4 -8 Z"/><path d="M148 58 l4 8 l4 -8 Z"/><path d="M192 56 l4 8 l4 -8 Z"/></g>
+      <g transform="translate(0,20)">
+        ${danser(76, '#f1c27d', '#e0483e', '#3fa364', 0)}${danser(126, '#c58a5a', '#ffd34d', '#5b8def', -0.25)}${danser(176, '#f1c27d', '#3fa364', '#e0483e', -0.5)}
+      </g>
+      <path d="M30 92 H222 L218 106 H34 Z" fill="#fff"/>
+      <path d="M34 106 L48 92 L62 106 L76 92 L90 106 L104 92 L118 106 L132 92 L146 106 L160 92 L174 106 L188 92 L202 106 L216 92" fill="none" stroke="#e0483e" stroke-width="4"/>
+      <path d="M30 92 H222" stroke="#ffd34d" stroke-width="5"/>
+      ${wiel(70, 110, 12)}${wiel(184, 110, 12)}${PRAAL_TREKKER(242, '#ffd34d', '#b58a00')}`),
+    band: () => svg('0 -4 300 134', 280, 125, `
+      ${noten(30, 4)}
+      ${muzikant(22, '#f1c27d', '#e0483e', '#5b8def', `<path d="M24 70 L40 64 L46 56 L48 72 Z" fill="#ffd34d"/>`, 0)}
+      ${muzikant(66, '#c58a5a', '#ffd34d', '#3fa364', `<circle cx="66" cy="80" r="12" fill="#e0483e"/><circle cx="66" cy="80" r="8" fill="#ffd34d"/>`, -0.2)}
+      ${muzikant(110, '#f1c27d', '#3fa364', '#e0483e', `<path d="M114 68 L138 62 M132 60 L140 70" stroke="#d9a35a" stroke-width="4" stroke-linecap="round"/>`, -0.4)}
+      <path d="M140 80 H236 L232 106 H144 Z" fill="#3fa364"/>
+      <path d="M140 80 H236" stroke="#ffd34d" stroke-width="4"/>
+      <g class="hs-wapper"><path d="M170 80 V36" stroke="#8a5a2b" stroke-width="3"/><path d="M170 38 L206 48 L170 58 Z" fill="#e0483e"/><path d="M170 46 L190 51" stroke="#ffd34d" stroke-width="3"/></g>
+      <g fill="#ffd34d"><circle cx="160" cy="94" r="3"/><circle cx="200" cy="94" r="3"/><circle cx="220" cy="94" r="3"/></g>
+      ${wiel(160, 110, 10)}${wiel(216, 110, 10)}${PRAAL_TREKKER(256, '#e0483e', '#9b2a20')}`),
+  };
+  const PRAAL_STIJLEN = Object.keys(PRAALWAGENS);
 
   // Pasen: huppelende paashaas
   const HAAS = svg('0 0 110 100', 100, 91, `
@@ -392,17 +436,54 @@
     <rect x="25" y="4" width="5" height="6" fill="#e8501e"/>`);
 
   // Robot vacuum: drives by with its name on top
-  const ROBOT = (naam) => svg('0 0 110 60', 104, 57, `
-    <rect x="31" y="2" width="48" height="16" rx="8" fill="#5b8def"/>
-    <text x="55" y="14" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" fill="#fff">${naam}</text>
-    <g class="hs-dobber">
-      <rect x="8" y="34" width="94" height="18" rx="9" fill="#d9dcdf"/>
-      <rect x="8" y="30" width="94" height="9" rx="4.5" fill="#f4f5f6"/>
-      <rect x="47" y="23" width="16" height="9" rx="3" fill="#bfc4c9"/>
-      <circle cx="92" cy="40" r="2.4" fill="#40c4ff" class="hs-zwaai"/>
-      <path d="M102 50 Q108 52 106 46" stroke="#bdbdbd" stroke-width="2" fill="none"/>
-    </g>
-    <circle cx="26" cy="53" r="4" fill="#222"/><circle cx="84" cy="53" r="4" fill="#222"/>`);
+  // Robot vacuum, in three looks to choose from. The name of the vacuum rides along on a tag.
+  const naamlabel = (x, y, naam) => `<rect x="${x - 26}" y="${y}" width="52" height="15" rx="7.5" fill="#5b8def"/>
+    <text x="${x}" y="${y + 11}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">${naam}</text>`;
+  const ROBOTS = {
+    // Round dark disc with a spinning side brush, pushing a little dust ahead of it.
+    disc: (naam) => svg('0 -4 140 70', 128, 64, `
+      ${naamlabel(60, -2, naam)}
+      <g fill="#a8977a"><circle cx="128" cy="58" r="2"/><circle cx="134" cy="55" r="1.4"/><circle cx="122" cy="60" r="1.3"/></g>
+      <ellipse cx="60" cy="60" rx="50" ry="5" fill="#000" opacity=".25"/>
+      <g class="hs-dobber">
+        <path d="M12 56 Q12 26 60 26 Q108 26 108 56 Z" fill="#2f3338"/>
+        <path d="M12 56 H108" stroke="#5b8def" stroke-width="5"/>
+        <ellipse cx="60" cy="27" rx="15" ry="4" fill="#4a4f56"/>
+        <circle cx="60" cy="26" r="3" fill="#40c4ff" class="hs-zwaai"/>
+      </g>
+      <g class="hs-wiel"><path d="M104 58 l12 -3 M110 50 l1 10 M104 52 l11 6" stroke="#bdbdbd" stroke-width="2" stroke-linecap="round"/></g>`),
+    // White robot with glowing eyes and an antenna.
+    face: (naam) => svg('0 -4 130 76', 120, 70, `
+      ${naamlabel(88, -2, naam)}
+      <g class="hs-dobber">
+        <path d="M14 64 Q14 32 62 32 Q110 32 110 64 Z" fill="#f4f5f6"/>
+        <path d="M14 64 H110" stroke="#c9ced3" stroke-width="5"/>
+        <rect x="38" y="40" width="48" height="15" rx="7.5" fill="#2b2f36"/>
+        <circle cx="52" cy="47.5" r="3.2" fill="#40c4ff" class="hs-knipoog"/><circle cx="72" cy="47.5" r="3.2" fill="#40c4ff" class="hs-knipoog"/>
+        <path d="M57 52 q5 3 10 0" stroke="#40c4ff" stroke-width="1.6" fill="none"/>
+        <path d="M62 32 V18" stroke="#999" stroke-width="2"/><circle cx="62" cy="16" r="3.5" fill="#e0483e" class="hs-zwaai"/>
+      </g>
+      <circle cx="30" cy="66" r="4" fill="#222"/><circle cx="94" cy="66" r="4" fill="#222"/>`),
+    // A cat riding along on the robot, swishing its tail.
+    cat: (naam) => svg('0 -2 130 96', 120, 89, `
+      <g class="hs-dobber">
+        <g class="hs-staart"><path d="M84 52 Q104 46 102 26" stroke="#e89a4a" stroke-width="6" fill="none" stroke-linecap="round"/></g>
+        <path d="M56 58 Q46 36 58 26 L56 12 L66 22 L78 22 L86 12 L86 28 Q98 38 90 58 Z" fill="#e89a4a"/>
+        <path d="M60 40 Q72 36 84 40 M60 48 Q72 44 86 48" stroke="#c97a32" stroke-width="3" fill="none"/>
+        <path d="M64 31 q3 -2 6 0 M76 31 q3 -2 6 0" stroke="#5a3a1a" stroke-width="1.6" fill="none"/>
+        <path d="M71 35 l2 2 l2 -2" stroke="#5a3a1a" stroke-width="1.2" fill="none"/>
+        <path d="M10 84 Q10 56 64 56 Q118 56 118 84 Z" fill="#d9dcdf"/>
+        <path d="M10 84 H118" stroke="#5b8def" stroke-width="5"/>
+        <circle cx="106" cy="74" r="2.4" fill="#40c4ff" class="hs-zwaai"/>
+      </g>
+      ${naamlabel(32, 62, naam)}`),
+  };
+  const ROBOT_STIJLEN = Object.keys(ROBOTS);
+  const stijl = (soort, lijst, standaard) => {
+    const gekozen = laatst && laatst.styles && laatst.styles[soort];
+    if (gekozen === 'mixed') return lijst[Math.floor(Math.random() * lijst.length)];
+    return lijst.includes(gekozen) ? gekozen : standaard;
+  };
 
   // Warm weather: a retro ice-cream van with a big cone on the roof. Halfway it stops, opens its
   // hatch and holds out a cone; little music notes float up while it drives (no sound).
@@ -470,6 +551,11 @@
 #hs-voorbij .afval .hs-wiel2,#hs-voorbij .stopt .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
 #hs-voorbij .envelop{position:absolute;bottom:0;animation:hs-dwarrel var(--duur) ease-out forwards}
+#hs-voorbij .hs-knik{transform-box:fill-box;transform-origin:50% 100%;animation:hs-knik 1.2s ease-in-out infinite alternate}
+#hs-voorbij .hs-dans{animation:hs-dans .5s ease-in-out infinite alternate}
+#hs-voorbij .hs-wapper{transform-box:fill-box;transform-origin:0 100%;animation:hs-wiebel .7s ease-in-out infinite alternate}
+#hs-voorbij .hs-staart{transform-box:fill-box;transform-origin:0 100%;animation:hs-staart .9s ease-in-out infinite alternate}
+#hs-voorbij .hs-knipoog{transform-box:fill-box;transform-origin:center;animation:hs-knipoog 4s infinite}
 #hs-voorbij .doos{position:absolute;bottom:0;animation:hs-ei var(--duur) ease-in-out forwards}
 #hs-voorbij .hs-wiebel{transform-box:fill-box;transform-origin:50% 100%;animation:hs-wiebel .55s ease-in-out infinite alternate}
 #hs-voorbij .hs-been{transform-box:fill-box;transform-origin:0 0;animation:hs-trapbeen .55s ease-in-out infinite alternate}
@@ -499,6 +585,10 @@
 @keyframes hs-trapbeen{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
 @keyframes hs-bel{0%,70%{opacity:0}72%,78%{opacity:1}80%,84%{opacity:0}86%,92%{opacity:1}94%,100%{opacity:0}}
 @keyframes hs-dwarrel{0%{opacity:1;transform:translate(0,-80px) rotate(-10deg)}6%{transform:translate(-14px,-58px) rotate(22deg)}12%{transform:translate(4px,-34px) rotate(-18deg)}18%{transform:translate(-8px,-14px) rotate(14deg)}24%{transform:translate(-2px,0) rotate(4deg)}88%{opacity:1;transform:translate(-2px,0) rotate(4deg)}100%{opacity:0;transform:translate(-2px,0) rotate(4deg)}}
+@keyframes hs-knik{from{transform:rotate(-5deg)}to{transform:rotate(5deg) translateY(3px)}}
+@keyframes hs-dans{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+@keyframes hs-staart{from{transform:rotate(-14deg)}to{transform:rotate(12deg)}}
+@keyframes hs-knipoog{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
 @keyframes hs-ei{0%{opacity:0;transform:translateY(-30px)}4%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
 @keyframes hs-dobber{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(6px) rotate(1.5deg)}}
 @keyframes hs-galop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
@@ -557,7 +647,7 @@
     },
     'kings_day': () => [{cls: 'stijg', svg: BALLONNEN, duur: rnd(14, 20), left: rnd(8, 80) + 'vw'}],
     'valentine': () => [{cls: 'stijg', svg: HARTJES, duur: rnd(15, 21), left: rnd(10, 80) + 'vw'}],
-    'carnival': () => [{cls: 'loop', svg: PRAALWAGEN, duur: rnd(30, 38), breed: 300}],
+    'carnival': () => [{cls: 'loop', svg: PRAALWAGENS[stijl('carnival', PRAAL_STIJLEN, 'dancers')](), duur: rnd(30, 38), breed: 300}],
     'easter': () => [{cls: 'loop', svg: HAAS, duur: rnd(17, 23), breed: 120, eieren: true}],
     'mothers_day': () => [{cls: 'loop', svg: MOEDER, duur: rnd(28, 34), breed: 100, stap: '.45s'}],
     'fathers_day': () => [{cls: 'loop', svg: VADER, duur: rnd(28, 34), breed: 100, stap: '.48s'}],
@@ -582,7 +672,7 @@
       return [{cls: 'stopt', svg: BUSJE(duur), duur, breed: 240, doos: true}];
     },
     'Post': () => [{cls: 'loop', svg: POSTBODE, duur: rnd(20, 26), breed: 135, envelop: true}],
-    'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
+    'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOTS[stijl('vacuum', ROBOT_STIJLEN, 'disc')](String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 130}],
     'IJsco': () => {
       const duur = rnd(30, 38);
       return [{cls: 'stopt', svg: IJSCO(duur), duur, breed: 240}];

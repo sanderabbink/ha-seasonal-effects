@@ -74,6 +74,7 @@
     <div class="groep"><h2>Weather</h2><div class="chips" id="weer"></div></div>
     <div class="groep"><h2>Snow</h2><div class="chips" id="sneeuw"></div></div>
     <div class="groep"><h2>Passing by <small style="text-transform:none;letter-spacing:0">(both screens)</small></h2><div class="chips" id="voorbij"></div></div>
+    <div class="groep"><h2>Looks</h2><div class="chips" id="stijl"></div></div>
     <div class="groep"><h2>More</h2><div class="chips" id="meer"></div></div>
     <p class="noot">In Home Assistant the holiday comes from the date, the weather from your weather entity, and the
       passers-by from your waste calendar, parcels, robot vacuum and the temperature. Nothing here is sent anywhere.</p>
@@ -114,7 +115,11 @@
     if (m === 2 && dag === 14) return 'valentine';
     return 'none';
   })();
-  const s = {effects: true, override: null, snowMode: 'automatic', weer: 'snowy', bedtijd: false,
+  const STIJLEN = {
+    vacuum: [['disc', '🤖 Disc with dust'], ['face', '🙂 With a face'], ['cat', '🐱 With a cat']],
+    carnival: [['head', '🎭 Nodding head'], ['dancers', '💃 Dancers'], ['band', '🎺 Brass band']],
+  };
+  const s = {effects: true, styles: {vacuum: 'disc', carnival: 'dancers'}, override: null, snowMode: 'automatic', weer: 'snowy', bedtijd: false,
     toggles: Object.fromEntries(DELEN.map((k) => [k, true]))};
 
   const st = (state, attributes = {}) => ({state, attributes});
@@ -129,7 +134,7 @@
       'sensor.seasonal_effects_theme': st(thema, {
         enabled: s.effects, automatic_theme: vandaag, snow: sneeuw, weather: effect, season: w.season,
         waste: null, package: false, mail: false, vacuums: [], ice_cream: false, bedtime: s.bedtijd && s.toggles.bedtime,
-        tree_lights: thema === 'christmas',
+        tree_lights: thema === 'christmas', styles: {...s.styles},
       }),
       'select.seasonal_effects_theme_mode': st(s.override || 'automatic', {options: THEMAS.map((t) => t[0])}),
       'select.seasonal_effects_snow': st(s.snowMode, {options: SNEEUW.map((x) => x[0])}),
@@ -180,6 +185,12 @@
     ['🍦 Ice-cream cart', ['IJsco']],
   ];
   for (const [label, args] of VOORBIJ) maak('voorbij', label, () => alle((w) => w.seasonalEffects.passBy(...args))).classList.add('actie');
+  for (const [soort, lijst] of Object.entries(STIJLEN)) for (const [k, label] of lijst) {
+    knop[soort + '_' + k] = maak('stijl', label, () => {
+      s.styles[soort] = k; bijwerken();
+      alle((w) => w.seasonalEffects.passBy(...(soort === 'vacuum' ? ['Stofzuiger', 'Robbie'] : ['carnival'])));
+    });
+  }
   knop.bedtijd = maak('meer', '🌙 Bedtime moon', () => { s.bedtijd = !s.bedtijd; if (s.bedtijd) s.toggles.bedtime = true; bijwerken(); });
   knop.effects = maak('meer', '✨ Effects on', () => { s.effects = !s.effects; bijwerken(); });
   knop.taal = maak('meer', '🇳🇱 Nederlands', () => {
@@ -193,6 +204,7 @@
     for (const [k] of THEMAS) knop['t_' + k].classList.toggle('aan', (s.override || 'automatic') === k);
     for (const k of Object.keys(WEER)) knop['w_' + k].classList.toggle('aan', s.weer === k);
     for (const [k] of SNEEUW) knop['s_' + k].classList.toggle('aan', s.snowMode === k);
+    for (const [soort, lijst] of Object.entries(STIJLEN)) for (const [k] of lijst) knop[soort + '_' + k].classList.toggle('aan', s.styles[soort] === k);
     knop.bedtijd.classList.toggle('aan', s.bedtijd && s.toggles.bedtime);
     knop.effects.classList.toggle('aan', s.effects);
     knop.t_automatic.textContent = `📅 Today (${(THEMAS.find((t) => t[0] === vandaag) || [0, 'none'])[1]})`;

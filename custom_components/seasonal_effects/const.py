@@ -33,6 +33,14 @@ CONF_LEAVES_WIND: Final = "leaves_wind"
 CONF_WASTE_ENTITY: Final = "waste_entity"
 CONF_PACKAGE_ENTITY: Final = "package_entity"
 CONF_MAIL_ENTITY: Final = "mail_entity"
+CONF_VACUUM_STYLE: Final = "vacuum_style"
+CONF_CARNIVAL_STYLE: Final = "carnival_style"
+# Looks to choose from for some passers-by; "mixed" picks another one each time.
+STYLE_MIXED: Final = "mixed"
+VACUUM_STYLES: Final = ["disc", "face", "cat", STYLE_MIXED]
+CARNIVAL_STYLES: Final = ["head", "dancers", "band", STYLE_MIXED]
+DEFAULT_VACUUM_STYLE: Final = "disc"
+DEFAULT_CARNIVAL_STYLE: Final = "dancers"
 CONF_VACUUM_ENTITIES: Final = "vacuum_entities"
 CONF_ICE_CREAM_ABOVE: Final = "ice_cream_above"
 CONF_BEDTIME_ENTITY: Final = "bedtime_entity"

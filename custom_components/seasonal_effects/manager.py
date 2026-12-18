@@ -34,7 +34,11 @@ from .const import (
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
+    CONF_CARNIVAL_STYLE,
     CONF_MAIL_ENTITY,
+    CONF_VACUUM_STYLE,
+    DEFAULT_CARNIVAL_STYLE,
+    DEFAULT_VACUUM_STYLE,
     CONF_PACKAGE_ENTITY,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
@@ -92,6 +96,7 @@ class EffectsState:
     ice_cream: bool = False
     bedtime: bool = False
     tree_lights: bool = False
+    styles: dict[str, str] = field(default_factory=dict)
 
     def as_attributes(self) -> dict[str, Any]:
         """Attributes for the theme sensor, read by the frontend."""
@@ -107,6 +112,7 @@ class EffectsState:
             "ice_cream": self.ice_cream,
             "bedtime": self.bedtime,
             "tree_lights": self.tree_lights,
+            "styles": self.styles,
         }
 
 
@@ -341,6 +347,10 @@ class EffectsManager:
             ice_cream=on[TOGGLE_ICE_CREAM] and temperature is not None and temperature >= ice_above,
             bedtime=on[TOGGLE_BEDTIME] and bool(bedtime and bedtime.state == STATE_ON),
             tree_lights=bool(tree and tree.state == STATE_ON),
+            styles={
+                "vacuum": home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
+                "carnival": self.options.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
+            },
         )
         if new != self.state:
             self.state = new

@@ -37,7 +37,8 @@
       "effects": {
         "title": "Effecten",
         "data": {
-          "themes": "Thema's"
+          "themes": "Thema's",
+          "carnival_style": "Uiterlijk van de carnavalswagen"
         },
         "data_description": {
           "themes": "Welke feestdagen een animatie krijgen."
@@ -66,6 +67,7 @@
               "package_entity": "Pakket vandaag",
               "mail_entity": "Post vandaag",
               "vacuum_entities": "Robotstofzuigers",
+              "vacuum_style": "Uiterlijk van de robotstofzuiger",
               "ice_cream_above": "IJscokar vanaf",
               "bedtime_entity": "Bedtijd",
               "tree_light_entity": "Kerstboomlamp"
@@ -114,6 +116,22 @@
         "fathers_day": "Vaderdag",
         "halloween": "Halloween",
         "st_martin": "Sint-Maarten"
+      }
+    },
+    "vacuum_style": {
+      "options": {
+        "disc": "Rond met stofspoor",
+        "face": "Met een gezichtje",
+        "cat": "Met een kat erop",
+        "mixed": "Wisselend"
+      }
+    },
+    "carnival_style": {
+      "options": {
+        "head": "Grote kop die knikt",
+        "dancers": "Dansers en confetti",
+        "band": "Kleine wagen met dweilorkest",
+        "mixed": "Wisselend"
       }
     }
   },
