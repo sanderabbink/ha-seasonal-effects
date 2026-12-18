@@ -1,0 +1,46 @@
+name: Playground
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - docs/demo/**
+      - custom_components/seasonal_effects/frontend/**
+      - .github/workflows/pages.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # Build and publish in two jobs, as GitHub recommends.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Put the site together
+        run: |
+          mkdir -p _site
+          cp docs/demo/*.html _site/
+          cp custom_components/seasonal_effects/frontend/seasonal-effects.js _site/
+          cp custom_components/seasonal_effects/brand/icon@2x.png _site/icon.png
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

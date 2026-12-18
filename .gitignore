@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 .venv/
 .DS_Store
+docs/demo/seasonal-effects.js
+docs/demo/icon.png

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<!--
+  Playground for Seasonal Effects: a pretend dashboard in a browser window and on a phone, both
+  running the real effects script and settings card. The buttons here play Home Assistant.
+  Published to GitHub Pages by .github/workflows/pages.yml (which copies seasonal-effects.js in).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seasonal Effects · playground</title>
+<link rel="icon" href="icon.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #fff;
+    background:
+      radial-gradient(900px 500px at 85% 10%, rgba(91,141,239,.35), transparent 60%),
+      radial-gradient(700px 500px at 0% 100%, rgba(255,122,0,.14), transparent 60%),
+      linear-gradient(135deg, #18233a 0%, #1f2c47 55%, #26324d 100%) fixed;
+  }
+  .pagina { display: grid; grid-template-columns: 400px 1fr; gap: 40px; max-width: 1400px; margin: 0 auto; padding: 40px 40px 60px; }
+  .merk { display: flex; align-items: center; gap: 14px; }
+  .merk img { width: 52px; height: 52px; border-radius: 50%; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .merk span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #a9bde6; }
+  h1 { font-size: 38px; line-height: 1.05; margin: 22px 0 0; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #8fb2ff; }
+  p.sub { font-size: 15px; line-height: 1.5; color: #d4dcee; margin: 12px 0 0; }
+  p.sub a { color: #8fb2ff; }
+  .groep { margin-top: 22px; }
+  .groep h2 { font-size: 11px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: #a9bde6; margin: 0 0 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button { font: inherit; font-size: 13px; padding: 7px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+    background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.14); color: #e7ecf7; transition: background .15s, border-color .15s; }
+  .chips button:hover { background: rgba(255,255,255,.14); }
+  .chips button.aan { background: rgba(143,178,255,.28); border-color: #8fb2ff; color: #fff; }
+  .chips button.actie:active { transform: scale(.96); }
+  .noot { font-size: 12px; color: #a9bde6; margin-top: 22px; line-height: 1.5; }
+
+  .podium { position: relative; height: 640px; }
+  .scherm { position: absolute; left: 0; top: 0; width: 100%; max-width: 860px; aspect-ratio: 1100 / 755; border-radius: 14px; overflow: hidden;
+    background: #111; box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+  .balk { height: 30px; background: #22262d; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .balk i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .balk i:nth-child(2) { background: #febc2e; } .balk i:nth-child(3) { background: #28c840; }
+  .balk span { margin-left: 14px; font-size: 11px; color: #9aa3b2; }
+  .scherm iframe { border: 0; width: 1100px; height: 725px; transform-origin: 0 0; }
+  .telefoon { position: absolute; left: 90px; top: 330px; width: 220px; height: 430px; border-radius: 34px; padding: 9px;
+    background: #0b0f17; box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }
+  .telefoon .glas { width: 100%; height: 100%; border-radius: 26px; overflow: hidden; background: #111; position: relative; }
+  .telefoon .glas::before { content: ""; position: absolute; top: 7px; left: 50%; width: 62px; height: 17px; margin-left: -31px;
+    border-radius: 10px; background: #0b0f17; z-index: 2; }
+  .telefoon iframe { border: 0; width: 360px; height: 678px; transform: scale(.5611); transform-origin: 0 0; }
+
+  @media (max-width: 1100px) {
+    .pagina { grid-template-columns: 1fr; padding: 24px 18px 40px; }
+    .podium { height: auto; }
+    .scherm { position: relative; }
+    .telefoon { position: relative; left: auto; top: auto; margin: 24px auto 0; }
+  }
+</style>
+</head>
+<body>
+<div class="pagina">
+  <section>
+    <div class="merk"><img src="icon.png" alt=""><span>Home Assistant · Playground</span></div>
+    <h1>Seasonal Effects,<br><em>try it here.</em></h1>
+    <p class="sub">Both screens run the real effects script and settings card. These buttons play Home Assistant:
+      change the holiday, the weather or call a passer-by, and watch both screens follow.
+      <a href="https://github.com/sanderabbink/ha-seasonal-effects">Install it from GitHub</a>.</p>
+
+    <div class="groep"><h2>Holiday</h2><div class="chips" id="thema"></div></div>
+    <div class="groep"><h2>Weather</h2><div class="chips" id="weer"></div></div>
+    <div class="groep"><h2>Snow</h2><div class="chips" id="sneeuw"></div></div>
+    <div class="groep"><h2>Passing by <small style="text-transform:none;letter-spacing:0">(both screens)</small></h2><div class="chips" id="voorbij"></div></div>
+    <div class="groep"><h2>More</h2><div class="chips" id="meer"></div></div>
+    <p class="noot">In Home Assistant the holiday comes from the date, the weather from your weather entity, and the
+      passers-by from your waste calendar, parcels, robot vacuum and the temperature. Nothing here is sent anywhere.</p>
+  </section>
+
+  <section class="podium">
+    <div class="scherm" id="scherm"><div class="balk"><i></i><i></i><i></i><span>Home Assistant · Overview</span></div>
+      <iframe id="groot" src="dashboard.html?card=1" title="Dashboard in a browser"></iframe></div>
+    <div class="telefoon"><div class="glas"><iframe id="klein" src="dashboard.html?mobile=1" title="Dashboard on a phone"></iframe></div></div>
+  </section>
+</div>
+
+<script>
+  const THEMAS = [
+    ['automatic', '📅 Today'], ['christmas', '🎄 Christmas'], ['sinterklaas', '🎁 Sinterklaas'], ['new_year', '🎆 New Year'],
+    ['kings_day', "👑 King's Day"], ['easter', '🐰 Easter'], ['carnival', '🎭 Carnival'], ['valentine', '💘 Valentine'],
+    ['liberation_day', '🕊️ Liberation Day'], ['mothers_day', "💐 Mother's Day"], ['fathers_day', "👔 Father's Day"],
+    ['halloween', '🎃 Halloween'], ['st_martin', '🏮 St. Martin'], ['birthday', '🎂 Birthday'], ['none', 'None'],
+  ];
+  const WEER = {
+    sunny: {label: '☀️ Sunny', temp: 17, text: 'Sunny', season: 'spring'},
+    snowy: {label: '🌨️ Snowy', temp: 0, text: 'Snowy', season: 'winter'},
+    rainy: {label: '🌧️ Rain', temp: 9, text: 'Rainy', season: 'autumn', effect: 'rain'},
+    thunder: {label: '⛈️ Thunder', temp: 14, text: 'Lightning, rainy', season: 'summer', effect: 'thunder'},
+    windy: {label: '🍂 Windy autumn', temp: 12, text: 'Windy · gusts 55 km/h', season: 'autumn', effect: 'leaves'},
+  };
+  const SNEEUW = [['automatic', 'Automatic (weather)'], ['on', 'Always on'], ['off', 'Off']];
+  const DELEN = ['holidays', 'rain', 'leaves', 'waste', 'package', 'vacuum', 'ice_cream', 'bedtime'];
+
+  // What Home Assistant would hold. The theme for "today" follows the real date, roughly.
+  const vandaag = (() => {
+    const d = new Date(), m = d.getMonth() + 1, dag = d.getDate();
+    if (m === 12 && dag >= 6 && dag <= 26) return 'christmas';
+    if (m === 11 && dag >= 15 || m === 12 && dag <= 5) return 'sinterklaas';
+    if (m === 12 && dag >= 31 || m === 1 && dag <= 1) return 'new_year';
+    if (m === 4 && dag === 27) return 'kings_day';
+    if (m === 10 && dag === 31) return 'halloween';
+    if (m === 2 && dag === 14) return 'valentine';
+    return 'none';
+  })();
+  const s = {effects: true, override: null, snowMode: 'automatic', weer: 'snowy', bedtijd: false,
+    toggles: Object.fromEntries(DELEN.map((k) => [k, true]))};
+
+  const st = (state, attributes = {}) => ({state, attributes});
+  function staten() {
+    const w = WEER[s.weer];
+    const thema = s.override || (s.toggles.holidays ? vandaag : 'none');
+    const sneeuw = s.snowMode === 'on' || (s.snowMode === 'automatic' && s.weer === 'snowy');
+    let effect = w.effect || 'none';
+    if ((effect === 'rain' || effect === 'thunder') && !s.toggles.rain) effect = 'none';
+    if (effect === 'leaves' && !s.toggles.leaves) effect = 'none';
+    const uit = {
+      'sensor.seasonal_effects_theme': st(thema, {
+        enabled: s.effects, automatic_theme: vandaag, snow: sneeuw, weather: effect, season: w.season,
+        waste: null, package: false, vacuums: [], ice_cream: false, bedtime: s.bedtijd && s.toggles.bedtime,
+        tree_lights: thema === 'christmas',
+      }),
+      'select.seasonal_effects_theme_mode': st(s.override || 'automatic', {options: THEMAS.map((t) => t[0])}),
+      'select.seasonal_effects_snow': st(s.snowMode, {options: SNEEUW.map((x) => x[0])}),
+      'switch.seasonal_effects_effects': st(s.effects ? 'on' : 'off'),
+    };
+    for (const k of DELEN) uit['switch.se_' + k] = st(s.toggles[k] ? 'on' : 'off');
+    return [uit, {temp: w.temp, text: `${w.text} · ${w.temp} °C`}];
+  }
+  const frames = () => [document.getElementById('groot'), document.getElementById('klein')];
+  function bijwerken() {
+    const [nieuw, weer] = staten();
+    for (const f of frames()) if (f.contentWindow && f.contentWindow.zetStaten) f.contentWindow.zetStaten(nieuw, weer);
+    knoppen();
+  }
+
+  // The settings card in the big screen calls Home Assistant; we are Home Assistant here.
+  window.speeltuin = {
+    service(domain, service, data) {
+      const id = data.entity_id;
+      if (id === 'select.seasonal_effects_theme_mode') s.override = data.option === 'automatic' ? null : data.option;
+      else if (id === 'select.seasonal_effects_snow') s.snowMode = data.option;
+      else if (id === 'switch.seasonal_effects_effects') s.effects = service === 'turn_on';
+      else if (id.startsWith('switch.se_')) s.toggles[id.slice(10)] = service === 'turn_on';
+      bijwerken();
+    },
+  };
+
+  // Buttons.
+  const maak = (bak, label, klik) => {
+    const b = document.createElement('button');
+    b.textContent = label;
+    b.addEventListener('click', klik);
+    document.getElementById(bak).appendChild(b);
+    return b;
+  };
+  const knop = {};
+  for (const [k, label] of THEMAS) knop['t_' + k] = maak('thema', label, () => {
+    s.override = k === 'automatic' ? null : k;
+    if (k !== 'automatic' && k !== 'none') s.toggles.holidays = true;
+    bijwerken();
+    if (k === 'birthday') setTimeout(() => alle((w) => w.seasonalEffects.confetti()), 600);
+  });
+  for (const [k, w] of Object.entries(WEER)) knop['w_' + k] = maak('weer', w.label, () => { s.weer = k; bijwerken(); });
+  for (const [k, label] of SNEEUW) knop['s_' + k] = maak('sneeuw', label, () => { s.snowMode = k; bijwerken(); });
+  const alle = (fn) => { for (const f of frames()) if (f.contentWindow && f.contentWindow.seasonalEffects) fn(f.contentWindow); };
+  const VOORBIJ = [
+    ['🚛 Waste truck', ['Afval', 'paper']], ['📦 Delivery van', ['Pakket']], ['🤖 Robot vacuum', ['Stofzuiger', 'Robbie']],
+    ['🍦 Ice-cream cart', ['IJsco']],
+  ];
+  for (const [label, args] of VOORBIJ) maak('voorbij', label, () => alle((w) => w.seasonalEffects.passBy(...args))).classList.add('actie');
+  knop.bedtijd = maak('meer', '🌙 Bedtime moon', () => { s.bedtijd = !s.bedtijd; if (s.bedtijd) s.toggles.bedtime = true; bijwerken(); });
+  knop.effects = maak('meer', '✨ Effects on', () => { s.effects = !s.effects; bijwerken(); });
+  knop.taal = maak('meer', '🇳🇱 Nederlands', () => {
+    const nl = !frames()[0].src.includes('lang=nl');
+    frames()[0].src = 'dashboard.html?card=1' + (nl ? '&lang=nl' : '');
+    frames()[1].src = 'dashboard.html?mobile=1' + (nl ? '&lang=nl' : '');
+    knop.taal.textContent = nl ? '🇬🇧 English' : '🇳🇱 Nederlands';
+  });
+
+  function knoppen() {
+    for (const [k] of THEMAS) knop['t_' + k].classList.toggle('aan', (s.override || 'automatic') === k);
+    for (const k of Object.keys(WEER)) knop['w_' + k].classList.toggle('aan', s.weer === k);
+    for (const [k] of SNEEUW) knop['s_' + k].classList.toggle('aan', s.snowMode === k);
+    knop.bedtijd.classList.toggle('aan', s.bedtijd && s.toggles.bedtime);
+    knop.effects.classList.toggle('aan', s.effects);
+    knop.t_automatic.textContent = `📅 Today (${(THEMAS.find((t) => t[0] === vandaag) || [0, 'none'])[1]})`;
+  }
+
+  // Each screen starts with the current state once it is loaded.
+  for (const f of frames()) f.addEventListener('load', () => setTimeout(bijwerken, 50));
+
+  // Scale the big screen to its box.
+  const schaal = () => {
+    const sch = document.getElementById('scherm');
+    document.getElementById('groot').style.transform = `scale(${sch.clientWidth / 1100})`;
+  };
+  addEventListener('resize', schaal);
+  schaal();
+  knoppen();
+</script>
+</body>
+</html>

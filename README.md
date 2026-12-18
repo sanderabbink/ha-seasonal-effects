@@ -1,5 +1,14 @@
 # Seasonal Effects for Home Assistant
 
+![Seasonal Effects: a Home Assistant dashboard with snow, a Christmas tree and the waste truck passing by, and the same dashboard on a phone with King's Day confetti](https://raw.githubusercontent.com/sanderabbink/ha-seasonal-effects/main/docs/hero.jpg)
+
+[![Add to Home Assistant](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=sanderabbink&repository=ha-seasonal-effects&category=integration)
+[![Set up the integration](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=seasonal_effects)
+[![Latest version](https://img.shields.io/github/v/release/sanderabbink/ha-seasonal-effects?include_prereleases&label=version)](https://github.com/sanderabbink/ha-seasonal-effects/releases)
+[![Try it](https://img.shields.io/badge/try-the%20playground-03a9f4?logo=homeassistant&logoColor=white)](https://sanderabbink.github.io/ha-seasonal-effects/)
+
+🧪 **Try it without installing:** the [playground](https://sanderabbink.github.io/ha-seasonal-effects/) runs the real effects and settings card on a pretend dashboard, in a browser window and on a phone. Pick a holiday, change the weather or call a passer-by.
+
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
 - **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.

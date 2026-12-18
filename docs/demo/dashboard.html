@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<!--
+  A pretend Home Assistant dashboard with the real effects script on top. Used by the playground
+  (index.html, which drives it) and by the picture at the top of the README (docs/mockup/hero.html).
+  ?theme=christmas&snow=1&card=1&pass=waste&lang=nl
+  Needs seasonal-effects.js next to it (the Pages workflow copies it in; see docs/mockup/README.md).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  :root { color-scheme: dark; accent-color: #03a9f4; --primary-text-color: #e3e3e3; --secondary-text-color: #9aa3b2;
+    --card-background-color: #1c1f26; --divider-color: #2a2e37; --primary-color: #03a9f4; --state-icon-color: #6fa8dc; }
+  body { background: #111318; color: #e3e3e3; font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+  header { height: 56px; display: flex; align-items: center; gap: 22px; padding: 0 20px; background: #1c1f26; border-bottom: 1px solid #2a2e37; }
+  header b { font-size: 20px; font-weight: 400; }
+  header span { font-size: 14px; color: #9aa3b2; padding: 18px 0; }
+  header span.aan { color: #03a9f4; border-bottom: 2px solid #03a9f4; }
+  main { display: grid; grid-template-columns: 1fr 1fr 1.15fr; grid-auto-rows: min-content; gap: 12px; padding: 14px; }
+  body.smal main { grid-template-columns: 1fr 1fr; padding: 12px; gap: 10px; }
+  body.smal header span:not(.aan) { display: none; }
+  body.smal header { height: 84px; padding-top: 28px; }
+  .tegel { background: #1c1f26; border-radius: 12px; padding: 14px; display: flex; gap: 12px; align-items: center; min-height: 72px; }
+  .tegel .ico { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; background: #2a2e37; flex: none; }
+  .tegel .ico.geel { background: rgba(255,193,7,.2); } .tegel .ico.blauw { background: rgba(3,169,244,.2); } .tegel .ico.groen { background: rgba(76,175,80,.2); }
+  .tegel div:last-child { min-width: 0; }
+  .tegel small { display: block; color: #9aa3b2; font-size: 13px; }
+  .tegel strong { font-weight: 500; font-size: 15px; }
+  .groot { grid-column: span 2; min-height: 160px; align-items: flex-start; flex-direction: column; }
+  .groot .temp { font-size: 46px; font-weight: 300; }
+  .kaartvak { grid-row: span 4; }
+  body.smal .kaartvak { display: none; }
+</style>
+</head>
+<body>
+<header><b>Home</b><span class="aan">Overview</span><span>Energy</span><span>Garden</span><span>Media</span></header>
+<main id="raster"></main>
+<home-assistant></home-assistant>
+<script>
+  if (new URLSearchParams(location.search).get('lang') === 'nl') document.documentElement.lang = 'nl';
+  // Headless screenshots may report the page as hidden, which clears passers-by; keep it 'visible'.
+  Object.defineProperty(document, 'hidden', {get: () => false});
+  Object.defineProperty(document, 'visibilityState', {get: () => 'visible'});
+  document.addEventListener('visibilitychange', (e) => e.stopImmediatePropagation(), true);
+  // Stand-ins for Home Assistant's own elements, which this page does not have.
+  customElements.define('ha-card', class extends HTMLElement {
+    constructor() { super(); this.attachShadow({mode: 'open'}).innerHTML = '<style>:host{display:block;background:#1c1f26;border-radius:12px}</style><slot></slot>'; }
+  });
+  const EMOJI = {'mdi:creation': '✨', 'mdi:calendar-star': '📅', 'mdi:party-popper': '🎉', 'mdi:snowflake': '❄️',
+    'mdi:weather-lightning-rainy': '⛈️', 'mdi:leaf': '🍂', 'mdi:trash-can': '🚛', 'mdi:truck-delivery': '📦',
+    'mdi:robot-vacuum': '🤖', 'mdi:ice-cream': '🍦', 'mdi:weather-night': '🌙', 'mdi:play-circle-outline': '▶'};
+  customElements.define('ha-icon', class extends HTMLElement {
+    connectedCallback() { this.textContent = EMOJI[this.getAttribute('icon')] || ''; this.style.cssText = 'width:24px;text-align:center;font-size:17px;line-height:24px'; }
+  });
+</script>
+<script>
+  const q = new URLSearchParams(location.search);
+  const theme = q.get('theme') || 'christmas';
+  const smal = q.has('mobile');
+  if (smal) document.body.classList.add('smal');
+
+  const tegels = [
+    ['☁️', '', 'Weather', q.get('weather_text') || 'Snowy · 0 °C', 'groot'],
+    ['💡', 'geel', 'Living room', 'On · 60 %'],
+    ['🌡️', 'blauw', 'Thermostat', 'Heating · 20.5 °C'],
+    ['🗑️', 'groen', 'Waste', 'Paper · today'],
+    ['🔒', '', 'Front door', 'Locked'],
+    ['📦', '', 'Parcel', 'Out for delivery'],
+    ['🤖', '', 'Robbie', 'Docked'],
+    ['🎵', '', 'Kitchen speaker', 'Paused'],
+  ];
+  const raster = document.getElementById('raster');
+  tegels.forEach(([ico, kleur, naam, staat, extra], i) => {
+    const d = document.createElement('div');
+    d.className = 'tegel ' + (extra || '');
+    d.innerHTML = extra === 'groot'
+      ? `<small>${naam}</small><div class="temp"><span id="temp">${q.get('temp') || '0'}</span><span style="font-size:22px">°C</span></div><small id="weer">${staat}</small>`
+      : `<div class="ico ${kleur}">${ico}</div><div><strong>${naam}</strong><small>${staat}</small></div>`;
+    raster.appendChild(d);
+    if (i === 0 && q.has('card')) {
+      const vak = document.createElement('div');
+      vak.className = 'kaartvak';
+      vak.appendChild(document.createElement('seasonal-effects-card'));
+      raster.appendChild(vak);
+    }
+  });
+
+  const st = (s, a = {}) => ({state: s, attributes: a});
+  const states = {
+    'sensor.seasonal_effects_theme': st(theme, {
+      enabled: true, automatic_theme: theme, snow: q.has('snow'), weather: q.get('weather') || 'none',
+      season: q.get('season') || 'winter', waste: null, package: false, vacuums: ['Robbie'],
+      ice_cream: false, bedtime: false, tree_lights: theme === 'christmas',
+    }),
+    'select.seasonal_effects_theme_mode': st('automatic', {options: ['automatic', 'none', 'new_year', 'birthday', 'sinterklaas',
+      'christmas', 'kings_day', 'easter', 'carnival', 'valentine', 'liberation_day', 'mothers_day', 'fathers_day', 'halloween', 'st_martin']}),
+    'select.seasonal_effects_snow': st('automatic', {options: ['automatic', 'on', 'off']}),
+    'switch.seasonal_effects_effects': st('on'),
+  };
+  const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'vacuum', 'ice_cream', 'bedtime'];
+  for (const k of delen) states['switch.se_' + k] = st(k === 'bedtime' ? 'off' : 'on');
+  const hass = {
+    user: {id: 'u1'}, connection: {}, language: q.get('lang') || 'en', locale: {language: q.get('lang') || 'en'}, states,
+    callWS: async () => ({
+      active: true, entity_id: 'sensor.seasonal_effects_theme', dashboards: [], browsers: [],
+      entities: {theme: 'sensor.seasonal_effects_theme', theme_mode: 'select.seasonal_effects_theme_mode',
+        snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',
+        ...Object.fromEntries(delen.map((k) => [k, 'switch.se_' + k]))},
+      configured: {holidays: true, rain: true, leaves: true, waste: true, package: true, vacuum: true, ice_cream: true, bedtime: true},
+    }),
+    // In the playground the page around it plays Home Assistant: it applies the change to every screen.
+    callService: async (domain, service, data) => {
+      if (window.parent !== window && window.parent.speeltuin) window.parent.speeltuin.service(domain, service, data);
+    },
+  };
+  document.querySelector('home-assistant').hass = hass;
+
+  // Called by the playground with new states (and the weather tile's text).
+  window.zetStaten = (nieuw, weer) => {
+    Object.assign(states, nieuw);
+    const h = {...hass, states: {...states}};
+    document.querySelector('home-assistant').hass = h;
+    const k = document.querySelector('seasonal-effects-card');
+    if (k) k.hass = h;
+    if (weer) {
+      document.getElementById('temp').textContent = weer.temp;
+      document.getElementById('weer').textContent = weer.text;
+    }
+  };
+</script>
+<script src="seasonal-effects.js"></script>
+<script>
+  const kaart = document.querySelector('seasonal-effects-card');
+  if (kaart) { kaart.setConfig(q.get('groups') ? {groups: q.get('groups').split(',')} : {}); kaart.hass = hass; }
+  // A passer-by for the picture, once the theme is drawn.
+  const langs = q.get('pass');
+  if (langs) setTimeout(() => {
+    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], ice_cream: ['IJsco']}[langs];
+    if (args) window.seasonalEffects.passBy(...args);
+    // With pass_pos=s: hold the passer-by s seconds into its walk (screenshots don't wait).
+    const pos = Number(q.get('pass_pos'));
+    if (pos) for (const x of document.getAnimations()) {
+      if (x.effect && x.effect.target && x.effect.target.closest && x.effect.target.closest('#hs-voorbij')) {
+        x.currentTime = pos * 1000;
+        x.pause();
+      }
+    }
+  }, Number(q.get('pass_at') || 1500));
+  // Stop every animation at one moment, so the screenshot does not depend on when it is taken.
+  // With stop_at=x: as soon as the passer-by reaches x pixels from the left.
+  const stopAt = Number(q.get('stop_at'));
+  const stop = () => { document.getAnimations().forEach((x) => x.pause()); document.body.dataset.klaar = '1'; };
+  if (q.get('freeze')) setTimeout(stop, Number(q.get('freeze')));
+  if (stopAt) {
+    const kijk = setInterval(() => {
+      const el = [...document.querySelectorAll('#hs-voorbij *')].find((e) => e.getBoundingClientRect().width > 60);
+      if (el && el.getBoundingClientRect().left >= stopAt) { clearInterval(kijk); stop(); }
+    }, 50);
+  }
+</script>
+</body>
+</html>

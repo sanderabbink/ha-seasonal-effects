@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<!--
+  The picture at the top of the README (docs/hero.jpg), made with the real effects script.
+  Serve the repository root (python3 -m http.server), open docs/mockup/hero.html at 1280×640
+  with device scale 2, wait about 8 seconds and take a screenshot (see README.md here).
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seasonal Effects</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #fff;
+    background:
+      radial-gradient(900px 500px at 85% 10%, rgba(91,141,239,.35), transparent 60%),
+      radial-gradient(700px 500px at 0% 100%, rgba(255,122,0,.14), transparent 60%),
+      linear-gradient(135deg, #18233a 0%, #1f2c47 55%, #26324d 100%);
+    position: relative;
+  }
+  /* Snowflakes and confetti on the background. */
+  .achter { position: absolute; inset: 0; pointer-events: none; }
+  .achter i { position: absolute; font-style: normal; opacity: .22; }
+  .tekst { position: absolute; left: 64px; top: 70px; width: 450px; }
+  .merk { display: flex; align-items: center; gap: 16px; }
+  .merk img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .merk span { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #a9bde6; }
+  h1 { font-size: 46px; line-height: 1.05; font-weight: 700; margin-top: 26px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #8fb2ff; }
+  p.sub { font-size: 18px; line-height: 1.45; color: #d4dcee; margin-top: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .chips span { font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14); color: #e7ecf7; white-space: nowrap; }
+  .waar { margin-top: 22px; font-size: 13px; color: #a9bde6; }
+  .waar b { color: #fff; font-weight: 500; }
+
+  .scherm { position: absolute; left: 560px; top: 46px; width: 680px; height: 478px; border-radius: 14px; overflow: hidden;
+    background: #111; box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+  .balk { height: 30px; background: #22262d; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .balk i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .balk i:nth-child(2) { background: #febc2e; } .balk i:nth-child(3) { background: #28c840; }
+  .balk span { margin-left: 14px; font-size: 11px; color: #9aa3b2; }
+  /* The dashboard at 1100 px wide, scaled down to 680 px. */
+  .scherm iframe { border: 0; width: 1100px; height: 725px; transform: scale(.6182); transform-origin: 0 0; }
+
+  .telefoon { position: absolute; left: 640px; top: 318px; width: 196px; height: 380px; border-radius: 32px; padding: 9px;
+    background: #0b0f17; box-shadow: 0 30px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.12); }
+  .telefoon .glas { width: 100%; height: 100%; border-radius: 24px; overflow: hidden; background: #111; position: relative; }
+  .telefoon .glas::before { content: ""; position: absolute; top: 7px; left: 50%; width: 58px; height: 16px; margin-left: -29px;
+    border-radius: 10px; background: #0b0f17; z-index: 2; }
+  .telefoon iframe { border: 0; width: 360px; height: 667px; transform: scale(.4944); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div class="achter" aria-hidden="true">
+  <i style="left:520px;top:40px;font-size:22px">❄</i><i style="left:360px;top:560px;font-size:16px">❄</i>
+  <i style="left:1250px;top:560px;font-size:26px">❄</i><i style="left:30px;top:600px;font-size:14px">❄</i>
+  <i style="left:470px;top:230px;font-size:12px">❄</i><i style="left:880px;top:580px;font-size:18px">❄</i>
+</div>
+
+<div class="tekst">
+  <div class="merk"><img src="../demo/icon.png" alt=""><span>Home Assistant · Marketplace</span></div>
+  <h1>Your dashboard,<br><em>in season.</em></h1>
+  <p class="sub">Holiday themes, the weather and little passers-by, drawn on top of every dashboard. Nothing to add to your cards.</p>
+  <div class="chips">
+    <span>🎄 Christmas</span><span>👑 King's Day</span><span>🎃 Halloween</span><span>🐰 Easter</span>
+    <span>❄️ Snow and rain</span><span>🍂 Autumn leaves</span><span>🚛 Waste truck</span><span>🍦 Ice-cream cart</span><span>🌙 Bedtime moon</span>
+  </div>
+  <div class="waar">Choose it <b>per dashboard</b>, <b>per screen</b> and <b>per user</b></div>
+</div>
+
+<div class="scherm"><div class="balk"><i></i><i></i><i></i><span>Home Assistant · Overview</span></div>
+  <iframe src="../demo/dashboard.html?theme=christmas&amp;snow=1&amp;card=1&amp;groups=holidays,weather&amp;pass=waste&amp;pass_at=300&amp;pass_pos=15" title=""></iframe></div>
+<div class="telefoon"><div class="glas">
+  <iframe src="../demo/dashboard.html?theme=kings_day&amp;mobile=1&amp;season=spring&amp;temp=17&amp;weather_text=Sunny%20%C2%B7%2017%20%C2%B0C&amp;freeze=4000" title=""></iframe>
+</div></div>
+</body>
+</html>
