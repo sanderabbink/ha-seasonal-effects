@@ -77,6 +77,8 @@ async def test_options_flow(hass: HomeAssistant) -> None:
 async def test_entities_follow_states(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_ws_client, _frontend
 ) -> None:
+    # Connect before moving the clock, or the test token would be issued "in the future".
+    client = await hass_ws_client(hass)
     await hass.config.async_set_time_zone("Europe/Amsterdam")
     freezer.move_to("2026-12-18 10:00:00+01:00")
     hass.states.async_set("weather.home", "snowy", {"temperature": 1, "wind_speed": 10})
@@ -130,7 +132,6 @@ async def test_entities_follow_states(
     )
     assert hass.states.get("sensor.seasonal_effects_theme").attributes["enabled"] is False
 
-    client = await hass_ws_client(hass)
     await client.send_json_auto_id({"type": "seasonal_effects/config"})
     msg = await client.receive_json()
     assert msg["success"]
