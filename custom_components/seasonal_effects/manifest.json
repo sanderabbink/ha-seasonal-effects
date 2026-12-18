@@ -1,0 +1,14 @@
+{
+  "domain": "seasonal_effects",
+  "name": "Seasonal Effects",
+  "codeowners": ["@sanderabbink"],
+  "config_flow": true,
+  "dependencies": ["frontend", "http"],
+  "documentation": "https://github.com/sanderabbink/ha-seasonal-effects",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/sanderabbink/ha-seasonal-effects/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

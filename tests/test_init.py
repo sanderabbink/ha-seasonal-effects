@@ -1,0 +1,196 @@
+"""Tests for setup, the config flow, the entities and the websocket command."""
+
+from unittest.mock import patch
+
+from freezegun.api import FrozenDateTimeFactory
+import pytest
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from homeassistant import config_entries
+from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.setup import async_setup_component
+
+from custom_components.seasonal_effects.const import DOMAIN
+
+pytestmark = pytest.mark.usefixtures("enable_custom_integrations")
+
+
+@pytest.fixture(autouse=True)
+async def _frontend(hass: HomeAssistant):
+    """The integration needs http and frontend; frontend is slow, so it is mocked."""
+    await async_setup_component(hass, "http", {})
+    with patch("custom_components.seasonal_effects.add_extra_js_url") as add, patch(
+        "custom_components.seasonal_effects.remove_extra_js_url"
+    ):
+        hass.config.components.add("frontend")
+        yield add
+        # Unload while the frontend is still mocked.
+        for entry in hass.config_entries.async_entries("seasonal_effects"):
+            await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def _setup(hass: HomeAssistant, options: dict) -> MockConfigEntry:
+    entry = MockConfigEntry(domain=DOMAIN, title="Seasonal Effects", data={}, options=options)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    return entry
+
+
+async def test_config_flow(hass: HomeAssistant) -> None:
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_USER}
+    )
+    assert result["type"] is FlowResultType.FORM
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {"country": "generic"}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["options"]["country"] == "generic"
+    assert "sinterklaas" not in result["options"]["themes"]
+
+
+async def test_options_flow(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": ["christmas"]})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"country": "nl", "users": []}
+    )
+    assert result["step_id"] == "effects"
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {
+            "themes": ["christmas", "easter"],
+            "weather": {"weather_entity": "weather.home", "snow": True, "snow_on_below": 4,
+                        "snow_off_above": 6, "rain": True, "leaves": True, "leaves_wind": 30},
+            "home": {"ice_cream_above": 25},
+            "birthday": {},
+        },
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["themes"] == ["christmas", "easter"]
+    assert entry.options["weather"]["weather_entity"] == "weather.home"
+
+
+async def test_entities_follow_states(
+    hass: HomeAssistant, freezer: FrozenDateTimeFactory, hass_ws_client, _frontend
+) -> None:
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2026-12-18 10:00:00+01:00")
+    hass.states.async_set("weather.home", "snowy", {"temperature": 1, "wind_speed": 10})
+    hass.states.async_set("sensor.waste", "papier")
+    hass.states.async_set("vacuum.robbie", "cleaning", {"friendly_name": "Robbie"})
+    hass.states.async_set("light.tree", "on")
+    entry = await _setup(
+        hass,
+        {
+            "country": "nl",
+            "users": [],
+            "themes": ["christmas", "sinterklaas"],
+            "weather": {"weather_entity": "weather.home"},
+            "home": {"waste_entity": "sensor.waste", "vacuum_entities": ["vacuum.robbie"],
+                     "tree_light_entity": "light.tree"},
+        },
+    )
+    _frontend.assert_called_once()
+
+    theme = hass.states.get("sensor.seasonal_effects_theme")
+    assert theme.state == "christmas"
+    assert theme.attributes["snow"] is True
+    assert theme.attributes["waste"] == "papier"
+    assert theme.attributes["vacuums"] == ["Robbie"]
+    assert theme.attributes["tree_lights"] is True
+    assert hass.states.get("binary_sensor.seasonal_effects_snow").state == "on"
+
+    # Warmer, but between the limits: the snow stays.
+    hass.states.async_set("weather.home", "cloudy", {"temperature": 5})
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.seasonal_effects_snow").state == "on"
+    hass.states.async_set("weather.home", "cloudy", {"temperature": 7})
+    await hass.async_block_till_done()
+    assert hass.states.get("binary_sensor.seasonal_effects_snow").state == "off"
+
+    # Force a theme, then back to automatic.
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.seasonal_effects_theme_mode", "option": "easter"}, blocking=True,
+    )
+    assert hass.states.get("sensor.seasonal_effects_theme").state == "easter"
+    await hass.services.async_call(
+        "select", "select_option",
+        {"entity_id": "select.seasonal_effects_theme_mode", "option": "automatic"}, blocking=True,
+    )
+    assert hass.states.get("sensor.seasonal_effects_theme").state == "christmas"
+
+    # Master switch.
+    await hass.services.async_call(
+        "switch", "turn_off", {"entity_id": "switch.seasonal_effects_effects"}, blocking=True
+    )
+    assert hass.states.get("sensor.seasonal_effects_theme").attributes["enabled"] is False
+
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    msg = await client.receive_json()
+    assert msg["success"]
+    assert msg["result"] == {
+        "active": True,
+        "entity_id": "sensor.seasonal_effects_theme",
+        "dashboards": [],
+        "browsers": [],
+    }
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_websocket_other_user(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass, {"country": "nl", "users": ["somebody-else"], "themes": []})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    msg = await client.receive_json()
+    assert msg["result"]["active"] is False
+
+
+async def test_dashboards_and_browsers(hass: HomeAssistant, hass_ws_client) -> None:
+    from homeassistant.helpers import device_registry as dr
+
+    browser_entry = MockConfigEntry(domain="browser_mod")
+    browser_entry.add_to_hass(hass)
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=browser_entry.entry_id,
+        identifiers={("browser_mod", "kitchen-123")},
+        name="kitchen-123",
+    )
+    hass.config.components.add("browser_mod")
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "browsers" in result["data_schema"].schema
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"country": "nl", "users": [], "dashboards": ["keuken"], "browsers": ["kitchen-123"]},
+    )
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"themes": [], "weather": {}, "home": {}, "birthday": {}}
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    msg = await client.receive_json()
+    assert msg["result"]["dashboards"] == ["keuken"]
+    assert msg["result"]["browsers"] == ["kitchen-123"]
+
+    # Browser Mod gone: the screen list no longer hides everything.
+    hass.config.components.remove("browser_mod")
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    msg = await client.receive_json()
+    assert msg["result"]["browsers"] == []
+
+
+async def test_no_browser_field_without_browser_mod(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    assert "browsers" not in result["data_schema"].schema

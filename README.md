@@ -1,0 +1,79 @@
+# Seasonal Effects for Home Assistant
+
+Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
+
+- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.
+- **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
+- **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van when a package is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
+
+Only one thing passes by at a time, nothing moves while the screen is off, and with *reduce motion* on in your operating system the animations stay away.
+
+## Installation
+
+### Marketplace (HACS)
+
+1. Open the Marketplace in Home Assistant and search for **Seasonal Effects**.
+   Not listed yet? Add `https://github.com/sanderabbink/ha-seasonal-effects` as a custom repository of type *Integration*.
+2. Download it and restart Home Assistant.
+3. Go to **Settings → Devices & services → Add integration → Seasonal Effects**.
+4. Refresh the browser (or the app) on the screens that should show the effects.
+
+### Beta versions
+
+New features first appear as beta versions (such as `0.2.0b1`). To try them, open Seasonal Effects in the Marketplace, choose **Redownload** in the menu, turn on **Show beta versions** and pick the version. Please report what you run into in the [issues](https://github.com/sanderabbink/ha-seasonal-effects/issues). Switch the option off again to go back to normal releases.
+
+### Manually
+
+Download `seasonal_effects.zip` from a [release](https://github.com/sanderabbink/ha-seasonal-effects/releases), unpack it into `custom_components/seasonal_effects` in your Home Assistant configuration folder and restart.
+
+## Configuration
+
+When you add the integration you choose:
+
+| Option | |
+|---|---|
+| Holidays | *Netherlands* (all themes) or *General* |
+| Users | Who sees the effects. Empty means everybody. Handy: create a separate user for your wall tablet and pick only that one. |
+
+Users, dashboards and screens work together: a screen shows the effects only when all three that you filled in allow it.
+
+Under **Configure** you can then set:
+
+- **Dashboards**: only show the effects on these dashboards, for example only on `/kitchen`. Empty means every page, settings included.
+- **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
+- **Themes**: which holidays get an animation.
+- **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); rain and thunder on or off; the wind speed from which leaves blow by.
+- **Home**: a sensor with today's waste type, a package sensor, robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
+- **Birthday**: a calendar (for example the birthday calendar of your contacts) and optionally a keyword the event has to contain.
+
+### Waste types
+
+The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
+
+## Entities
+
+| Entity | |
+|---|---|
+| `sensor.seasonal_effects_theme` | Today's theme. Its attributes are what the screens draw (season, snow, weather, waste, ...). |
+| `select.seasonal_effects_theme_mode` | *Automatic*, or force a theme. Nice for trying them all out. |
+| `binary_sensor.seasonal_effects_snow` | On when it snows on the screens. Use it in your own automations too. |
+| `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
+
+## Trying it out
+
+Pick a theme with the *Theme mode* select, or open the browser console on a screen and type:
+
+```js
+seasonalEffects.theme('easter')          // christmas, sinterklaas, kings_day, carnival, new_year, ...
+seasonalEffects.passBy('Afval', 'paper') // 'Pakket', 'Stofzuiger', 'IJsco', 'Bedtijd'
+seasonalEffects.weather('thunder')       // 'rain', 'leaves', null
+seasonalEffects.confetti()
+```
+
+## How it works
+
+The integration works out the theme, snow and weather in Home Assistant and puts the result in the theme sensor. It also loads one JavaScript file on every Home Assistant page; that file asks Home Assistant whether the logged-in user should see effects, follows the theme sensor, and draws on top of the page. It does not touch your dashboards, and it never blocks taps or clicks.
+
+## Licence
+
+MIT

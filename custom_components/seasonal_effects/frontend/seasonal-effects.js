@@ -1,0 +1,915 @@
+// Seasonal Effects for Home Assistant – https://github.com/sanderabbink/ha-seasonal-effects
+//
+// Loaded on every Home Assistant page by the Seasonal Effects integration. It draws holiday themes,
+// snow, rain, thunder, falling leaves and things passing by (waste truck, delivery van, robot vacuum,
+// ice-cream cart, bedtime moon) on top of the dashboard. What to draw comes from the integration's
+// theme sensor; this file only draws. Only one passer-by at a time, and nothing while the screen is
+// hidden. Which users, dashboards and (with Browser Mod) screens get effects is set in the integration's
+// options. With "reduce motion" on in the operating system, nothing moves (New Year's fireworks only
+// at midnight).
+//
+// Try it in the browser console:
+//   seasonalEffects.theme('easter')          // or christmas, sinterklaas, kings_day, carnival, ...
+//   seasonalEffects.passBy('Afval', 'paper') // also 'Pakket', 'Stofzuiger', 'IJsco', 'Bedtijd'
+//   seasonalEffects.weather('thunder')       // 'rain', 'leaves' or null
+//   seasonalEffects.confetti()
+(() => {
+  if (window.__seasonalEffects) return;
+  window.__seasonalEffects = true;
+  const NL = String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('nl');
+  const rustig = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const laag = (id, css) => {
+    const l = document.createElement('div');
+    l.id = id;
+    l.setAttribute('aria-hidden', 'true');
+    const s = document.createElement('style');
+    s.textContent = css;
+    l.appendChild(s);
+    return l;
+  };
+
+  /* ---------- sneeuw ---------- */
+  const sneeuwAan = () => {
+    if (document.getElementById('hs-sneeuw') || rustig()) return;
+    const l = laag('hs-sneeuw', `
+#hs-sneeuw{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+#hs-sneeuw span{position:absolute;top:-30px;color:#fff;user-select:none;will-change:transform;animation:hs-val linear infinite}
+@keyframes hs-val{0%{transform:translate3d(0,-30px,0) rotate(0deg)}50%{transform:translate3d(var(--x),50vh,0) rotate(180deg)}100%{transform:translate3d(0,105vh,0) rotate(360deg)}}`);
+    for (let i = 0; i < 30; i++) {
+      const s = document.createElement('span');
+      s.textContent = '❄';
+      s.style.left = rnd(0, 100) + 'vw';
+      s.style.fontSize = rnd(10, 24) + 'px';
+      s.style.opacity = rnd(0.35, 0.85).toFixed(2);
+      s.style.setProperty('--x', rnd(-40, 40).toFixed(0) + 'px');
+      s.style.animationDuration = rnd(10, 24).toFixed(1) + 's';
+      s.style.animationDelay = (-rnd(0, 24)).toFixed(1) + 's';
+      l.appendChild(s);
+    }
+    document.body.appendChild(l);
+  };
+  const sneeuwUit = () => { const l = document.getElementById('hs-sneeuw'); if (l) l.remove(); };
+
+  /* ---------- voorbijkomers ---------- */
+  // Kerstman met slee en twee rendieren, vliegt van rechts naar links.
+  const KERSTMAN = `<svg viewBox="0 0 300 110" width="270" height="99" xmlns="http://www.w3.org/2000/svg">
+  <g class="hs-ren">
+    <path d="M58 46 L66 30 M58 46 L72 36" stroke="#8a5a2b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M28 40 L22 26 M22 26 L16 22 M22 26 L26 18 M32 39 L34 25 M34 25 L30 18 M34 25 L40 20" stroke="#c9a46b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="55" cy="55" rx="27" ry="11" fill="#9a6a3c"/>
+    <path d="M36 50 Q28 44 26 40" stroke="#9a6a3c" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="24" cy="40" rx="9" ry="7" fill="#a8774a"/>
+    <circle cx="15" cy="41" r="3.6" fill="#ff3b30"/><circle cx="15" cy="41" r="7" fill="#ff3b30" opacity=".25"/>
+    <circle cx="23" cy="37" r="1.4" fill="#222"/>
+    <path d="M38 62 L26 74 M44 64 L36 78 M68 63 L80 74 M74 61 L88 70" stroke="#7a5230" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M82 52 L90 46" stroke="#9a6a3c" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <g class="hs-ren" style="animation-delay:-.2s">
+    <path d="M118 40 L112 26 M112 26 L106 22 M112 26 L116 18 M122 39 L124 25 M124 25 L120 18 M124 25 L130 20" stroke="#c9a46b" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="145" cy="55" rx="27" ry="11" fill="#8c5e33"/>
+    <path d="M126 50 Q118 44 116 40" stroke="#8c5e33" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="114" cy="40" rx="9" ry="7" fill="#9a6a3c"/>
+    <circle cx="105" cy="41" r="3" fill="#3a2a1a"/>
+    <circle cx="113" cy="37" r="1.4" fill="#222"/>
+    <path d="M128 62 L116 74 M134 64 L126 78 M158 63 L170 74 M164 61 L178 70" stroke="#6e4a2a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M172 52 L180 46" stroke="#8c5e33" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <path d="M40 50 Q110 62 150 50 Q190 40 222 48" stroke="#e8c45a" stroke-width="1.6" fill="none"/>
+  <path d="M182 78 Q186 90 200 90 L286 90 Q296 90 296 82" stroke="#e8c45a" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M186 56 L190 80 L284 80 Q292 66 286 52 L262 52 L256 62 L208 62 L204 56 Z" fill="#d42a2a"/>
+  <path d="M190 80 L284 80" stroke="#f3d27a" stroke-width="3"/>
+  <ellipse cx="270" cy="40" rx="15" ry="16" fill="#8b5a2b"/>
+  <path d="M262 26 Q270 20 278 26" stroke="#6a4520" stroke-width="3" fill="none"/>
+  <circle cx="230" cy="48" r="17" fill="#d42a2a"/>
+  <rect x="214" y="54" width="32" height="5" fill="#2b2b2b"/><rect x="227" y="53" width="6" height="7" fill="#f3d27a"/>
+  <circle cx="228" cy="26" r="9" fill="#f2c9a5"/>
+  <path d="M219 28 Q228 46 237 28 Q233 34 228 34 Q223 34 219 28 Z" fill="#fff"/>
+  <path d="M219 22 Q226 6 240 12 L236 20 Z" fill="#d42a2a"/><circle cx="241" cy="12" r="3.5" fill="#fff"/>
+  <rect x="218" y="19" width="20" height="4" rx="2" fill="#fff"/>
+  <circle cx="225" cy="25" r="1.2" fill="#222"/>
+  <path d="M214 44 Q206 46 204 52" stroke="#d42a2a" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="203" cy="53" r="3.5" fill="#fff"/>
+</svg>`;
+  // Sinterklaas op zijn schimmel met twee pieten erachter, loopt van links naar rechts.
+  const piet = (pak, broek, muts, veer) => `
+    <g class="hs-stap">
+      <path d="M-9 64 L-12 86 M9 64 L12 86" stroke="${broek}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-14 86 L-6 86 M8 86 L16 86" stroke="#222" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-15 36 Q0 28 15 36 L13 66 L-13 66 Z" fill="${pak}"/>
+      <path d="M-15 36 Q0 46 15 36" stroke="#fff" stroke-width="5" fill="none"/>
+      <path d="M-14 42 L-22 60 M14 42 L22 60" stroke="${pak}" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="0" cy="22" r="11" fill="#c98f63"/>
+      <path d="M-6 18 Q-2 16 0 20 M4 25 Q7 23 9 26" stroke="#3a2a22" stroke-width="2" fill="none" stroke-linecap="round" opacity=".55"/>
+      <circle cx="-3" cy="21" r="1.3" fill="#222"/><circle cx="4" cy="21" r="1.3" fill="#222"/>
+      <path d="M-3 27 Q1 30 5 27" stroke="#7a3b2b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      <path d="M-13 15 Q0 2 14 12 L12 16 Q0 10 -12 18 Z" fill="${muts}"/>
+      <path d="M6 7 Q18 -6 24 2" stroke="${veer}" stroke-width="3" fill="none" stroke-linecap="round"/>
+    </g>`;
+  // Elke piet is een los figuurtje met een eigen tempo, zodat ze niet als één blok met de Sint meelopen.
+  const PIET1 = `<svg viewBox="-30 -12 70 102" width="67" height="97" xmlns="http://www.w3.org/2000/svg">${piet('#2f6fd6', '#f2c230', '#d92b6b', '#ffd34d')}
+    <path d="M18 54 Q34 50 30 70 Q22 78 12 70" fill="#8b5a2b"/></svg>`;
+  const PIET2 = `<svg viewBox="-30 -12 70 102" width="67" height="97" xmlns="http://www.w3.org/2000/svg">${piet('#ff8a1f', '#7a3fd1', '#1f9e5a', '#ff5e5e')}</svg>`;
+  const SINT = `<svg viewBox="200 0 190 170" width="181" height="162" xmlns="http://www.w3.org/2000/svg">
+  <g class="hs-paard">
+    <path d="M232 128 L228 162 M252 128 L256 162 M318 126 L314 162 M336 124 L344 160" stroke="#e9e6df" stroke-width="9" stroke-linecap="round"/>
+    <path d="M226 162 L234 162 M254 162 L262 162 M312 162 L320 162 M342 160 L350 160" stroke="#555" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="285" cy="112" rx="62" ry="24" fill="#f4f2ec"/>
+    <path d="M330 104 Q350 80 356 66 L376 74 Q368 96 344 118 Z" fill="#f4f2ec"/>
+    <ellipse cx="374" cy="74" rx="17" ry="10" fill="#f4f2ec" transform="rotate(25 374 74)"/>
+    <circle cx="370" cy="68" r="1.8" fill="#222"/>
+    <path d="M354 62 L358 52 L364 62" fill="#f4f2ec"/>
+    <path d="M226 104 Q210 110 214 136" stroke="#ddd8cc" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M250 96 L318 96 L322 120 L246 120 Z" fill="#c8102e"/>
+    <path d="M250 120 L322 120" stroke="#e8c45a" stroke-width="3"/>
+  </g>
+  <g class="hs-paard">
+    <path d="M262 98 Q256 52 290 50 Q318 52 314 98 Z" fill="#c8102e"/>
+    <path d="M276 58 Q290 50 304 58 L300 90 L280 90 Z" fill="#fff"/>
+    <circle cx="290" cy="40" r="11" fill="#f2c9a5"/>
+    <path d="M279 42 Q290 72 301 42 Q296 50 290 50 Q284 50 279 42 Z" fill="#fff"/>
+    <path d="M280 33 L290 6 L300 33 Z" fill="#c8102e"/>
+    <path d="M290 12 L290 30 M284 20 L296 20" stroke="#e8c45a" stroke-width="2.5"/>
+    <rect x="279" y="31" width="22" height="4" fill="#e8c45a"/>
+    <circle cx="286" cy="39" r="1.3" fill="#222"/><circle cx="294" cy="39" r="1.3" fill="#222"/>
+    <path d="M322 30 L326 104" stroke="#e8c45a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M322 30 Q318 14 330 12 Q340 14 336 24 Q333 28 329 24" stroke="#e8c45a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M312 66 Q320 60 324 66" stroke="#c8102e" stroke-width="7" fill="none" stroke-linecap="round"/>
+  </g>
+</svg>`;
+  // Tros oranje ballonnen, stijgt van onder naar boven.
+  const ballon = (x, y, k, r) => `
+    <path d="M${x} ${y + r * 1.25} Q${x - 6} ${y + r * 2.2} ${x + 2} ${y + r * 3.2} T${130} 250" stroke="#ddd" stroke-width="1.2" fill="none" opacity=".7"/>
+    <ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 1.2}" fill="${k}"/>
+    <ellipse cx="${x - r * 0.35}" cy="${y - r * 0.45}" rx="${r * 0.22}" ry="${r * 0.35}" fill="#fff" opacity=".45" transform="rotate(-25 ${x - r * 0.35} ${y - r * 0.45})"/>
+    <path d="M${x - 4} ${y + r * 1.2} L${x + 4} ${y + r * 1.2} L${x} ${y + r * 1.2 - 5} Z" fill="${k}"/>`;
+  const BALLONNEN = `<svg viewBox="0 0 260 260" width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+  ${ballon(80, 70, '#ff7a00', 30)}${ballon(140, 50, '#ff9a33', 34)}${ballon(195, 85, '#ff7a00', 28)}${ballon(115, 110, '#ffb066', 26)}${ballon(170, 130, '#e86a00', 24)}
+</svg>`;
+
+  /* ---------- nieuwe figuren (december 2026) ---------- */
+  const svg = (vb, w, h, inhoud) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inhoud}</svg>`;
+  const wiel = (x, y, r) => `<g class="hs-wiel"><circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b2b"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#bdbdbd"/><path d="M${x} ${y - r * 0.8} L${x} ${y + r * 0.8} M${x - r * 0.8} ${y} L${x + r * 0.8} ${y}" stroke="#8a8a8a" stroke-width="2"/></g>`;
+  const hart = (x, y, s, k) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6 C-6 -17 -24 -10 -17 5 L0 20 L17 5 C24 -10 6 -17 0 -6 Z" fill="${k}"/>
+    <path transform="translate(${x} ${y}) scale(${s})" d="M-11 -6 Q-12 -1 -8 3" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
+
+  // Valentijn: drie hartjes die opstijgen
+  const HARTJES = svg('0 0 150 170', 130, 147, `${hart(50, 60, 1.5, '#e0483e')}${hart(105, 40, 1.15, '#ff7aa2')}${hart(88, 112, 0.95, '#c96b6b')}`);
+
+  // Carnaval: praalwagen met een grote zotskap, getrokken door een trekker
+  const PRAALWAGEN = svg('0 0 300 160', 280, 149, `
+    <g class="hs-stapje">
+      <path d="M150 34 Q118 -6 92 26 Q120 22 130 58 Z" fill="#e0483e"/>
+      <path d="M150 34 Q150 -14 150 -2 Q164 22 156 60 L140 60 Z" fill="#ffd34d"/>
+      <path d="M150 34 Q182 -6 208 26 Q180 22 170 58 Z" fill="#3fa364"/>
+      <circle cx="92" cy="27" r="6" fill="#ffd34d"/><circle cx="150" cy="-1" r="6" fill="#e0483e"/><circle cx="208" cy="27" r="6" fill="#5b8def"/>
+      <path d="M118 58 Q150 48 182 58 L182 70 L118 70 Z" fill="#5b8def"/>
+    </g>
+    <path d="M70 70 L230 70 L226 104 L74 104 Z" fill="#ffffff"/>
+    <path d="M74 104 L92 70 L110 104 L128 70 L146 104 L164 70 L182 104 L200 70 L218 104" fill="none" stroke="#e0483e" stroke-width="4"/>
+    <path d="M72 70 L228 70" stroke="#ffd34d" stroke-width="5"/>
+    <path d="M80 70 L80 50 M220 70 L220 50" stroke="#8a5a2b" stroke-width="2.5"/>
+    <path d="M80 50 L96 55 L80 60 Z" fill="#3fa364"/><path d="M220 50 L236 55 L220 60 Z" fill="#e0483e"/>
+    <circle cx="105" cy="86" r="3" fill="#5b8def"/><circle cx="150" cy="92" r="3" fill="#3fa364"/><circle cx="196" cy="84" r="3" fill="#ffd34d"/>
+    <path d="M230 98 L250 98" stroke="#555" stroke-width="4"/>
+    <path d="M250 74 L276 74 L284 96 L250 104 Z" fill="#3fa364"/>
+    <path d="M256 60 L274 60 L276 76 L254 76 Z" fill="#9cc3e6" stroke="#2f7a4a" stroke-width="3"/>
+    <path d="M280 72 L282 62" stroke="#555" stroke-width="3"/>
+    ${wiel(100, 110, 13)}${wiel(200, 110, 13)}${wiel(262, 108, 16)}${wiel(288, 116, 8)}`);
+
+  // Pasen: huppelende paashaas
+  const HAAS = svg('0 0 110 100', 100, 91, `
+    <g class="hs-hop">
+      <ellipse cx="44" cy="62" rx="28" ry="21" fill="#b9936c"/>
+      <circle cx="17" cy="58" r="8" fill="#fff"/>
+      <ellipse cx="40" cy="80" rx="15" ry="7" fill="#a5825e"/>
+      <ellipse cx="66" cy="78" rx="6" ry="9" fill="#a5825e"/>
+      <ellipse cx="66" cy="17" rx="5.5" ry="18" fill="#b9936c" transform="rotate(-14 66 17)"/>
+      <ellipse cx="66" cy="18" rx="2.5" ry="13" fill="#f2a7b5" transform="rotate(-14 66 18)"/>
+      <ellipse cx="80" cy="18" rx="5.5" ry="18" fill="#b9936c" transform="rotate(12 80 18)"/>
+      <ellipse cx="80" cy="19" rx="2.5" ry="13" fill="#f2a7b5" transform="rotate(12 80 19)"/>
+      <circle cx="76" cy="44" r="15" fill="#c4a07a"/>
+      <circle cx="80" cy="40" r="1.8" fill="#222"/>
+      <circle cx="90" cy="47" r="2.6" fill="#f28da0"/>
+      <path d="M88 52 L100 50 M88 54 L100 56" stroke="#7a5a3c" stroke-width="1"/>
+    </g>`);
+  const EI_KLEUREN = [['#ff9a33', '#ffd34d'], ['#7fb38f', '#ffffff'], ['#5b8def', '#ff7aa2'], ['#e0483e', '#ffd34d'], ['#9b7ede', '#7fb38f']];
+  const ei = () => {
+    const [k, k2] = EI_KLEUREN[Math.floor(Math.random() * EI_KLEUREN.length)];
+    return svg('0 0 30 38', 24, 30, `<ellipse cx="15" cy="20" rx="12" ry="16" fill="${k}"/>
+      <path d="M4 18 L9 14 L14 18 L19 14 L24 18 L27 15" stroke="${k2}" stroke-width="2.5" fill="none"/>
+      <path d="M5 26 L25 26" stroke="${k2}" stroke-width="2" stroke-dasharray="2 3"/>`);
+  };
+
+  // Moederdag en Vaderdag: iemand loopt langs met bloemen of een cadeautje
+  const persoon = (o) => svg('-40 -14 90 112', 80, 100, `<g class="hs-stap">
+      ${o.achter || ''}
+      <path d="M-7 62 L-9 92 M7 62 L9 92" stroke="${o.been}" stroke-width="7" stroke-linecap="round"/>
+      <path d="M-12 92 L-4 92 M5 92 L13 92" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      ${o.romp}
+      <circle cx="0" cy="14" r="11" fill="#f2c9a5"/>
+      ${o.haar}
+      <circle cx="-3.5" cy="14" r="1.3" fill="#222"/><circle cx="4" cy="14" r="1.3" fill="#222"/>
+      <path d="M-3 19 Q0.5 22 4 19" stroke="#7a3b2b" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+      ${o.ding}</g>`);
+  const MOEDER = persoon({
+    achter: `<path d="M-12 14 Q-14 -2 0 -1 Q14 -2 12 14 L14 32 L-14 32 Z" fill="#6b4226"/>`,
+    been: '#f2c9a5',
+    romp: `<path d="M-11 28 Q0 24 11 28 L19 66 L-19 66 Z" fill="#c96b9b"/><path d="M-11 28 L-16 52" stroke="#c96b9b" stroke-width="6" stroke-linecap="round"/>`,
+    haar: `<path d="M-11 10 Q-8 0 2 1 Q10 2 11 10 Q4 5 -11 10 Z" fill="#6b4226"/>`,
+    ding: `<path d="M10 32 Q20 40 26 34" stroke="#c96b9b" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <path d="M26 36 L30 14 M26 36 L22 16 M26 36 L36 18" stroke="#4f8a3a" stroke-width="2"/>
+      <circle cx="30" cy="12" r="5" fill="#e0483e"/><circle cx="21" cy="14" r="4.5" fill="#ffd34d"/><circle cx="37" cy="16" r="4.5" fill="#ff7aa2"/>
+      <circle cx="30" cy="12" r="1.8" fill="#ffd34d"/><path d="M20 30 L32 30 L28 42 L24 42 Z" fill="#fff7e0"/>`
+  });
+  const VADER = persoon({
+    been: '#3b4a6b',
+    romp: `<path d="M-12 28 Q0 24 12 28 L12 64 L-12 64 Z" fill="#5b8def"/><path d="M-12 30 L-16 54" stroke="#5b8def" stroke-width="6" stroke-linecap="round"/>`,
+    haar: `<path d="M-11 11 Q-10 -1 0 0 Q11 -1 11 11 Q6 5 0 6 Q-6 5 -11 11 Z" fill="#4a3520"/>`,
+    ding: `<path d="M10 32 Q18 40 20 38" stroke="#5b8def" stroke-width="6" fill="none" stroke-linecap="round"/>
+      <rect x="16" y="30" width="22" height="18" rx="2" fill="#c96b6b"/>
+      <path d="M27 30 L27 48 M16 38 L38 38" stroke="#ffd34d" stroke-width="3"/>
+      <path d="M27 30 Q19 21 23 23 Q26 25 27 30 Q28 25 31 23 Q35 21 27 30" stroke="#ffd34d" stroke-width="2.5" fill="none"/>`
+  });
+
+  // Halloween: vleermuizen en een pompoen met kaarslicht
+  const VLEERMUIS = svg('-42 -24 84 48', 84, 48, `
+    <g class="hs-vleugel" stroke="#c7b6e6" stroke-width="1.4" stroke-linejoin="round" fill="#3d2f4f">
+      <path d="M-4 0 Q-16 -18 -38 -6 Q-30 -2 -28 6 Q-22 0 -17 7 Q-11 1 -4 5 Z"/>
+      <path d="M4 0 Q16 -18 38 -6 Q30 -2 28 6 Q22 0 17 7 Q11 1 4 5 Z"/></g>
+    <g stroke="#c7b6e6" stroke-width="1.2" fill="#3d2f4f"><ellipse cx="0" cy="2" rx="6" ry="9"/><path d="M-5 -5 L-4 -13 L-1 -7 Z M5 -5 L4 -13 L1 -7 Z"/></g>
+    <circle cx="-2.4" cy="-1.5" r="1.5" fill="#ffd34d"/><circle cx="2.4" cy="-1.5" r="1.5" fill="#ffd34d"/>`);
+  const POMPOEN = svg('0 0 120 100', 110, 92, `
+    <ellipse cx="60" cy="92" rx="46" ry="6" fill="#ffb020" opacity=".18" class="hs-flakker"/>
+    <path d="M58 22 Q56 10 64 4" stroke="#4f7a2a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="36" cy="58" rx="26" ry="32" fill="#d9731f"/><ellipse cx="84" cy="58" rx="26" ry="32" fill="#d9731f"/>
+    <ellipse cx="60" cy="58" rx="28" ry="34" fill="#ee8a2a"/>
+    <path d="M44 28 Q36 58 44 88 M76 28 Q84 58 76 88" stroke="#c9661a" stroke-width="2" fill="none"/>
+    <g class="hs-flakker" fill="#ffd34d">
+      <path d="M38 48 L50 48 L44 38 Z"/><path d="M70 48 L82 48 L76 38 Z"/><path d="M57 58 L63 58 L60 52 Z"/>
+      <path d="M36 66 Q60 84 84 66 L78 70 L72 66 L66 72 L60 67 L54 72 L48 66 L42 70 Z"/>
+    </g>`);
+
+  // Sint-Maarten: kinderen met een brandende lampion
+  const KIND = (jas, muts, lampion) => svg('-30 -44 80 128', 54, 86, `
+    <defs><radialGradient id="hs-gl"><stop offset="0" stop-color="#ffe9a6" stop-opacity=".9"/><stop offset="1" stop-color="#ffb020" stop-opacity="0"/></radialGradient></defs>
+    <g class="hs-stap">
+      <path d="M-5 52 L-6 76 M5 52 L6 76" stroke="#3b4a6b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M-9 76 L-3 76 M4 76 L10 76" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+      <path d="M-10 26 Q0 22 10 26 L12 54 L-12 54 Z" fill="${jas}"/>
+      <circle cx="0" cy="14" r="9" fill="#f2c9a5"/>
+      <path d="M-10 12 Q0 -4 10 12 Z" fill="${muts}"/><circle cx="0" cy="2" r="3" fill="#fff"/>
+      <circle cx="-3" cy="14" r="1.1" fill="#222"/><circle cx="3" cy="14" r="1.1" fill="#222"/>
+      <path d="M-2 18 Q0 20 2 18" stroke="#7a3b2b" stroke-width="1.2" fill="none"/>
+      <path d="M8 30 Q14 26 16 20" stroke="${jas}" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M15 22 L22 -26" stroke="#6b4a2a" stroke-width="2"/>
+      <g class="hs-lampion">
+        <circle cx="22" cy="-12" r="22" fill="url(#hs-gl)" class="hs-flakker"/>
+        <path d="M22 -26 L22 -22" stroke="#333" stroke-width="1"/>
+        <ellipse cx="22" cy="-12" rx="10" ry="11" fill="${lampion}"/>
+        <path d="M14 -17 Q22 -20 30 -17 M14 -7 Q22 -4 30 -7" stroke="#fff" stroke-opacity=".55" fill="none"/>
+        <rect x="17" y="-24" width="10" height="3" fill="#555"/><rect x="17" y="-2" width="10" height="3" fill="#555"/>
+      </g>
+    </g>`);
+
+  // Afvaldag: vuilniswagen in de kleur van het afval
+  // Known waste types get their own colour; anything else is grey with its own name on the side.
+  const AFVAL = {
+    gft: ['#7fb38f', 'GFT'], pmd: ['#d98e4a', 'PMD'], papier: ['#5b8def', 'PAPIER'],
+    restafval: ['#8fa9b8', 'REST'], textiel: ['#9b7ede', 'TEXTIEL'], kerstbomen: ['#3fa364', 'KERSTBOOM'],
+    organic: ['#7fb38f', 'ORGANIC'], green: ['#7fb38f', 'GREEN'], garden: ['#7fb38f', 'GARDEN'], compost: ['#7fb38f', 'COMPOST'],
+    paper: ['#5b8def', 'PAPER'], plastic: ['#d98e4a', 'PLASTIC'], packaging: ['#d98e4a', 'PACKAGING'],
+    recycling: ['#d98e4a', 'RECYCLING'], residual: ['#8fa9b8', 'GENERAL'], general: ['#8fa9b8', 'GENERAL'],
+    rest: ['#8fa9b8', 'REST'], textile: ['#9b7ede', 'TEXTILE'], glass: ['#3fa364', 'GLASS']
+  };
+  const VUILNISWAGEN = (soort) => {
+    const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 8)];
+    return svg('0 0 240 112', 220, 103, `
+      <rect x="10" y="22" width="150" height="62" rx="6" fill="${k}"/>
+      <path d="M10 34 L160 34 M10 72 L160 72" stroke="#fff" stroke-opacity=".25" stroke-width="2"/>
+      <text x="85" y="61" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="17" fill="#fff">${tekst}</text>
+      <rect x="2" y="28" width="12" height="54" rx="2" fill="#5f5f5f"/>
+      <path d="M162 40 L200 40 Q214 40 220 54 L230 72 L230 86 L162 86 Z" fill="#eeeeee"/>
+      <path d="M176 46 L198 46 Q207 46 211 55 L216 64 L176 64 Z" fill="#9cc3e6"/>
+      <rect x="160" y="82" width="74" height="6" fill="#666"/>
+      <rect x="184" y="32" width="10" height="8" rx="2" fill="#ff9100" class="hs-zwaai"/>
+      ${wiel(46, 92, 15)}${wiel(120, 92, 15)}${wiel(204, 92, 15)}`);
+  };
+
+  // Pakket: bezorgbusje met een doos op de zijkant
+  const BUSJE = svg('0 0 210 104', 190, 94, `
+    <path d="M8 22 L140 22 L140 84 L8 84 Z" fill="#f2f0ea"/>
+    <path d="M140 34 L174 34 Q188 36 196 54 L202 70 L202 84 L140 84 Z" fill="#e6e3da"/>
+    <path d="M150 40 L172 40 Q182 42 186 54 L188 60 L150 60 Z" fill="#9cc3e6"/>
+    <path d="M8 74 L202 74" stroke="#d98e4a" stroke-width="5"/>
+    <rect x="52" y="34" width="38" height="30" rx="2" fill="#c89a62"/>
+    <path d="M52 44 L90 44 M71 34 L71 44" stroke="#8a6438" stroke-width="2.5"/>
+    <rect x="196" y="66" width="8" height="6" rx="1" fill="#ffd34d"/>
+    ${wiel(42, 88, 13)}${wiel(170, 88, 13)}`);
+
+  // Robot vacuum: drives by with its name on top
+  const ROBOT = (naam) => svg('0 0 110 60', 104, 57, `
+    <rect x="31" y="2" width="48" height="16" rx="8" fill="#5b8def"/>
+    <text x="55" y="14" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="11" fill="#fff">${naam}</text>
+    <g class="hs-dobber">
+      <rect x="8" y="34" width="94" height="18" rx="9" fill="#d9dcdf"/>
+      <rect x="8" y="30" width="94" height="9" rx="4.5" fill="#f4f5f6"/>
+      <rect x="47" y="23" width="16" height="9" rx="3" fill="#bfc4c9"/>
+      <circle cx="92" cy="40" r="2.4" fill="#40c4ff" class="hs-zwaai"/>
+      <path d="M102 50 Q108 52 106 46" stroke="#bdbdbd" stroke-width="2" fill="none"/>
+    </g>
+    <circle cx="26" cy="53" r="4" fill="#222"/><circle cx="84" cy="53" r="4" fill="#222"/>`);
+
+  // Warm weer: ijscokar met parasol
+  const IJS_TEKST = NL ? 'IJS' : 'ICE CREAM';
+  const IJSCO = svg('0 0 200 140', 180, 126, `
+    <path d="M100 18 L100 62" stroke="#888" stroke-width="3"/>
+    <path d="M40 34 Q100 -6 160 34 Z" fill="#e0483e"/>
+    <path d="M70 34 Q100 -6 85 34 Z M115 34 Q100 -6 130 34 Z" fill="#fff"/>
+    <rect x="40" y="62" width="120" height="44" rx="6" fill="#f7d9e3"/>
+    <path d="M40 74 L160 74" stroke="#ff7aa2" stroke-width="4"/>
+    <path d="M60 62 L66 46 L72 62 Z M94 62 L100 46 L106 62 Z M128 62 L134 46 L140 62 Z" fill="#d9a35a"/>
+    <circle cx="66" cy="44" r="7" fill="#fff4c2"/><circle cx="100" cy="44" r="7" fill="#ff9ab8"/><circle cx="134" cy="44" r="7" fill="#8a5a3c"/>
+    <text x="100" y="96" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#c96b9b">${IJS_TEKST}</text>
+    <path d="M160 70 L182 62" stroke="#888" stroke-width="3" stroke-linecap="round"/>
+    ${wiel(62, 116, 13)}${wiel(140, 116, 13)}`);
+
+  // Bedtijd: een maantje met sterretjes dat langzaam zakt
+  const MAAN = svg('0 0 170 150', 170, 150, `
+    <defs><mask id="hs-maanmasker"><rect width="170" height="150" fill="#fff"/><circle cx="104" cy="56" r="42" fill="#000"/></mask></defs>
+    <circle cx="80" cy="74" r="50" fill="#f6e7a8" mask="url(#hs-maanmasker)"/>
+    <circle cx="60" cy="98" r="4" fill="#e8d48a"/><circle cx="46" cy="70" r="3" fill="#e8d48a"/><circle cx="70" cy="114" r="2.5" fill="#e8d48a"/>
+    <g fill="#fff6c8"><path class="hs-twinkel" d="M138 30 L141 38 L149 41 L141 44 L138 52 L135 44 L127 41 L135 38 Z"/>
+    <path class="hs-twinkel" style="animation-delay:-.7s" d="M24 30 L26 35 L31 37 L26 39 L24 44 L22 39 L17 37 L22 35 Z"/>
+    <path class="hs-twinkel" style="animation-delay:-1.3s" d="M150 110 L152 115 L157 117 L152 119 L150 124 L148 119 L143 117 L148 115 Z"/></g>
+    <text x="122" y="84" font-family="sans-serif" font-weight="700" font-size="16" fill="#cfd8ff" opacity=".8">z</text>
+    <text x="134" y="70" font-family="sans-serif" font-weight="700" font-size="12" fill="#cfd8ff" opacity=".6">z</text>`);
+
+  // Bevrijdingsdag: wapperende vlag in de hoek
+  const VLAG = svg('0 0 130 130', 120, 120, `
+    <path d="M14 10 L14 126" stroke="#9e9e9e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="8" r="4" fill="#d8b45a"/>
+    <g class="hs-wapper"><rect x="16" y="14" width="96" height="22" fill="#ae1c28"/><rect x="16" y="36" width="96" height="22" fill="#ffffff"/><rect x="16" y="58" width="96" height="22" fill="#21468b"/></g>`);
+
+  /* ---------- voorbijkomers ---------- */
+  const VOORBIJ_CSS = `
+#hs-voorbij{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9997}
+#hs-voorbij .stijg{position:absolute;bottom:-220px;will-change:transform;animation:hs-stijg var(--duur) linear forwards}
+#hs-voorbij .stijg svg{animation:hs-wieg 3s ease-in-out infinite alternate}
+#hs-voorbij .vlieg{position:absolute;right:-300px;will-change:transform;animation:hs-vlieg var(--duur) linear forwards}
+#hs-voorbij .vlieg svg{animation:hs-dobber 1.6s ease-in-out infinite alternate}
+#hs-voorbij .loop{position:absolute;left:calc(var(--breed,200px) * -1);bottom:var(--onder,0px);will-change:transform;animation:hs-loop var(--duur) linear both}
+#hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
+#hs-voorbij .ei{position:absolute;bottom:2px;animation:hs-ei var(--duur,60s) ease-in-out forwards}
+#hs-voorbij .hs-ren{animation:hs-galop .5s ease-in-out infinite alternate}
+#hs-voorbij .hs-stap{animation:hs-stapje var(--stap,.45s) ease-in-out infinite alternate}
+#hs-voorbij .hs-paard,#hs-voorbij .hs-stapje{animation:hs-stapje .6s ease-in-out infinite alternate}
+#hs-voorbij .hs-hop{animation:hs-hop .6s ease-in-out infinite}
+#hs-voorbij .hs-wiel{transform-box:fill-box;transform-origin:center;animation:hs-rol .7s linear infinite}
+#hs-voorbij .hs-zwaai{animation:hs-knipper .8s steps(2) infinite}
+#hs-voorbij .hs-dobber{animation:hs-galop .35s ease-in-out infinite alternate}
+#hs-voorbij .hs-vleugel{transform-box:fill-box;transform-origin:center;animation:hs-flap .22s ease-in-out infinite alternate}
+#hs-voorbij .hs-lampion{transform-box:fill-box;transform-origin:50% 0;animation:hs-zwiep 1.4s ease-in-out infinite alternate}
+#hs-voorbij .hs-flakker{animation:hs-flakker 1.7s ease-in-out infinite alternate}
+#hs-voorbij .hs-twinkel{transform-box:fill-box;transform-origin:center;animation:hs-twinkel 1.8s ease-in-out infinite}
+@keyframes hs-stijg{from{transform:translateY(0)}to{transform:translateY(calc(-100vh - 240px))}}
+@keyframes hs-wieg{from{transform:translateX(-14px) rotate(-3deg)}to{transform:translateX(14px) rotate(3deg)}}
+@keyframes hs-vlieg{from{transform:translateX(0)}to{transform:translateX(calc(-100vw - 340px))}}
+@keyframes hs-loop{from{transform:translateX(0)}to{transform:translateX(calc(100vw + var(--breed,200px) + 20px))}}
+@keyframes hs-zak{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(58vh);opacity:0}}
+@keyframes hs-ei{0%{opacity:0;transform:translateY(-30px)}4%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
+@keyframes hs-dobber{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(6px) rotate(1.5deg)}}
+@keyframes hs-galop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
+@keyframes hs-stapje{from{transform:translateY(0)}to{transform:translateY(-3px)}}
+@keyframes hs-hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
+@keyframes hs-rol{to{transform:rotate(360deg)}}
+@keyframes hs-knipper{50%{opacity:.25}}
+@keyframes hs-flap{from{transform:scaleY(1)}to{transform:scaleY(-.35)}}
+@keyframes hs-zwiep{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes hs-flakker{0%{opacity:.75}30%{opacity:1}55%{opacity:.6}80%{opacity:.95}100%{opacity:.7}}
+@keyframes hs-twinkel{0%,100%{opacity:.4;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}`;
+  const voorbijLaag = () => {
+    let l = document.getElementById('hs-voorbij');
+    if (!l) { l = laag('hs-voorbij', VOORBIJ_CSS); document.body.appendChild(l); }
+    return l;
+  };
+  // Elk figuurtje krijgt een uiterste eindtijd (__tot). Zolang er een loopt, komt er geen nieuwe bij.
+  // Losse dingen die blijven liggen (paaseieren) tellen niet mee als "bezig".
+  const bezig = (l) => {
+    const nu = Date.now();
+    let loopt = false;
+    for (const e of [...l.children]) {
+      if (e.tagName === 'STYLE') continue;
+      if (e.__tot && e.__tot < nu) e.remove(); else if (!e.__los) loopt = true;
+    }
+    return loopt;
+  };
+  // Eén figuurtje toevoegen. o: {cls, svg, duur, wacht, breed, onder, stap, top, left, los}
+  const zet = (l, o) => {
+    const e = document.createElement('div');
+    e.className = o.cls;
+    e.style.setProperty('--duur', o.duur.toFixed(1) + 's');
+    if (o.wacht) e.style.animationDelay = o.wacht.toFixed(1) + 's';
+    if (o.breed) e.style.setProperty('--breed', o.breed + 'px');
+    if (o.onder) e.style.setProperty('--onder', o.onder + 'px');
+    if (o.stap) e.style.setProperty('--stap', o.stap);
+    if (o.top) e.style.top = o.top;
+    if (o.left) e.style.left = o.left;
+    e.innerHTML = o.svg;
+    e.__tot = Date.now() + (o.duur + (o.wacht || 0) + 10) * 1000;
+    e.__los = !!o.los;
+    l.appendChild(e);
+    e.addEventListener('animationend', (ev) => { if (ev.target === e) e.remove(); });
+    return e;
+  };
+  // Wat er voorbijkomt per naam. Elke functie geeft een lijst figuurtjes terug.
+  const FIGUREN = {
+    'christmas': () => [{cls: 'vlieg', svg: KERSTMAN, duur: rnd(13, 18), top: rnd(30, 55) + 'vh'}],
+    'sinterklaas': () => {
+      // Sint voorop, de twee pieten elk met een eigen tempo en een eigen start erachter.
+      const duur = rnd(26, 32);
+      return [
+        {cls: 'loop', svg: SINT, duur},
+        {cls: 'loop', svg: PIET2, duur: duur * rnd(0.9, 1.05), wacht: rnd(1.6, 2.6), stap: rnd(0.38, 0.5).toFixed(2) + 's'},
+        {cls: 'loop', svg: PIET1, duur: duur * rnd(0.92, 1.1), wacht: rnd(3.4, 5), stap: rnd(0.4, 0.55).toFixed(2) + 's'}];
+    },
+    'kings_day': () => [{cls: 'stijg', svg: BALLONNEN, duur: rnd(14, 20), left: rnd(8, 80) + 'vw'}],
+    'valentine': () => [{cls: 'stijg', svg: HARTJES, duur: rnd(15, 21), left: rnd(10, 80) + 'vw'}],
+    'carnival': () => [{cls: 'loop', svg: PRAALWAGEN, duur: rnd(30, 38), breed: 300}],
+    'easter': () => [{cls: 'loop', svg: HAAS, duur: rnd(17, 23), breed: 120, eieren: true}],
+    'mothers_day': () => [{cls: 'loop', svg: MOEDER, duur: rnd(28, 34), breed: 100, stap: '.45s'}],
+    'fathers_day': () => [{cls: 'loop', svg: VADER, duur: rnd(28, 34), breed: 100, stap: '.48s'}],
+    'halloween': () => {
+      const n = 2 + Math.floor(Math.random() * 3), top = rnd(12, 45);
+      return Array.from({length: n}, (_, i) => ({cls: 'vlieg', svg: VLEERMUIS, duur: rnd(9, 13), wacht: i * rnd(0.4, 1.4), top: (top + rnd(-8, 10)) + 'vh'}));
+    },
+    'st_martin': () => {
+      const kleuren = [['#5b8def', '#e0483e', '#ff9a33'], ['#3fa364', '#ffd34d', '#e0483e'], ['#c96b9b', '#5b8def', '#ffd34d'], ['#d98e4a', '#3fa364', '#9b7ede']];
+      const n = 3 + Math.floor(Math.random() * 2), duur = rnd(34, 40);
+      return Array.from({length: n}, (_, i) => {
+        const [jas, muts, lamp] = kleuren[i % kleuren.length];
+        return {cls: 'loop', svg: KIND(jas, muts, lamp), duur: duur * rnd(0.94, 1.06), wacht: i * rnd(1.8, 2.8), breed: 70, stap: rnd(0.36, 0.48).toFixed(2) + 's'};
+      });
+    },
+    'Afval': (soort) => [{cls: 'loop', svg: VUILNISWAGEN(soort), duur: rnd(20, 26), breed: 240}],
+    'Pakket': () => [{cls: 'loop', svg: BUSJE, duur: rnd(14, 18), breed: 210}],
+    'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
+    'IJsco': () => [{cls: 'loop', svg: IJSCO, duur: rnd(30, 38), breed: 200}],
+    'Bedtijd': () => [{cls: 'zak', svg: MAAN, duur: 20, left: rnd(55, 75) + 'vw'}]
+  };
+  // Geeft false terug als er nu niets kon (scherm uit, of er loopt al iets): de planner probeert het dan zo weer.
+  const voorbij = (naam, forceer, extra) => {
+    if (rustig() || !FIGUREN[naam]) return true;
+    if (document.hidden && !forceer) return false;
+    const l = voorbijLaag();
+    if (bezig(l) && !forceer) return false;
+    for (const o of FIGUREN[naam](extra)) {
+      const e = zet(l, o);
+      if (o.eieren) {
+        // De paashaas legt onderweg één of twee eieren die een minuut blijven liggen.
+        for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) {
+          const t = rnd(0.25, 0.8);
+          setTimeout(() => {
+            if (!e.isConnected) return;
+            const x = e.getBoundingClientRect().left + 20;
+            if (x < 0 || x > window.innerWidth - 30) return;
+            zet(l, {cls: 'ei', svg: ei(), duur: 60, left: x + 'px', los: true});
+          }, t * o.duur * 1000);
+        }
+      }
+    }
+    return true;
+  };
+  window.__hsVoorbij = (naam, extra) => voorbij(naam, true, extra);
+  // Scherm uit (pagina verborgen): figuurtjes die nog lopen of wachten weghalen.
+  const voorbijLeeg = () => {
+    const l = document.getElementById('hs-voorbij');
+    if (l) for (const e of [...l.children]) if (e.tagName !== 'STYLE') e.remove();
+  };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) voorbijLeeg(); });
+
+  // Planners: per sleutel een eigen klok. Lukt het niet (scherm uit of druk), dan over 30-60 s opnieuw.
+  const planners = {};
+  const planStart = (sleutel, fn, minMin, maxMin, eerste) => {
+    if (planners[sleutel]) return;
+    const p = {klok: null};
+    const stap = () => {
+      const ok = fn();
+      if (planners[sleutel] !== p) return;
+      p.klok = setTimeout(stap, ok === false ? rnd(30, 60) * 1000 : rnd(minMin, maxMin) * 60000);
+    };
+    p.klok = setTimeout(stap, (eerste ? rnd(eerste[0], eerste[1]) : rnd(20, 60)) * 1000);
+    planners[sleutel] = p;
+  };
+  const planStop = (sleutel) => {
+    const p = planners[sleutel];
+    if (p) { clearTimeout(p.klok); delete planners[sleutel]; }
+  };
+  // Eén keer iets laten zien (bijv. de maan bij bedtijd); probeert het een paar minuten lang.
+  const eenmalig = (naam, extra) => {
+    let pogingen = 0;
+    const probeer = () => { if (!voorbij(naam, false, extra) && ++pogingen < 12) setTimeout(probeer, 15000); };
+    probeer();
+  };
+  const uur = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+
+  /* ---------- weer: regen, onweer, herfstblaadjes ---------- */
+  let weerNu = null, flitsKlok = null;
+  const BLAD = (k) => `<svg viewBox="0 0 30 30" width="22" height="22" xmlns="http://www.w3.org/2000/svg"><path d="M15 2 Q27 8 24 20 Q20 28 15 28 Q10 28 6 20 Q3 8 15 2 Z" fill="${k}"/><path d="M15 4 L15 28 M15 12 L21 9 M15 17 L9 13 M15 22 L20 19" stroke="#000" stroke-opacity=".18" stroke-width="1.2" fill="none"/></svg>`;
+  const weerUit = () => {
+    clearTimeout(flitsKlok); flitsKlok = null;
+    const l = document.getElementById('hs-weer'); if (l) l.remove();
+    weerNu = null;
+  };
+  const flits = () => {
+    const l = document.getElementById('hs-weer');
+    if (!l || document.hidden) return;
+    const f = document.createElement('i');
+    f.className = 'flits';
+    l.appendChild(f);
+    setTimeout(() => f.remove(), 1200);
+  };
+  const zetWeer = (soort) => {
+    if (soort === weerNu && (!soort || document.getElementById('hs-weer'))) return;
+    weerUit();
+    if (!soort || rustig()) return;
+    weerNu = soort;
+    const l = laag('hs-weer', `
+#hs-weer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9996}
+#hs-weer .drup{position:absolute;top:-30px;width:3px;height:14px;border-radius:2px;background:linear-gradient(to bottom,rgba(200,220,255,0),rgba(200,220,255,.55));will-change:transform;animation:hs-drup linear infinite}
+#hs-weer .blad{position:absolute;top:-40px;will-change:transform;animation:hs-blad linear infinite}
+#hs-weer .flits{position:absolute;inset:0;background:#eef3ff;opacity:0;animation:hs-flits 1.1s ease-out forwards}
+@keyframes hs-drup{0%{transform:translate3d(0,-30px,0)}100%{transform:translate3d(-18px,105vh,0)}}
+@keyframes hs-blad{0%{transform:translate3d(0,-40px,0) rotate(0)}25%{transform:translate3d(var(--x),25vh,0) rotate(100deg)}50%{transform:translate3d(calc(var(--x) * -1),50vh,0) rotate(200deg)}75%{transform:translate3d(var(--x),75vh,0) rotate(290deg)}100%{transform:translate3d(0,105vh,0) rotate(400deg)}}
+@keyframes hs-flits{0%{opacity:0}6%{opacity:.32}12%{opacity:0}20%{opacity:.2}28%{opacity:0}100%{opacity:0}}`);
+    if (soort === 'regen' || soort === 'onweer') {
+      for (let i = 0; i < 26; i++) {
+        const d = document.createElement('span');
+        d.className = 'drup';
+        d.style.left = rnd(0, 102) + 'vw';
+        d.style.opacity = rnd(0.35, 0.8).toFixed(2);
+        d.style.animationDuration = rnd(1.4, 2.4).toFixed(2) + 's';
+        d.style.animationDelay = (-rnd(0, 2.4)).toFixed(2) + 's';
+        l.appendChild(d);
+      }
+    }
+    if (soort === 'blad') {
+      const kleuren = ['#d98e4a', '#c96b6b', '#d8b45a', '#a0522d', '#b8860b'];
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement('span');
+        b.className = 'blad';
+        b.innerHTML = BLAD(kleuren[i % kleuren.length]);
+        b.style.left = rnd(0, 100) + 'vw';
+        b.style.opacity = rnd(0.7, 0.95).toFixed(2);
+        b.style.setProperty('--x', rnd(30, 90).toFixed(0) + 'px');
+        b.style.animationDuration = rnd(9, 16).toFixed(1) + 's';
+        b.style.animationDelay = (-rnd(0, 16)).toFixed(1) + 's';
+        l.appendChild(b);
+      }
+    }
+    document.body.appendChild(l);
+    if (soort === 'onweer') {
+      const plan = () => { flits(); flitsKlok = setTimeout(plan, rnd(40, 120) * 1000); };
+      flitsKlok = setTimeout(plan, rnd(5, 20) * 1000);
+    }
+  };
+  window.__hsWeerTest = (soort) => zetWeer(soort || null);
+
+  /* ---------- thema's ---------- */
+  let opruimen = null;
+  const themaUit = () => {
+    if (opruimen) { try { opruimen(); } catch (e) {} opruimen = null; }
+    const l = document.getElementById('hs-thema');
+    if (l) l.remove();
+  };
+  const themaStop = () => {
+    planStop('thema');
+    const l = document.getElementById('hs-voorbij'); if (l) l.remove();
+  };
+  // Een thema met alleen voorbijkomers. De (lege) laag blijft nodig: zetThema herkent daaraan dat het thema loopt.
+  const alleenVoorbij = (naam, minMin, maxMin, css, vul) => () => {
+    const l = laag('hs-thema', css || `#hs-thema{display:none}`);
+    if (vul) vul(l);
+    document.body.appendChild(l);
+    planStart('thema', () => voorbij(naam), minMin, maxMin);
+    opruimen = themaStop;
+  };
+  // Vallende confetti (Koningsdag, Carnaval, en eenmalig op je verjaardag).
+  const CONFETTI_CSS = `
+#hs-thema b{position:absolute;top:-20px;display:block;border-radius:1px;will-change:transform;animation:hs-confetti linear infinite}
+@keyframes hs-confetti{0%{transform:translate3d(0,-20px,0) rotateX(0) rotateZ(0)}100%{transform:translate3d(var(--x),105vh,0) rotateX(1080deg) rotateZ(540deg)}}`;
+  const confetti = (l, kleuren, n, eenmaal) => {
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('b');
+      const w = rnd(5, 9);
+      c.style.width = w + 'px';
+      c.style.height = (w * rnd(1.4, 2.2)) + 'px';
+      c.style.background = kleuren[i % kleuren.length];
+      c.style.left = rnd(0, 100) + 'vw';
+      c.style.opacity = rnd(0.6, 0.95).toFixed(2);
+      c.style.setProperty('--x', rnd(-60, 60).toFixed(0) + 'px');
+      c.style.animationDuration = rnd(8, 15).toFixed(1) + 's';
+      if (eenmaal) {
+        c.style.animationIterationCount = '1';
+        c.style.animationDelay = rnd(0, 2.5).toFixed(1) + 's';
+        c.addEventListener('animationend', () => c.remove());
+      } else c.style.animationDelay = (-rnd(0, 15)).toFixed(1) + 's';
+      l.appendChild(c);
+    }
+  };
+  const VOL = `#hs-thema{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}`;
+  const HOEK = `#hs-thema{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9998}
+#hs-thema .hoek{position:absolute;right:22px;bottom:14px;opacity:.95}
+#hs-thema .hs-flakker{animation:hs-flakker 1.7s ease-in-out infinite alternate}
+#hs-thema .hs-wapper{transform-box:fill-box;transform-origin:0 50%;animation:hs-wapper 2.6s ease-in-out infinite alternate}
+@keyframes hs-flakker{0%{opacity:.75}30%{opacity:1}55%{opacity:.6}80%{opacity:.95}100%{opacity:.7}}
+@keyframes hs-wapper{from{transform:skewY(-5deg) scaleX(1)}to{transform:skewY(4deg) scaleX(.93)}}`;
+  const hoek = (svgTekst) => (l) => { const d = document.createElement('div'); d.className = 'hoek'; d.innerHTML = svgTekst; l.appendChild(d); };
+
+  // Christmas tree: lights and star burn while the configured tree light is on.
+  const KERSTBOOM = svg('0 0 120 190', 104, 165, `
+    <ellipse cx="60" cy="182" rx="40" ry="5" fill="#000" opacity=".18"/>
+    <rect x="53" y="158" width="14" height="14" fill="#7a4a2a"/>
+    <path d="M42 168 L78 168 L74 184 L46 184 Z" fill="#a33b32"/><rect x="40" y="165" width="40" height="5" rx="1.5" fill="#c24a3f"/>
+    <path d="M60 22 L86 66 L72 66 L96 100 L80 100 L106 136 L84 136 L110 162 L10 162 L36 136 L14 136 L40 100 L24 100 L48 66 L34 66 Z" fill="#2f7d4a"/>
+    <path d="M60 22 L86 66 L72 66 L96 100 L80 100 L106 136 L84 136 L110 162 L60 162 Z" fill="#256b3d"/>
+    <path d="M38 62 Q60 78 82 60" stroke="#d9c27a" stroke-width="1.2" fill="none" opacity=".7"/><path d="M30 94 Q60 112 90 92" stroke="#d9c27a" stroke-width="1.2" fill="none" opacity=".7"/><path d="M22 126 Q60 144 98 124" stroke="#d9c27a" stroke-width="1.2" fill="none" opacity=".7"/><circle cx="48" cy="80" r="4.2" fill="#c94a4a"/><circle cx="46.7" cy="78.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="74" cy="84" r="4.2" fill="#d8b45a"/><circle cx="72.7" cy="82.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="40" cy="114" r="4.2" fill="#5b8def"/><circle cx="38.7" cy="112.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="66" cy="118" r="4.2" fill="#c94a4a"/><circle cx="64.7" cy="116.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="84" cy="112" r="4.2" fill="#d8b45a"/><circle cx="82.7" cy="110.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="32" cy="146" r="4.2" fill="#d8b45a"/><circle cx="30.7" cy="144.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="56" cy="150" r="4.2" fill="#5b8def"/><circle cx="54.7" cy="148.6" r="1.2" fill="#fff" opacity=".55"/><circle cx="88" cy="146" r="4.2" fill="#c94a4a"/><circle cx="86.7" cy="144.6" r="1.2" fill="#fff" opacity=".55"/><circle class="hs-lampje" cx="41.1" cy="66.6" r="2.6" style="--k:#ff5a4e;animation-delay:-0.8s;--d:2.2s"/><circle class="hs-lampje" cx="47.4" cy="69.8" r="2.6" style="--k:#ffd34d;animation-delay:-0.4s;--d:2.4s"/><circle class="hs-lampje" cx="53.7" cy="71.6" r="2.6" style="--k:#5b8def;animation-delay:-1.6s;--d:3.1s"/><circle class="hs-lampje" cx="60.0" cy="72.0" r="2.6" style="--k:#7fe08f;animation-delay:-0.2s;--d:2.2s"/><circle class="hs-lampje" cx="66.3" cy="71.0" r="2.6" style="--k:#ff9a33;animation-delay:-1.3s;--d:2.3s"/><circle class="hs-lampje" cx="72.6" cy="68.7" r="2.6" style="--k:#ff7aa2;animation-delay:-0.9s;--d:2.5s"/><circle class="hs-lampje" cx="78.9" cy="64.9" r="2.6" style="--k:#ff5a4e;animation-delay:-0.1s;--d:1.7s"/><circle class="hs-lampje" cx="34.3" cy="98.9" r="2.6" style="--k:#ffd34d;animation-delay:-1.2s;--d:2.3s"/><circle class="hs-lampje" cx="42.9" cy="102.5" r="2.6" style="--k:#5b8def;animation-delay:-0.1s;--d:2.5s"/><circle class="hs-lampje" cx="51.4" cy="104.5" r="2.6" style="--k:#7fe08f;animation-delay:-1.0s;--d:2.8s"/><circle class="hs-lampje" cx="60.0" cy="105.0" r="2.6" style="--k:#ff9a33;animation-delay:-0.2s;--d:1.6s"/><circle class="hs-lampje" cx="68.6" cy="103.9" r="2.6" style="--k:#ff7aa2;animation-delay:-0.2s;--d:1.9s"/><circle class="hs-lampje" cx="77.1" cy="101.3" r="2.6" style="--k:#ff5a4e;animation-delay:-1.0s;--d:1.6s"/><circle class="hs-lampje" cx="85.7" cy="97.2" r="2.6" style="--k:#ffd34d;animation-delay:-2.0s;--d:2.9s"/><circle class="hs-lampje" cx="27.4" cy="130.9" r="2.6" style="--k:#5b8def;animation-delay:-0.3s;--d:2.6s"/><circle class="hs-lampje" cx="38.3" cy="134.5" r="2.6" style="--k:#7fe08f;animation-delay:-0.5s;--d:1.5s"/><circle class="hs-lampje" cx="49.1" cy="136.5" r="2.6" style="--k:#ff9a33;animation-delay:-1.5s;--d:3.2s"/><circle class="hs-lampje" cx="60.0" cy="137.0" r="2.6" style="--k:#ff7aa2;animation-delay:-2.3s;--d:3.1s"/><circle class="hs-lampje" cx="70.9" cy="135.9" r="2.6" style="--k:#ff5a4e;animation-delay:-1.4s;--d:2.6s"/><circle class="hs-lampje" cx="81.7" cy="133.3" r="2.6" style="--k:#ffd34d;animation-delay:-1.0s;--d:2.5s"/><circle class="hs-lampje" cx="92.6" cy="129.2" r="2.6" style="--k:#5b8def;animation-delay:-2.3s;--d:1.7s"/>
+    <g class="hs-ster"><path d="M60 6 L64.2 16.2 L75 16.8 L66.6 23.6 L69.4 34 L60 28 L50.6 34 L53.4 23.6 L45 16.8 L55.8 16.2 Z"/></g>`);
+  const KERSTBOOM_CSS = HOEK + `
+#hs-thema .hs-lampje{fill:#3a3f3a;transition:fill .6s}
+#hs-thema .hs-ster path{fill:#9c8a4e;transition:fill .6s}
+#hs-thema.aan .hs-lampje{fill:var(--k);filter:drop-shadow(0 0 3px var(--k));animation:hs-lampjes var(--d,2.4s) ease-in-out infinite}
+#hs-thema.aan .hs-ster path{fill:#ffd34d;filter:drop-shadow(0 0 5px #ffd34d)}
+@keyframes hs-lampjes{0%,100%{opacity:1}35%{opacity:.9}50%{opacity:.2}62%{opacity:1}}`;
+  const kerstLampjes = (aan) => {
+    const l = document.getElementById('hs-thema');
+    if (!l || huidig !== 'christmas') return;
+    l.classList.toggle('aan', !!aan);
+  };
+  // Kerst: de overvliegende kerstman en een versierde kerstboom in de hoek (geen sterretjes, 28-11 op verzoek: de sneeuw valt dan al).
+  const kerst = alleenVoorbij('christmas', 2, 5, KERSTBOOM_CSS, (l) => { hoek(KERSTBOOM)(l); kerstLampjes(laatst && laatst.tree_lights); });
+  // Sinterklaas: alleen de optocht van Sint en pieten (geen vallende pepernoten, 28-11 op verzoek).
+  const sinterklaas = alleenVoorbij('sinterklaas', 3, 6);
+  // Koningsdag: vallende confetti in oranje en rood-wit-blauw, af en toe opstijgende oranje ballonnen
+  const koningsdag = alleenVoorbij('kings_day', 2, 4, VOL + CONFETTI_CSS,
+    (l) => confetti(l, ['#ff7a00', '#ff7a00', '#ff9a33', '#ae1c28', '#ffffff', '#21468b'], 28));
+  const valentijn = alleenVoorbij('valentine', 3, 6);
+  const carnaval = alleenVoorbij('carnival', 4, 7, VOL + CONFETTI_CSS,
+    (l) => confetti(l, ['#e0483e', '#ffd34d', '#3fa364', '#5b8def', '#ff7aa2', '#ff9a33'], 16));
+  const pasen = alleenVoorbij('easter', 3, 6);
+  const moederdag = alleenVoorbij('mothers_day', 5, 10);
+  const vaderdag = alleenVoorbij('fathers_day', 5, 10);
+  const halloween = alleenVoorbij('halloween', 3, 6, HOEK, hoek(POMPOEN));
+  const sintMaarten = alleenVoorbij('st_martin', 2, 4);
+  // Bevrijdingsdag: alleen een wapperende vlag in de hoek
+  const bevrijdingsdag = () => {
+    const l = laag('hs-thema', HOEK);
+    hoek(VLAG)(l);
+    document.body.appendChild(l);
+  };
+  // Verjaardag: slingers bovenaan en 's ochtends één keer confetti (zie controleer)
+  const verjaardag = () => {
+    const w = Math.max(window.innerWidth, 800), kleuren = ['#e0483e', '#ffd34d', '#5b8def', '#7fb38f', '#ff7aa2', '#9b7ede'];
+    const boog = (x0, x1) => { const xm = (x0 + x1) / 2; return {x0, x1, xm, y0: 4, ym: 40}; };
+    const bogen = [boog(0, w / 2), boog(w / 2, w)];
+    let lijn = '', vlag = '', i = 0;
+    for (const b of bogen) {
+      lijn += `M${b.x0} ${b.y0} Q${b.xm} ${b.ym} ${b.x1} ${b.y0} `;
+      for (let t = 0.07; t < 0.95; t += 0.09) {
+        const x = (1 - t) * (1 - t) * b.x0 + 2 * (1 - t) * t * b.xm + t * t * b.x1;
+        const y = (1 - t) * (1 - t) * b.y0 + 2 * (1 - t) * t * b.ym + t * t * b.y0;
+        vlag += `<path d="M${(x - 11).toFixed(0)} ${(y - 1).toFixed(0)} L${(x + 11).toFixed(0)} ${(y - 1).toFixed(0)} L${x.toFixed(0)} ${(y + 22).toFixed(0)} Z" fill="${kleuren[i++ % kleuren.length]}"/>`;
+      }
+    }
+    const l = laag('hs-thema', VOL + CONFETTI_CSS + `#hs-thema .slinger{position:absolute;left:0;top:0;opacity:.9}`);
+    const s = document.createElement('div');
+    s.className = 'slinger';
+    s.innerHTML = `<svg width="${w}" height="50" viewBox="0 0 ${w} 50" xmlns="http://www.w3.org/2000/svg"><path d="${lijn}" stroke="#bbb" stroke-width="1.5" fill="none"/>${vlag}</svg>`;
+    l.appendChild(s);
+    document.body.appendChild(l);
+  };
+  let feestDag = null;
+  const verjaardagConfetti = () => {
+    const l = document.getElementById('hs-thema');
+    if (!l || rustig()) return;
+    confetti(l, ['#e0483e', '#ffd34d', '#5b8def', '#7fb38f', '#ff7aa2', '#9b7ede'], 60, true);
+  };
+  window.__hsConfetti = verjaardagConfetti;
+
+  // Oud en Nieuw: af en toe een vuurwerkpijl, rond middernacht een show
+  const oudNieuw = () => {
+    const l = laag('hs-thema', `#hs-thema{position:fixed;inset:0;pointer-events:none;z-index:9998}#hs-thema canvas{width:100%;height:100%}`);
+    const c = document.createElement('canvas');
+    l.appendChild(c);
+    document.body.appendChild(l);
+    const ctx = c.getContext('2d');
+    const maat = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
+    maat();
+    window.addEventListener('resize', maat);
+    const deeltjes = [], pijlen = [];
+    let anim = null, klok = null, gestopt = false;
+    const kleuren = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ffffff', '#ff9100'];
+    const knal = (x, y) => {
+      const k = kleuren[Math.floor(Math.random() * kleuren.length)], k2 = kleuren[Math.floor(Math.random() * kleuren.length)], n = 120 + Math.floor(Math.random() * 60);
+      for (let i = 0; i < n; i++) {
+        const h = Math.random() * Math.PI * 2, v = rnd(2.5, 8);
+        deeltjes.push({x, y, vx: Math.cos(h) * v, vy: Math.sin(h) * v, leven: rnd(70, 110), k: i % 4 === 0 ? k2 : k});
+      }
+    };
+    const lanceer = () => {
+      if (gestopt || document.hidden) return;
+      pijlen.push({x: rnd(0.15, 0.85) * c.width, y: c.height, vy: -rnd(9, 12), doel: rnd(0.15, 0.4) * c.height});
+      lus();
+    };
+    const lus = () => {
+      if (anim || gestopt) return;
+      const stap = () => {
+        // Elk beeld schoon tekenen (geen grijze waas van oude knallen); vonken krijgen een kort staartje.
+        ctx.clearRect(0, 0, c.width, c.height);
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.lineCap = 'round';
+        for (let i = pijlen.length - 1; i >= 0; i--) {
+          const p = pijlen[i];
+          p.y += p.vy; p.vy += 0.12;
+          ctx.globalAlpha = 1;
+          ctx.strokeStyle = '#ffd9a0';
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y - p.vy * 3); ctx.stroke();
+          if (p.y <= p.doel || p.vy >= 0) { knal(p.x, p.y); pijlen.splice(i, 1); }
+        }
+        for (let i = deeltjes.length - 1; i >= 0; i--) {
+          const d = deeltjes[i];
+          d.x += d.vx; d.y += d.vy; d.vy += 0.05; d.vx *= 0.982; d.vy *= 0.982; d.leven--;
+          const a = Math.max(0, d.leven / 110);
+          ctx.strokeStyle = d.k;
+          ctx.globalAlpha = a * 0.25;
+          ctx.lineWidth = 7;
+          ctx.beginPath(); ctx.moveTo(d.x - d.vx * 4, d.y - d.vy * 4); ctx.lineTo(d.x, d.y); ctx.stroke();
+          ctx.globalAlpha = a;
+          ctx.lineWidth = 2.6;
+          ctx.beginPath(); ctx.moveTo(d.x - d.vx * 4, d.y - d.vy * 4); ctx.lineTo(d.x, d.y); ctx.stroke();
+          if (d.leven <= 0) deeltjes.splice(i, 1);
+        }
+        ctx.globalAlpha = 1;
+        if (pijlen.length || deeltjes.length) anim = requestAnimationFrame(stap);
+        else { anim = null; ctx.clearRect(0, 0, c.width, c.height); }
+      };
+      anim = requestAnimationFrame(stap);
+    };
+    const plan = () => {
+      if (gestopt) return;
+      const nu = new Date(), m = nu.getHours() * 60 + nu.getMinutes();
+      const show = (nu.getMonth() === 11 && nu.getDate() === 31 && m >= 23 * 60 + 59) || (nu.getMonth() === 0 && nu.getDate() === 1 && m < 10);
+      if (show) { lanceer(); if (Math.random() < 0.6) setTimeout(lanceer, 250); }
+      else if (!rustig()) lanceer();
+      klok = setTimeout(plan, show ? rnd(500, 1300) : rnd(12000, 30000));
+    };
+    // Scherm uit: lopende pijlen en vonken weggooien, anders knallen ze bij aanzetten allemaal tegelijk.
+    const verborgen = () => {
+      if (!document.hidden) return;
+      pijlen.length = 0; deeltjes.length = 0;
+      if (anim) { cancelAnimationFrame(anim); anim = null; }
+      ctx.clearRect(0, 0, c.width, c.height);
+    };
+    document.addEventListener('visibilitychange', verborgen);
+    plan();
+    opruimen = () => { gestopt = true; clearTimeout(klok); if (anim) cancelAnimationFrame(anim); window.removeEventListener('resize', maat); document.removeEventListener('visibilitychange', verborgen); };
+  };
+
+  const THEMAS = {
+    'christmas': kerst, 'kings_day': koningsdag, 'sinterklaas': sinterklaas, 'new_year': oudNieuw,
+    'valentine': valentijn, 'carnival': carnaval, 'easter': pasen, 'liberation_day': bevrijdingsdag,
+    'mothers_day': moederdag, 'fathers_day': vaderdag, 'halloween': halloween, 'st_martin': sintMaarten,
+    'birthday': verjaardag
+  };
+  let huidig = 'none';
+  const zetThema = (naam) => {
+    if (naam === huidig && (naam === 'none' || document.getElementById('hs-thema'))) return;
+    themaUit();
+    huidig = naam;
+    if (THEMAS[naam] && !(rustig() && naam !== 'new_year')) THEMAS[naam]();
+  };
+  window.__hsThemaTest = (naam) => zetThema(naam || 'none');
+
+  /* ---------- in and around the house ---------- */
+  const WEER = {rain: 'regen', thunder: 'onweer', leaves: 'blad'};
+  let vorigeBedtijd = null;
+  let laatst = null;
+  const huis = (a) => {
+    // Waste day: in the morning the truck passes by a few times, in the colour of the waste type.
+    if (a.waste) planStart('afval', () => {
+      const u = uur();
+      return (u < 6.5 || u >= 12) ? true : voorbij('Afval', false, laatst && laatst.waste);
+    }, 20, 40, [10, 40]); else planStop('afval');
+
+    // Package today: now and then the delivery van drives by.
+    if (a.package) planStart('pakket', () => {
+      const u = uur();
+      return (u < 8 || u >= 21) ? true : voorbij('Pakket');
+    }, 30, 60, [15, 60]); else planStop('pakket');
+
+    // Robot vacuums: while one is cleaning, a little robot drives around.
+    if (a.vacuums && a.vacuums.length) planStart('stofzuiger', () => {
+      const nu = (laatst && laatst.vacuums) || [];
+      if (!nu.length) return true;
+      return voorbij('Stofzuiger', false, nu[Math.floor(Math.random() * nu.length)]);
+    }, 1.5, 3, [5, 15]); else planStop('stofzuiger');
+
+    // Warm: in the afternoon the ice-cream cart comes by.
+    if (a.ice_cream) planStart('ijsco', () => {
+      const u = uur();
+      return (u < 11 || u >= 20) ? true : voorbij('IJsco');
+    }, 25, 45, [20, 90]); else planStop('ijsco');
+
+    // Bedtime turns on: the moon goes down once.
+    const b = a.bedtime ? 'on' : 'off';
+    if (vorigeBedtijd === 'off' && b === 'on') eenmalig('Bedtijd');
+    vorigeBedtijd = b;
+
+    zetWeer(WEER[a.weather] || null);
+  };
+
+  const allesUit = () => {
+    sneeuwUit();
+    zetThema('none');
+    zetWeer(null);
+    for (const k of Object.keys(planners)) planStop(k);
+    voorbijLeeg();
+    vorigeBedtijd = null;
+    laatst = null;
+  };
+
+  /* ---------- connection with Home Assistant ---------- */
+  // The integration says whether this user gets effects, and which sensor to follow.
+  let config = null, configTijd = 0, configBezig = false;
+  const haalConfig = async (hass) => {
+    if (configBezig) return;
+    configBezig = true;
+    try {
+      config = await hass.callWS({type: 'seasonal_effects/config'});
+    } catch (e) {
+      config = {active: false};
+    } finally {
+      configTijd = Date.now();
+      configBezig = false;
+    }
+  };
+
+  // Where to show: only on the chosen dashboards, and with Browser Mod only on the chosen screens.
+  const browserId = () => {
+    try {
+      return (window.browser_mod && window.browser_mod.browserID) || localStorage.getItem('browser_mod-browser-id');
+    } catch (e) {
+      return null;
+    }
+  };
+  const hier = () => {
+    const dashboards = config.dashboards || [];
+    if (dashboards.length && !dashboards.includes(location.pathname.split('/')[1] || 'lovelace')) return false;
+    const browsers = config.browsers || [];
+    if (browsers.length && !browsers.includes(browserId())) return false;
+    return true;
+  };
+
+  const controleer = () => {
+    const ha = document.querySelector('home-assistant');
+    const hass = ha && ha.hass;
+    if (!hass || !hass.user || !hass.connection) return;
+    if (!config || Date.now() - configTijd > 5 * 60000) haalConfig(hass);
+    if (!config) return;
+    const s = config.active && config.entity_id ? hass.states[config.entity_id] : null;
+    if (!s || !s.attributes || !s.attributes.enabled || !hier()) {
+      if (laatst) allesUit();
+      return;
+    }
+    const a = s.attributes;
+    laatst = a;
+    if (a.snow) sneeuwAan(); else sneeuwUit();
+    zetThema(s.state);
+    kerstLampjes(a.tree_lights);
+    // Birthday: once a day from 07:00, a burst of confetti as soon as the screen is on.
+    const vandaag = new Date().toDateString();
+    if (huidig === 'birthday' && feestDag !== vandaag && uur() >= 7 && !document.hidden) {
+      feestDag = vandaag;
+      verjaardagConfetti();
+    }
+    huis(a);
+  };
+
+  window.seasonalEffects = {
+    theme: (naam) => zetThema(naam || 'none'),
+    passBy: (naam, extra) => voorbij(naam, true, extra),
+    weather: (soort) => zetWeer(WEER[soort] || soort || null),
+    confetti: () => verjaardagConfetti(),
+  };
+
+  // Switching to another dashboard or page: check at once.
+  window.addEventListener('location-changed', () => setTimeout(controleer, 0));
+  window.addEventListener('popstate', () => setTimeout(controleer, 0));
+
+  // Check quickly until Home Assistant is there, then every 15 seconds.
+  let snel = 0;
+  const opstart = setInterval(() => {
+    controleer();
+    if (laatst || ++snel > 60) clearInterval(opstart);
+  }, 1000);
+  setInterval(controleer, 15000);
+})();

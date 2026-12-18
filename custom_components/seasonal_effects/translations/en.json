@@ -1,0 +1,196 @@
+{
+  "title": "Seasonal Effects",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Seasonal Effects",
+        "description": "Animations for holidays and weather on your dashboards. You can choose the entities to follow later, under Configure.",
+        "data": {
+          "country": "Holidays",
+          "users": "Users"
+        },
+        "data_description": {
+          "users": "Who sees the effects. Leave empty for everybody."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Seasonal Effects is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "General",
+        "data": {
+          "country": "Holidays",
+          "users": "Users",
+          "dashboards": "Dashboards",
+          "browsers": "Screens (Browser Mod)"
+        },
+        "data_description": {
+          "users": "Who sees the effects. Leave empty for everybody.",
+          "dashboards": "Only on these dashboards. Empty: on every page, including settings.",
+          "browsers": "Only on these browsers registered with Browser Mod. Empty: on every screen."
+        }
+      },
+      "effects": {
+        "title": "Effects",
+        "data": {
+          "themes": "Themes"
+        },
+        "data_description": {
+          "themes": "Which holidays get an animation."
+        },
+        "sections": {
+          "weather": {
+            "name": "Weather",
+            "description": "Snow, rain, thunder and falling leaves.",
+            "data": {
+              "weather_entity": "Weather entity",
+              "temperature_entity": "Outside temperature (optional)",
+              "snow": "Snow in autumn and winter",
+              "snow_on_below": "Snow from below",
+              "snow_off_above": "No more snow above",
+              "rain": "Rain and thunder",
+              "leaves": "Falling leaves in autumn",
+              "leaves_wind": "Leaves from wind speed"
+            },
+            "data_description": {
+              "temperature_entity": "Without it, the temperature of the weather entity is used.",
+              "snow_on_below": "It also snows on screen when the weather entity reports snow or hail."
+            }
+          },
+          "home": {
+            "name": "Home",
+            "description": "Things that pass by now and then. Leave a field empty to skip it.",
+            "data": {
+              "waste_entity": "Waste collection today",
+              "package_entity": "Package expected today",
+              "vacuum_entities": "Robot vacuums",
+              "ice_cream_above": "Ice-cream cart from",
+              "bedtime_entity": "Bedtime",
+              "tree_light_entity": "Christmas tree light"
+            },
+            "data_description": {
+              "waste_entity": "A sensor with today's waste type (for example gft, paper, pmd), or empty / none when there is no collection.",
+              "bedtime_entity": "A moon goes down once when this turns on.",
+              "tree_light_entity": "The lights in the drawn tree follow this light."
+            }
+          },
+          "birthday": {
+            "name": "Birthday",
+            "description": "Banners and confetti on a birthday.",
+            "data": {
+              "birthday_calendar": "Birthday calendar",
+              "birthday_keyword": "Keyword (optional)"
+            },
+            "data_description": {
+              "birthday_keyword": "Only an event whose description contains this text counts. Empty: every event counts."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "country": {
+      "options": {
+        "nl": "Netherlands (all themes)",
+        "generic": "General"
+      }
+    },
+    "themes": {
+      "options": {
+        "new_year": "New Year's Eve",
+        "birthday": "Birthday",
+        "sinterklaas": "Sinterklaas",
+        "christmas": "Christmas",
+        "kings_day": "King's Day",
+        "easter": "Easter",
+        "carnival": "Carnival",
+        "valentine": "Valentine's Day",
+        "liberation_day": "Liberation Day",
+        "mothers_day": "Mother's Day",
+        "fathers_day": "Father's Day",
+        "halloween": "Halloween",
+        "st_martin": "St. Martin's Day"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "theme": {
+        "name": "Theme",
+        "state": {
+          "new_year": "New Year's Eve",
+          "birthday": "Birthday",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Christmas",
+          "kings_day": "King's Day",
+          "easter": "Easter",
+          "carnival": "Carnival",
+          "valentine": "Valentine's Day",
+          "liberation_day": "Liberation Day",
+          "mothers_day": "Mother's Day",
+          "fathers_day": "Father's Day",
+          "halloween": "Halloween",
+          "st_martin": "St. Martin's Day",
+          "none": "None"
+        },
+        "state_attributes": {
+          "season": {
+            "name": "Season",
+            "state": {
+              "spring": "Spring",
+              "summer": "Summer",
+              "autumn": "Autumn",
+              "winter": "Winter"
+            }
+          },
+          "weather": {
+            "name": "Weather effect",
+            "state": {
+              "none": "None",
+              "rain": "Rain",
+              "thunder": "Thunder",
+              "leaves": "Leaves"
+            }
+          }
+        }
+      }
+    },
+    "select": {
+      "theme_mode": {
+        "name": "Theme mode",
+        "state": {
+          "new_year": "New Year's Eve",
+          "birthday": "Birthday",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Christmas",
+          "kings_day": "King's Day",
+          "easter": "Easter",
+          "carnival": "Carnival",
+          "valentine": "Valentine's Day",
+          "liberation_day": "Liberation Day",
+          "mothers_day": "Mother's Day",
+          "fathers_day": "Father's Day",
+          "halloween": "Halloween",
+          "st_martin": "St. Martin's Day",
+          "none": "None",
+          "automatic": "Automatic"
+        }
+      }
+    },
+    "binary_sensor": {
+      "snow": {
+        "name": "Snow"
+      }
+    },
+    "switch": {
+      "effects": {
+        "name": "Effects"
+      }
+    }
+  }
+}

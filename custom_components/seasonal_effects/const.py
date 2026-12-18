@@ -1,0 +1,111 @@
+"""Constants for Seasonal Effects."""
+
+from __future__ import annotations
+
+from typing import Final
+
+DOMAIN: Final = "seasonal_effects"
+
+FRONTEND_URL: Final = "/seasonal_effects/seasonal-effects.js"
+
+# Options (top level)
+CONF_COUNTRY: Final = "country"
+CONF_USERS: Final = "users"
+CONF_THEMES: Final = "themes"
+CONF_DASHBOARDS: Final = "dashboards"
+CONF_BROWSERS: Final = "browsers"
+
+BROWSER_MOD_DOMAIN: Final = "browser_mod"
+
+# Sections in the options flow
+SECTION_WEATHER: Final = "weather"
+SECTION_HOME: Final = "home"
+SECTION_BIRTHDAY: Final = "birthday"
+
+# Weather section
+CONF_WEATHER_ENTITY: Final = "weather_entity"
+CONF_TEMPERATURE_ENTITY: Final = "temperature_entity"
+CONF_SNOW: Final = "snow"
+CONF_SNOW_ON_BELOW: Final = "snow_on_below"
+CONF_SNOW_OFF_ABOVE: Final = "snow_off_above"
+CONF_RAIN: Final = "rain"
+CONF_LEAVES: Final = "leaves"
+CONF_LEAVES_WIND: Final = "leaves_wind"
+
+# Home section
+CONF_WASTE_ENTITY: Final = "waste_entity"
+CONF_PACKAGE_ENTITY: Final = "package_entity"
+CONF_VACUUM_ENTITIES: Final = "vacuum_entities"
+CONF_ICE_CREAM_ABOVE: Final = "ice_cream_above"
+CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
+CONF_TREE_LIGHT_ENTITY: Final = "tree_light_entity"
+
+# Birthday section
+CONF_BIRTHDAY_CALENDAR: Final = "birthday_calendar"
+CONF_BIRTHDAY_KEYWORD: Final = "birthday_keyword"
+
+COUNTRY_NL: Final = "nl"
+COUNTRY_GENERIC: Final = "generic"
+COUNTRIES: Final = [COUNTRY_NL, COUNTRY_GENERIC]
+
+# Themes. The keys are also the states of the theme sensor and the names the frontend draws.
+THEME_NONE: Final = "none"
+THEME_NEW_YEAR: Final = "new_year"
+THEME_BIRTHDAY: Final = "birthday"
+THEME_SINTERKLAAS: Final = "sinterklaas"
+THEME_CHRISTMAS: Final = "christmas"
+THEME_KINGS_DAY: Final = "kings_day"
+THEME_EASTER: Final = "easter"
+THEME_CARNIVAL: Final = "carnival"
+THEME_VALENTINE: Final = "valentine"
+THEME_LIBERATION_DAY: Final = "liberation_day"
+THEME_MOTHERS_DAY: Final = "mothers_day"
+THEME_FATHERS_DAY: Final = "fathers_day"
+THEME_HALLOWEEN: Final = "halloween"
+THEME_ST_MARTIN: Final = "st_martin"
+
+ALL_THEMES: Final = [
+    THEME_NEW_YEAR,
+    THEME_BIRTHDAY,
+    THEME_SINTERKLAAS,
+    THEME_CHRISTMAS,
+    THEME_KINGS_DAY,
+    THEME_EASTER,
+    THEME_CARNIVAL,
+    THEME_VALENTINE,
+    THEME_LIBERATION_DAY,
+    THEME_MOTHERS_DAY,
+    THEME_FATHERS_DAY,
+    THEME_HALLOWEEN,
+    THEME_ST_MARTIN,
+]
+
+# Which themes exist per country.
+COUNTRY_THEMES: Final = {
+    COUNTRY_NL: list(ALL_THEMES),
+    COUNTRY_GENERIC: [
+        THEME_NEW_YEAR,
+        THEME_BIRTHDAY,
+        THEME_CHRISTMAS,
+        THEME_EASTER,
+        THEME_VALENTINE,
+        THEME_HALLOWEEN,
+    ],
+}
+
+# Weather effects
+WEATHER_NONE: Final = "none"
+WEATHER_RAIN: Final = "rain"
+WEATHER_THUNDER: Final = "thunder"
+WEATHER_LEAVES: Final = "leaves"
+
+SNOWY_CONDITIONS: Final = ("snowy", "snowy-rainy", "hail")
+RAIN_CONDITIONS: Final = ("rainy", "pouring", "snowy-rainy")
+THUNDER_CONDITIONS: Final = ("lightning", "lightning-rainy")
+
+DEFAULT_SNOW_ON_BELOW: Final = 4.0
+DEFAULT_SNOW_OFF_ABOVE: Final = 6.0
+DEFAULT_LEAVES_WIND: Final = 30.0
+DEFAULT_ICE_CREAM_ABOVE: Final = 25.0
+
+SIGNAL_UPDATE: Final = f"{DOMAIN}_update"

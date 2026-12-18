@@ -1,0 +1,196 @@
+{
+  "title": "Seizoenseffecten",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Seizoenseffecten",
+        "description": "Animaties bij feestdagen en weer op je dashboards. Welke entiteiten worden gevolgd, kies je daarna bij Configureren.",
+        "data": {
+          "country": "Feestdagen",
+          "users": "Gebruikers"
+        },
+        "data_description": {
+          "users": "Wie de effecten ziet. Laat leeg voor iedereen."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Seizoenseffecten is al ingesteld."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Algemeen",
+        "data": {
+          "country": "Feestdagen",
+          "users": "Gebruikers",
+          "dashboards": "Dashboards",
+          "browsers": "Schermen (Browser Mod)"
+        },
+        "data_description": {
+          "users": "Wie de effecten ziet. Laat leeg voor iedereen.",
+          "dashboards": "Alleen op deze dashboards. Leeg: op elke pagina, ook bij de instellingen.",
+          "browsers": "Alleen op deze browsers die bij Browser Mod geregistreerd zijn. Leeg: op elk scherm."
+        }
+      },
+      "effects": {
+        "title": "Effecten",
+        "data": {
+          "themes": "Thema's"
+        },
+        "data_description": {
+          "themes": "Welke feestdagen een animatie krijgen."
+        },
+        "sections": {
+          "weather": {
+            "name": "Weer",
+            "description": "Sneeuw, regen, onweer en dwarrelende blaadjes.",
+            "data": {
+              "weather_entity": "Weerentiteit",
+              "temperature_entity": "Buitentemperatuur (optioneel)",
+              "snow": "Sneeuw in herfst en winter",
+              "snow_on_below": "Sneeuw vanaf onder",
+              "snow_off_above": "Geen sneeuw meer boven",
+              "rain": "Regen en onweer",
+              "leaves": "Dwarrelende blaadjes in de herfst",
+              "leaves_wind": "Blaadjes vanaf windsnelheid"
+            },
+            "data_description": {
+              "temperature_entity": "Zonder deze wordt de temperatuur van de weerentiteit gebruikt.",
+              "snow_on_below": "Het sneeuwt ook op het scherm als de weerentiteit sneeuw of hagel meldt."
+            }
+          },
+          "home": {
+            "name": "Huis",
+            "description": "Dingen die af en toe voorbijkomen. Laat een veld leeg om het over te slaan.",
+            "data": {
+              "waste_entity": "Afval vandaag",
+              "package_entity": "Pakket vandaag",
+              "vacuum_entities": "Robotstofzuigers",
+              "ice_cream_above": "IJscokar vanaf",
+              "bedtime_entity": "Bedtijd",
+              "tree_light_entity": "Kerstboomlamp"
+            },
+            "data_description": {
+              "waste_entity": "Een sensor met de afvalsoort van vandaag (bijvoorbeeld gft, papier, pmd), of leeg / geen als er niets wordt opgehaald.",
+              "bedtime_entity": "Er zakt één keer een maantje als deze aan gaat.",
+              "tree_light_entity": "De lampjes in de getekende boom volgen deze lamp."
+            }
+          },
+          "birthday": {
+            "name": "Verjaardag",
+            "description": "Slingers en confetti op een verjaardag.",
+            "data": {
+              "birthday_calendar": "Verjaardagskalender",
+              "birthday_keyword": "Trefwoord (optioneel)"
+            },
+            "data_description": {
+              "birthday_keyword": "Alleen een afspraak waarvan de omschrijving deze tekst bevat telt. Leeg: elke afspraak telt."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "country": {
+      "options": {
+        "nl": "Nederland (alle thema's)",
+        "generic": "Algemeen"
+      }
+    },
+    "themes": {
+      "options": {
+        "new_year": "Oud en Nieuw",
+        "birthday": "Verjaardag",
+        "sinterklaas": "Sinterklaas",
+        "christmas": "Kerst",
+        "kings_day": "Koningsdag",
+        "easter": "Pasen",
+        "carnival": "Carnaval",
+        "valentine": "Valentijnsdag",
+        "liberation_day": "Bevrijdingsdag",
+        "mothers_day": "Moederdag",
+        "fathers_day": "Vaderdag",
+        "halloween": "Halloween",
+        "st_martin": "Sint-Maarten"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "theme": {
+        "name": "Thema",
+        "state": {
+          "new_year": "Oud en Nieuw",
+          "birthday": "Verjaardag",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Kerst",
+          "kings_day": "Koningsdag",
+          "easter": "Pasen",
+          "carnival": "Carnaval",
+          "valentine": "Valentijnsdag",
+          "liberation_day": "Bevrijdingsdag",
+          "mothers_day": "Moederdag",
+          "fathers_day": "Vaderdag",
+          "halloween": "Halloween",
+          "st_martin": "Sint-Maarten",
+          "none": "Geen"
+        },
+        "state_attributes": {
+          "season": {
+            "name": "Seizoen",
+            "state": {
+              "spring": "Lente",
+              "summer": "Zomer",
+              "autumn": "Herfst",
+              "winter": "Winter"
+            }
+          },
+          "weather": {
+            "name": "Weereffect",
+            "state": {
+              "none": "Geen",
+              "rain": "Regen",
+              "thunder": "Onweer",
+              "leaves": "Blaadjes"
+            }
+          }
+        }
+      }
+    },
+    "select": {
+      "theme_mode": {
+        "name": "Themakeuze",
+        "state": {
+          "new_year": "Oud en Nieuw",
+          "birthday": "Verjaardag",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Kerst",
+          "kings_day": "Koningsdag",
+          "easter": "Pasen",
+          "carnival": "Carnaval",
+          "valentine": "Valentijnsdag",
+          "liberation_day": "Bevrijdingsdag",
+          "mothers_day": "Moederdag",
+          "fathers_day": "Vaderdag",
+          "halloween": "Halloween",
+          "st_martin": "Sint-Maarten",
+          "none": "Geen",
+          "automatic": "Automatisch"
+        }
+      }
+    },
+    "binary_sensor": {
+      "snow": {
+        "name": "Sneeuw"
+      }
+    },
+    "switch": {
+      "effects": {
+        "name": "Effecten"
+      }
+    }
+  }
+}
