@@ -305,3 +305,27 @@ async def test_old_snow_switch_removed(hass: HomeAssistant) -> None:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     assert registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_snow") is None
+
+
+async def test_mail(hass: HomeAssistant) -> None:
+    """Mail is expected when the entity is on, or counts more than zero; it has its own switch."""
+    hass.states.async_set("sensor.letters", "0")
+    await _setup(hass, {"country": "nl", "users": [], "themes": [],
+                        "home": {"mail_entity": "sensor.letters"}})
+    theme = "sensor.seasonal_effects_theme"
+    assert hass.states.get(theme).attributes["mail"] is False
+
+    hass.states.async_set("sensor.letters", "3")
+    await hass.async_block_till_done()
+    assert hass.states.get(theme).attributes["mail"] is True
+
+    switch = "switch.seasonal_effects_mail_bike"
+    assert hass.states.get(switch).state == "on"
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(theme).attributes["mail"] is False
+
+    hass.states.async_set("sensor.letters", "unavailable")
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    await hass.async_block_till_done()
+    assert hass.states.get(theme).attributes["mail"] is False

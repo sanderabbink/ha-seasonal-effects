@@ -44,6 +44,9 @@
       "package": {
         "default": "mdi:truck-delivery"
       },
+      "mail": {
+        "default": "mdi:email-fast"
+      },
       "vacuum": {
         "default": "mdi:robot-vacuum"
       },

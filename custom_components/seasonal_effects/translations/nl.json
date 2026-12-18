@@ -64,6 +64,7 @@
             "data": {
               "waste_entity": "Afval vandaag",
               "package_entity": "Pakket vandaag",
+              "mail_entity": "Post vandaag",
               "vacuum_entities": "Robotstofzuigers",
               "ice_cream_above": "IJscokar vanaf",
               "bedtime_entity": "Bedtijd",
@@ -71,6 +72,7 @@
             },
             "data_description": {
               "waste_entity": "Een sensor met de afvalsoort van vandaag (bijvoorbeeld gft, papier, pmd), of leeg / geen als er niets wordt opgehaald.",
+              "mail_entity": "Aan, of een getal boven nul (bijvoorbeeld een PostNL-sensor met brieven): er fietst een postbode voorbij.",
               "bedtime_entity": "Er zakt één keer een maantje als deze aan gaat.",
               "tree_light_entity": "De lampjes in de getekende boom volgen deze lamp."
             }
@@ -210,6 +212,9 @@
       },
       "package": {
         "name": "Bezorgbusje"
+      },
+      "mail": {
+        "name": "Postbode"
       },
       "vacuum": {
         "name": "Robotstofzuiger"

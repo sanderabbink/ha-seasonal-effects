@@ -64,6 +64,7 @@
             "data": {
               "waste_entity": "Waste collection today",
               "package_entity": "Package expected today",
+              "mail_entity": "Mail expected today",
               "vacuum_entities": "Robot vacuums",
               "ice_cream_above": "Ice-cream cart from",
               "bedtime_entity": "Bedtime",
@@ -71,6 +72,7 @@
             },
             "data_description": {
               "waste_entity": "A sensor with today's waste type (for example gft, paper, pmd), or empty / none when there is no collection.",
+              "mail_entity": "On, or a number above zero (for example a PostNL letters sensor): a postman cycles by.",
               "bedtime_entity": "A moon goes down once when this turns on.",
               "tree_light_entity": "The lights in the drawn tree follow this light."
             }
@@ -210,6 +212,9 @@
       },
       "package": {
         "name": "Delivery van"
+      },
+      "mail": {
+        "name": "Mail bike"
       },
       "vacuum": {
         "name": "Robot vacuum"

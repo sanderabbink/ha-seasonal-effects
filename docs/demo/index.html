@@ -101,7 +101,7 @@
     windy: {label: '🍂 Windy autumn', temp: 12, text: 'Windy · gusts 55 km/h', season: 'autumn', effect: 'leaves'},
   };
   const SNEEUW = [['automatic', 'Automatic (weather)'], ['on', 'Always on'], ['off', 'Off']];
-  const DELEN = ['holidays', 'rain', 'leaves', 'waste', 'package', 'vacuum', 'ice_cream', 'bedtime'];
+  const DELEN = ['holidays', 'rain', 'leaves', 'waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
 
   // What Home Assistant would hold. The theme for "today" follows the real date, roughly.
   const vandaag = (() => {
@@ -128,7 +128,7 @@
     const uit = {
       'sensor.seasonal_effects_theme': st(thema, {
         enabled: s.effects, automatic_theme: vandaag, snow: sneeuw, weather: effect, season: w.season,
-        waste: null, package: false, vacuums: [], ice_cream: false, bedtime: s.bedtijd && s.toggles.bedtime,
+        waste: null, package: false, mail: false, vacuums: [], ice_cream: false, bedtime: s.bedtijd && s.toggles.bedtime,
         tree_lights: thema === 'christmas',
       }),
       'select.seasonal_effects_theme_mode': st(s.override || 'automatic', {options: THEMAS.map((t) => t[0])}),
@@ -176,7 +176,7 @@
   for (const [k, label] of SNEEUW) knop['s_' + k] = maak('sneeuw', label, () => { s.snowMode = k; bijwerken(); });
   const alle = (fn) => { for (const f of frames()) if (f.contentWindow && f.contentWindow.seasonalEffects) fn(f.contentWindow); };
   const VOORBIJ = [
-    ['🚛 Waste truck', ['Afval', 'paper']], ['📦 Delivery van', ['Pakket']], ['🤖 Robot vacuum', ['Stofzuiger', 'Robbie']],
+    ['🚛 Waste truck', ['Afval', 'paper']], ['📦 Delivery van', ['Pakket']], ['✉️ Postman', ['Post']], ['🤖 Robot vacuum', ['Stofzuiger', 'Robbie']],
     ['🍦 Ice-cream cart', ['IJsco']],
   ];
   for (const [label, args] of VOORBIJ) maak('voorbij', label, () => alle((w) => w.seasonalEffects.passBy(...args))).classList.add('actie');

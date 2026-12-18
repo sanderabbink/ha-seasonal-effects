@@ -92,7 +92,7 @@
   const states = {
     'sensor.seasonal_effects_theme': st(theme, {
       enabled: true, automatic_theme: theme, snow: q.has('snow'), weather: q.get('weather') || 'none',
-      season: q.get('season') || 'winter', waste: null, package: false, vacuums: ['Robbie'],
+      season: q.get('season') || 'winter', waste: null, package: false, mail: false, vacuums: ['Robbie'],
       ice_cream: false, bedtime: false, tree_lights: theme === 'christmas',
     }),
     'select.seasonal_effects_theme_mode': st('automatic', {options: ['automatic', 'none', 'new_year', 'birthday', 'sinterklaas',
@@ -100,7 +100,7 @@
     'select.seasonal_effects_snow': st('automatic', {options: ['automatic', 'on', 'off']}),
     'switch.seasonal_effects_effects': st('on'),
   };
-  const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'vacuum', 'ice_cream', 'bedtime'];
+  const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
   for (const k of delen) states['switch.se_' + k] = st(k === 'bedtime' ? 'off' : 'on');
   const hass = {
     user: {id: 'u1'}, connection: {}, language: q.get('lang') || 'en', locale: {language: q.get('lang') || 'en'}, states,
@@ -109,7 +109,7 @@
       entities: {theme: 'sensor.seasonal_effects_theme', theme_mode: 'select.seasonal_effects_theme_mode',
         snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',
         ...Object.fromEntries(delen.map((k) => [k, 'switch.se_' + k]))},
-      configured: {holidays: true, rain: true, leaves: true, waste: true, package: true, vacuum: true, ice_cream: true, bedtime: true},
+      configured: {holidays: true, rain: true, leaves: true, waste: true, package: true, mail: true, vacuum: true, ice_cream: true, bedtime: true},
     }),
     // In the playground the page around it plays Home Assistant: it applies the change to every screen.
     callService: async (domain, service, data) => {
@@ -138,7 +138,7 @@
   // A passer-by for the picture, once the theme is drawn.
   const langs = q.get('pass');
   if (langs) setTimeout(() => {
-    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], ice_cream: ['IJsco']}[langs];
+    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco']}[langs];
     if (args) window.seasonalEffects.passBy(...args);
     // With pass_pos=s: hold the passer-by s seconds into its walk (screenshots don't wait).
     const pos = Number(q.get('pass_pos'));

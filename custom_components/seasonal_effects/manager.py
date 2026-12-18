@@ -15,7 +15,7 @@ from homeassistant.const import (
     STATE_UNKNOWN,
     UnitOfSpeed,
 )
-from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -34,6 +34,7 @@ from .const import (
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
+    CONF_MAIL_ENTITY,
     CONF_PACKAGE_ENTITY,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
@@ -61,6 +62,7 @@ from .const import (
     TOGGLE_HOLIDAYS,
     TOGGLE_ICE_CREAM,
     TOGGLE_LEAVES,
+    TOGGLE_MAIL,
     TOGGLE_PACKAGE,
     TOGGLE_RAIN,
     TOGGLE_VACUUM,
@@ -85,6 +87,7 @@ class EffectsState:
     weather: str = "none"
     waste: str | None = None
     package: bool = False
+    mail: bool = False
     vacuums: list[str] = field(default_factory=list)
     ice_cream: bool = False
     bedtime: bool = False
@@ -99,6 +102,7 @@ class EffectsState:
             "weather": self.weather,
             "waste": self.waste,
             "package": self.package,
+            "mail": self.mail,
             "vacuums": self.vacuums,
             "ice_cream": self.ice_cream,
             "bedtime": self.bedtime,
@@ -111,6 +115,16 @@ def _number(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _post_expected(state: State | None) -> bool:
+    """Mail is expected: a switch-like entity that is on, or a sensor counting more than zero."""
+    if state is None:
+        return False
+    if state.state == STATE_ON:
+        return True
+    number = _number(state.state)
+    return number is not None and number > 0
 
 
 class EffectsManager:
@@ -167,6 +181,7 @@ class EffectsManager:
             TOGGLE_LEAVES: has_weather,
             TOGGLE_WASTE: bool(home.get(CONF_WASTE_ENTITY)),
             TOGGLE_PACKAGE: bool(home.get(CONF_PACKAGE_ENTITY)),
+            TOGGLE_MAIL: bool(home.get(CONF_MAIL_ENTITY)),
             TOGGLE_VACUUM: bool(home.get(CONF_VACUUM_ENTITIES)),
             TOGGLE_ICE_CREAM: has_temp,
             TOGGLE_BEDTIME: bool(home.get(CONF_BEDTIME_ENTITY)),
@@ -186,6 +201,7 @@ class EffectsManager:
             weather.get(CONF_TEMPERATURE_ENTITY),
             home.get(CONF_WASTE_ENTITY),
             home.get(CONF_PACKAGE_ENTITY),
+            home.get(CONF_MAIL_ENTITY),
             home.get(CONF_BEDTIME_ENTITY),
             home.get(CONF_TREE_LIGHT_ENTITY),
             birthday.get(CONF_BIRTHDAY_CALENDAR),
@@ -301,6 +317,7 @@ class EffectsManager:
             waste = waste_state.state.split(",")[0].strip().lower()
 
         package_state = self._state(home.get(CONF_PACKAGE_ENTITY))
+        mail_state = self._state(home.get(CONF_MAIL_ENTITY))
         vacuums = []
         for entity_id in home.get(CONF_VACUUM_ENTITIES) or []:
             vac = self._state(entity_id)
@@ -319,6 +336,7 @@ class EffectsManager:
             weather=weather_effect,
             waste=waste,
             package=on[TOGGLE_PACKAGE] and bool(package_state and package_state.state == STATE_ON),
+            mail=on[TOGGLE_MAIL] and _post_expected(mail_state),
             vacuums=vacuums,
             ice_cream=on[TOGGLE_ICE_CREAM] and temperature is not None and temperature >= ice_above,
             bedtime=on[TOGGLE_BEDTIME] and bool(bedtime and bedtime.state == STATE_ON),

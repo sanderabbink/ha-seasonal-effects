@@ -13,7 +13,7 @@ Holiday and weather animations on top of your Home Assistant dashboards. Made fo
 
 - **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
-- **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van when a package is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
+- **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
 Only one thing passes by at a time, nothing moves while the screen is off, and with *reduce motion* on in your operating system the animations stay away.
 
@@ -52,7 +52,7 @@ Under **Configure** you can then set:
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
 - **Themes**: which holidays get an animation.
 - **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
-- **Home**: a sensor with today's waste type, a package sensor, robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
+- **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
 - **Birthday**: a calendar (for example the birthday calendar of your contacts) and optionally a keyword the event has to contain.
 
 ### Waste types
@@ -86,7 +86,7 @@ It is also in the card picker as *Seasonal Effects*. It shows today's theme, sea
 | `select.seasonal_effects_snow` | Snow: *automatic* (by the weather and temperature), *always on*, or *off*. |
 | `binary_sensor.seasonal_effects_snow` | On when it snows on the screens. Use it in your own automations too. |
 | `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
-| `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, delivery van, robot vacuum, ice-cream cart, bedtime moon. |
+| `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, delivery van, mail bike, robot vacuum, ice-cream cart, bedtime moon. |
 
 ## Trying it out
 
@@ -94,7 +94,7 @@ Pick a theme with the *Theme mode* select, or open the browser console on a scre
 
 ```js
 seasonalEffects.theme('easter')          // christmas, sinterklaas, kings_day, carnival, new_year, ...
-seasonalEffects.passBy('Afval', 'paper') // 'Pakket', 'Stofzuiger', 'IJsco', 'Bedtijd'
+seasonalEffects.passBy('Afval', 'paper') // 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
 seasonalEffects.weather('thunder')       // 'rain', 'leaves', null
 seasonalEffects.confetti()
 ```

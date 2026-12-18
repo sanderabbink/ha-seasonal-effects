@@ -32,6 +32,7 @@ CONF_LEAVES_WIND: Final = "leaves_wind"
 # Home section
 CONF_WASTE_ENTITY: Final = "waste_entity"
 CONF_PACKAGE_ENTITY: Final = "package_entity"
+CONF_MAIL_ENTITY: Final = "mail_entity"
 CONF_VACUUM_ENTITIES: Final = "vacuum_entities"
 CONF_ICE_CREAM_ABOVE: Final = "ice_cream_above"
 CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
@@ -119,6 +120,7 @@ TOGGLE_RAIN: Final = "rain"
 TOGGLE_LEAVES: Final = "leaves"
 TOGGLE_WASTE: Final = "waste"
 TOGGLE_PACKAGE: Final = "package"
+TOGGLE_MAIL: Final = "mail"
 TOGGLE_VACUUM: Final = "vacuum"
 TOGGLE_ICE_CREAM: Final = "ice_cream"
 TOGGLE_BEDTIME: Final = "bedtime"
@@ -128,6 +130,7 @@ TOGGLES: Final = [
     TOGGLE_LEAVES,
     TOGGLE_WASTE,
     TOGGLE_PACKAGE,
+    TOGGLE_MAIL,
     TOGGLE_VACUUM,
     TOGGLE_ICE_CREAM,
     TOGGLE_BEDTIME,

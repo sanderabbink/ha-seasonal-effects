@@ -10,7 +10,7 @@
 //
 // Try it in the browser console:
 //   seasonalEffects.theme('easter')          // or christmas, sinterklaas, kings_day, carnival, ...
-//   seasonalEffects.passBy('Afval', 'paper') // also 'Pakket', 'Stofzuiger', 'IJsco', 'Bedtijd'
+//   seasonalEffects.passBy('Afval', 'paper') // also 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
 //   seasonalEffects.weather('thunder')       // 'rain', 'leaves' or null
 //   seasonalEffects.confetti()
 //
@@ -340,16 +340,56 @@
       ${wiel(64, 98, 15, 'hs-wiel2')}${wiel(100, 98, 15, 'hs-wiel2')}${wiel(212, 98, 15, 'hs-wiel2')}`);
   };
 
-  // Pakket: bezorgbusje met een doos op de zijkant
-  const BUSJE = svg('0 0 210 104', 190, 94, `
-    <path d="M8 22 L140 22 L140 84 L8 84 Z" fill="#f2f0ea"/>
-    <path d="M140 34 L174 34 Q188 36 196 54 L202 70 L202 84 L140 84 Z" fill="#e6e3da"/>
-    <path d="M150 40 L172 40 Q182 42 186 54 L188 60 L150 60 Z" fill="#9cc3e6"/>
-    <path d="M8 74 L202 74" stroke="#d98e4a" stroke-width="5"/>
-    <rect x="52" y="34" width="38" height="30" rx="2" fill="#c89a62"/>
-    <path d="M52 44 L90 44 M71 34 L71 44" stroke="#8a6438" stroke-width="2.5"/>
-    <rect x="196" y="66" width="8" height="6" rx="1" fill="#ffd34d"/>
-    ${wiel(42, 88, 13)}${wiel(170, 88, 13)}`);
+  // Package: a delivery van that stops halfway, slides its door open and puts a parcel on the
+  // pavement. The parcel itself is a separate figure (DOOS) that stays a while after the van left.
+  const BUSJE = (duur) => {
+    const tijd = `dur="${duur.toFixed(1)}s" fill="freeze"`;
+    return svg('0 -6 250 122', 240, 117, `
+      <path d="M8 30 Q8 16 22 16 L150 16 L150 96 L8 96 Z" fill="#f2f0ea"/>
+      <path d="M150 28 L190 28 Q206 30 216 54 L226 76 L226 96 L150 96 Z" fill="#e8e4da"/>
+      <path d="M160 36 L190 36 Q202 38 208 54 L211 62 L160 62 Z" fill="#9cc3e6"/>
+      <circle cx="180" cy="50" r="6" fill="#f1c27d"/><path d="M172 60 Q180 52 188 60 Z" fill="#d98e4a"/>
+      <path d="M8 80 L226 80" stroke="#d98e4a" stroke-width="6"/>
+      <rect x="96" y="24" width="48" height="62" fill="#3a3f47"/>
+      <g opacity="0"><rect x="104" y="58" width="26" height="22" rx="2" fill="#c89a62"/>
+        <path d="M104 67 H130 M117 58 V67" stroke="#8a6438" stroke-width="2.5"/>
+        <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;.42;.43;.47;.475;1" ${tijd}/></g>
+      <rect x="96" y="24" width="48" height="62" fill="#ebe8df" stroke="#d6d2c8">
+        <animate attributeName="x" values="96;96;52;52;96;96" keyTimes="0;.39;.42;.55;.58;1" ${tijd}/></rect>
+      <path d="M30 44 L44 32 L58 44 Z M34 44 H54 V60 H34 Z" fill="#d98e4a"/>
+      <path d="M38 50 h12 M38 55 h8" stroke="#fff" stroke-width="2"/>
+      <rect x="222" y="70" width="8" height="7" rx="1" fill="#ffd34d"/>
+      <rect x="6" y="94" width="224" height="5" rx="2" fill="#c9c2b8"/>
+      ${wiel(46, 100, 14, 'hs-wiel2')}${wiel(192, 100, 14, 'hs-wiel2')}`);
+  };
+  const DOOS = svg('0 -14 40 44', 40, 44, `
+    <path d="M12 -2 q4 -8 8 0 q4 -8 8 0" stroke="#e0483e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <rect x="4" y="0" width="32" height="26" rx="2" fill="#c89a62"/>
+    <path d="M4 10 H36 M20 0 V26" stroke="#e0483e" stroke-width="3"/>`);
+
+  // Mail: a postman on a bike with panniers. On the way an envelope drops out (ENVELOP, a separate
+  // figure) and flutters down to the ground.
+  const POSTBODE = svg('0 -26 200 148', 135, 100, `
+    <path d="M40 96 L74 60 L118 60 L150 96 M74 60 L62 34 M118 60 L112 36 L124 34 M40 96 L82 96 L118 60" stroke="#555" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="52" y="28" width="20" height="6" rx="3" fill="#333"/>
+    <path d="M30 56 L70 56" stroke="#555" stroke-width="3"/>
+    <rect x="34" y="40" width="10" height="18" rx="1" fill="#fff" transform="rotate(-10 39 49)"/>
+    <rect x="22" y="56" width="40" height="30" rx="6" fill="#e8501e"/>
+    <path d="M22 66 H62" stroke="#c23f12" stroke-width="2"/><rect x="36" y="70" width="12" height="8" rx="1" fill="#ffd34d"/>
+    <g class="hs-trap"><path d="M82 96 L74 96 M82 96 L90 96" stroke="#333" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="hs-been hs-been2"><path d="M64 30 L86 56 L84 94" stroke="#2c3a56" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <path d="M62 30 L74 -4" stroke="#e8501e" stroke-width="13" stroke-linecap="round"/>
+    <path d="M72 2 L112 32" stroke="#e8501e" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="78" cy="-16" r="10" fill="#f1c27d"/><path d="M67 -18 Q78 -32 89 -18 L95 -16 L67 -16 Z" fill="#2c3a56"/>
+    <g class="hs-been"><path d="M64 30 L80 60 L78 96" stroke="#3a4a6b" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    <circle cx="116" cy="32" r="3.5" fill="#ffd34d"/>
+    <g class="hs-bel" fill="none" stroke="#ffd34d" stroke-width="2" stroke-linecap="round"><path d="M122 24 l6 -6 M120 20 l2 -8 M126 30 l8 -2"/></g>
+    <g fill="none" stroke="#2b2b2b" stroke-width="5"><circle cx="40" cy="96" r="22"/><circle cx="150" cy="96" r="22"/></g>
+    <g stroke="#9a9a9a" stroke-width="1.2"><path d="M40 76 V116 M20 96 H60 M150 76 V116 M130 96 H170"/></g>`);
+  const ENVELOP = svg('0 0 34 24', 24, 17, `
+    <rect x="1" y="1" width="32" height="22" rx="2" fill="#fff" stroke="#cfd6dd"/>
+    <path d="M1 2 L17 14 L33 2" stroke="#cfd6dd" stroke-width="2" fill="none"/>
+    <rect x="25" y="4" width="5" height="6" fill="#e8501e"/>`);
 
   // Robot vacuum: drives by with its name on top
   const ROBOT = (naam) => svg('0 0 110 60', 104, 57, `
@@ -429,6 +469,13 @@
 #hs-voorbij .afval,#hs-voorbij .stopt{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
 #hs-voorbij .afval .hs-wiel2,#hs-voorbij .stopt .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
+#hs-voorbij .envelop{position:absolute;bottom:0;animation:hs-dwarrel var(--duur) ease-out forwards}
+#hs-voorbij .doos{position:absolute;bottom:0;animation:hs-ei var(--duur) ease-in-out forwards}
+#hs-voorbij .hs-wiebel{transform-box:fill-box;transform-origin:50% 100%;animation:hs-wiebel .55s ease-in-out infinite alternate}
+#hs-voorbij .hs-been{transform-box:fill-box;transform-origin:0 0;animation:hs-trapbeen .55s ease-in-out infinite alternate}
+#hs-voorbij .hs-been2{animation-direction:alternate-reverse}
+#hs-voorbij .hs-trap{transform-box:fill-box;transform-origin:center;animation:hs-rol .55s linear infinite}
+#hs-voorbij .hs-bel{opacity:0;animation:hs-bel 4s steps(1) infinite}
 #hs-voorbij .ei{position:absolute;bottom:2px;animation:hs-ei var(--duur,60s) ease-in-out forwards}
 #hs-voorbij .hs-ren{animation:hs-galop .5s ease-in-out infinite alternate}
 #hs-voorbij .hs-stap{animation:hs-stapje var(--stap,.45s) ease-in-out infinite alternate}
@@ -448,6 +495,10 @@
 @keyframes hs-afval{0%{transform:translateX(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:translateX(calc(50vw + var(--breed,240px) / 2))}62%{transform:translateX(calc(50vw + var(--breed,240px) / 2));animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:translateX(calc(100vw + var(--breed,240px) + 20px))}}
 @keyframes hs-wiel2{0%{transform:rotate(0);animation-timing-function:cubic-bezier(.3,.5,.4,1)}38%{transform:rotate(1800deg)}62%{transform:rotate(1800deg);animation-timing-function:cubic-bezier(.6,0,.7,.5)}100%{transform:rotate(3600deg)}}
 @keyframes hs-zak{0%{transform:translateY(0);opacity:0}15%{opacity:1}80%{opacity:1}100%{transform:translateY(58vh);opacity:0}}
+@keyframes hs-wiebel{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+@keyframes hs-trapbeen{from{transform:rotate(-8deg)}to{transform:rotate(10deg)}}
+@keyframes hs-bel{0%,70%{opacity:0}72%,78%{opacity:1}80%,84%{opacity:0}86%,92%{opacity:1}94%,100%{opacity:0}}
+@keyframes hs-dwarrel{0%{opacity:1;transform:translate(0,-80px) rotate(-10deg)}6%{transform:translate(-14px,-58px) rotate(22deg)}12%{transform:translate(4px,-34px) rotate(-18deg)}18%{transform:translate(-8px,-14px) rotate(14deg)}24%{transform:translate(-2px,0) rotate(4deg)}88%{opacity:1;transform:translate(-2px,0) rotate(4deg)}100%{opacity:0;transform:translate(-2px,0) rotate(4deg)}}
 @keyframes hs-ei{0%{opacity:0;transform:translateY(-30px)}4%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0}}
 @keyframes hs-dobber{from{transform:translateY(-6px) rotate(-1.5deg)}to{transform:translateY(6px) rotate(1.5deg)}}
 @keyframes hs-galop{from{transform:translateY(-2px)}to{transform:translateY(2px)}}
@@ -526,7 +577,11 @@
       const duur = rnd(26, 32);
       return [{cls: 'afval', svg: VUILNISWAGEN(soort, duur), duur, breed: 240}];
     },
-    'Pakket': () => [{cls: 'loop', svg: BUSJE, duur: rnd(14, 18), breed: 210}],
+    'Pakket': () => {
+      const duur = rnd(22, 26);
+      return [{cls: 'stopt', svg: BUSJE(duur), duur, breed: 240, doos: true}];
+    },
+    'Post': () => [{cls: 'loop', svg: POSTBODE, duur: rnd(20, 26), breed: 135, envelop: true}],
     'Stofzuiger': (naam) => [{cls: 'loop', svg: ROBOT(String(naam || 'Robot').slice(0, 9)), duur: rnd(32, 42), breed: 110}],
     'IJsco': () => {
       const duur = rnd(30, 38);
@@ -542,6 +597,23 @@
     if (bezig(l) && !forceer) return false;
     for (const o of FIGUREN[naam](extra)) {
       const e = zet(l, o);
+      if (o.doos) {
+        // Once the door is open, a parcel lands on the pavement and stays there a while.
+        setTimeout(() => {
+          if (!e.isConnected) return;
+          const r = e.getBoundingClientRect();
+          zet(l, {cls: 'doos', svg: DOOS, duur: o.duur * 0.53 + 12, left: (r.left + r.width * 0.43) + 'px', los: true});
+        }, o.duur * 0.475 * 1000);
+      }
+      if (o.envelop) {
+        // Somewhere on screen an envelope slips out of the pannier and flutters down.
+        setTimeout(() => {
+          if (!e.isConnected) return;
+          const x = e.getBoundingClientRect().left + 20;
+          if (x < 0 || x > window.innerWidth - 40) return;
+          zet(l, {cls: 'envelop', svg: ENVELOP, duur: 14, left: x + 'px', los: true});
+        }, rnd(0.35, 0.6) * o.duur * 1000);
+      }
       if (o.eieren) {
         // De paashaas legt onderweg één of twee eieren die een minuut blijven liggen.
         for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) {
@@ -886,6 +958,12 @@
       return (u < 8 || u >= 21) ? true : voorbij('Pakket');
     }, 30, 60, [15, 60]); else planStop('pakket');
 
+    // Mail today: now and then the cargo bike brings the post.
+    if (a.mail) planStart('post', () => {
+      const u = uur();
+      return (u < 8 || u >= 18) ? true : voorbij('Post');
+    }, 40, 80, [20, 70]); else planStop('post');
+
     // Robot vacuums: while one is cleaning, a little robot drives around.
     if (a.vacuums && a.vacuums.length) planStart('stofzuiger', () => {
       const nu = (laatst && laatst.vacuums) || [];
@@ -1000,7 +1078,7 @@
       title: 'Seizoenseffecten', effects: 'Effecten', today: 'Vandaag', theme: 'Thema',
       automatic: 'Automatisch', holidaysSection: 'Feestdagen', weatherSection: 'Weer', passSection: 'Voorbijkomers',
       holidays: 'Feestdagthema', snow: 'Sneeuw', rain: 'Regen en onweer', leaves: 'Herfstblaadjes',
-      waste: 'Vuilniswagen', package: 'Bezorgbusje', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
+      waste: 'Vuilniswagen', package: 'Bezorgbusje', mail: 'Postbode', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
       edTitle: 'Titel', edStatus: 'Statusregel tonen', edTheme: 'Themakeuze tonen', edTry: 'Knoppen om voorbijkomers te proberen', edGroups: 'Groepen',
       snowModes: {automatic: 'Automatisch (weer)', on: 'Altijd aan', off: 'Uit'},
       tryIt: 'Laat nu op dit scherm zien', notFound: 'Seizoenseffecten is niet ingesteld.', off: 'uit',
@@ -1014,7 +1092,7 @@
       title: 'Seasonal Effects', effects: 'Effects', today: 'Today', theme: 'Theme',
       automatic: 'Automatic', holidaysSection: 'Holidays', weatherSection: 'Weather', passSection: 'Passing by',
       holidays: 'Holiday theme', snow: 'Snow', rain: 'Rain and thunder', leaves: 'Autumn leaves',
-      waste: 'Waste truck', package: 'Delivery van', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
+      waste: 'Waste truck', package: 'Delivery van', mail: 'Mail bike', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
       edTitle: 'Title', edStatus: 'Show the status line', edTheme: 'Show the theme choice', edTry: 'Buttons to try passers-by', edGroups: 'Groups',
       snowModes: {automatic: 'Automatic (weather)', on: 'Always on', off: 'Off'},
       tryIt: 'Show it on this screen now', notFound: 'Seasonal Effects is not set up.', off: 'off',
@@ -1027,13 +1105,14 @@
   };
   const ICONEN = {
     effects: 'mdi:creation', holidays: 'mdi:party-popper', snow: 'mdi:snowflake', rain: 'mdi:weather-lightning-rainy',
-    leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', vacuum: 'mdi:robot-vacuum',
+    leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', mail: 'mdi:email-fast', vacuum: 'mdi:robot-vacuum',
     ice_cream: 'mdi:ice-cream', bedtime: 'mdi:weather-night',
   };
   // What the try button shows on this screen.
   const PROBEER = {
     waste: (a) => ['Afval', (a && a.waste) || (NL ? 'gft' : 'paper')],
     package: () => ['Pakket'],
+    mail: () => ['Post'],
     vacuum: (a) => ['Stofzuiger', (a && a.vacuums && a.vacuums[0]) || 'Robot'],
     ice_cream: () => ['IJsco'],
     bedtime: () => ['Bedtijd'],
@@ -1041,7 +1120,7 @@
   const GROEPEN = [
     ['holidaysSection', ['holidays']],
     ['weatherSection', ['snow', 'rain', 'leaves']],
-    ['passSection', ['waste', 'package', 'vacuum', 'ice_cream', 'bedtime']],
+    ['passSection', ['waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime']],
   ];
   const GROEP_ID = {holidaysSection: 'holidays', weatherSection: 'weather', passSection: 'passers_by'};
   const KAART_CSS = `

@@ -25,6 +25,7 @@ from .const import (
     CONF_DASHBOARDS,
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
+    CONF_MAIL_ENTITY,
     CONF_PACKAGE_ENTITY,
     CONF_SNOW_OFF_ABOVE,
     CONF_SNOW_ON_BELOW,
@@ -285,6 +286,9 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                             _optional(CONF_WASTE_ENTITY, home): _entity("sensor"),
                             _optional(CONF_PACKAGE_ENTITY, home): _entity(
                                 ["binary_sensor", "input_boolean"]
+                            ),
+                            _optional(CONF_MAIL_ENTITY, home): _entity(
+                                ["binary_sensor", "input_boolean", "sensor"]
                             ),
                             _optional(CONF_VACUUM_ENTITIES, home): _entity("vacuum", multiple=True),
                             vol.Optional(
