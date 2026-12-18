@@ -53,6 +53,9 @@ from .const import (
     SECTION_HOME,
     SECTION_WEATHER,
     SIGNAL_UPDATE,
+    SNOW_AUTOMATIC,
+    SNOW_OFF,
+    SNOW_ON,
     THEME_NONE,
     TOGGLE_BEDTIME,
     TOGGLE_HOLIDAYS,
@@ -60,7 +63,6 @@ from .const import (
     TOGGLE_LEAVES,
     TOGGLE_PACKAGE,
     TOGGLE_RAIN,
-    TOGGLE_SNOW,
     TOGGLE_VACUUM,
     TOGGLE_WASTE,
     TOGGLES,
@@ -122,6 +124,9 @@ class EffectsManager:
         self.enabled = True
         self.override: str | None = None
         self.toggles: dict[str, bool] = dict.fromkeys(TOGGLES, True)
+        self.snow_mode = SNOW_AUTOMATIC
+        # What the weather says, kept apart so the in-between band works after forcing snow.
+        self.auto_snow = False
         self._unsubs: list[Callable[[], None]] = []
 
     # ---------- options ----------
@@ -158,7 +163,6 @@ class EffectsManager:
         has_temp = has_weather or bool(weather.get(CONF_TEMPERATURE_ENTITY))
         return {
             TOGGLE_HOLIDAYS: True,
-            TOGGLE_SNOW: has_temp,
             TOGGLE_RAIN: has_weather,
             TOGGLE_LEAVES: has_weather,
             TOGGLE_WASTE: bool(home.get(CONF_WASTE_ENTITY)),
@@ -269,16 +273,18 @@ class EffectsManager:
             _number(temp_state.state) if temp_state else _number(wattrs.get("temperature"))
         )
 
-        snow = False
-        if on[TOGGLE_SNOW] and (weather or temp_state):
-            snow = snow_for(
-                self.state.snow,
+        if weather or temp_state:
+            self.auto_snow = snow_for(
+                self.auto_snow,
                 current_season,
                 condition,
                 temperature,
                 weather_opts.get(CONF_SNOW_ON_BELOW, DEFAULT_SNOW_ON_BELOW),
                 weather_opts.get(CONF_SNOW_OFF_ABOVE, DEFAULT_SNOW_OFF_ABOVE),
             )
+        else:
+            self.auto_snow = False
+        snow = {SNOW_ON: True, SNOW_OFF: False}.get(self.snow_mode, self.auto_snow)
         weather_effect = weather_for(
             condition,
             current_season,
@@ -332,6 +338,13 @@ class EffectsManager:
     def async_set_toggle(self, key: str, on: bool) -> None:
         """Turn one part of the effects on or off."""
         self.toggles[key] = on
+        self.async_update()
+        async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
+
+    @callback
+    def async_set_snow_mode(self, mode: str) -> None:
+        """Snow automatic, always on or off."""
+        self.snow_mode = mode
         self.async_update()
         async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
 

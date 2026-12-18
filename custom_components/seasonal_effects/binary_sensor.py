@@ -32,8 +32,8 @@ class SnowSensor(SeasonalEffectsEntity, BinarySensorEntity, RestoreEntity):
         """Restore the last state: between the two temperature limits the snow keeps its state."""
         await super().async_added_to_hass()
         if (last := await self.async_get_last_state()) and last.state == STATE_ON:
-            if not self.manager.state.snow:
-                self.manager.state.snow = True
+            if not self.manager.auto_snow:
+                self.manager.auto_snow = True
                 self.manager.async_update()
 
     @property

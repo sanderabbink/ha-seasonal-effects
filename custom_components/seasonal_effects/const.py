@@ -107,9 +107,14 @@ DEFAULT_ICE_CREAM_ABOVE: Final = 25.0
 
 SIGNAL_UPDATE: Final = f"{DOMAIN}_update"
 
+# Snow: follow the weather, or always on / off.
+SNOW_AUTOMATIC: Final = "automatic"
+SNOW_ON: Final = "on"
+SNOW_OFF: Final = "off"
+SNOW_MODES: Final = [SNOW_AUTOMATIC, SNOW_ON, SNOW_OFF]
+
 # Switches for the parts of the effects; all on by default. "effects" is the master switch.
 TOGGLE_HOLIDAYS: Final = "holidays"
-TOGGLE_SNOW: Final = "snow"
 TOGGLE_RAIN: Final = "rain"
 TOGGLE_LEAVES: Final = "leaves"
 TOGGLE_WASTE: Final = "waste"
@@ -119,7 +124,6 @@ TOGGLE_ICE_CREAM: Final = "ice_cream"
 TOGGLE_BEDTIME: Final = "bedtime"
 TOGGLES: Final = [
     TOGGLE_HOLIDAYS,
-    TOGGLE_SNOW,
     TOGGLE_RAIN,
     TOGGLE_LEAVES,
     TOGGLE_WASTE,

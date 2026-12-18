@@ -140,7 +140,8 @@ async def test_entities_follow_states(
     assert result["active"] is True
     assert result["entity_id"] == "sensor.seasonal_effects_theme"
     assert result["dashboards"] == [] and result["browsers"] == []
-    assert result["entities"]["snow"] == "switch.seasonal_effects_snow"
+    assert result["entities"]["snow_mode"] == "select.seasonal_effects_snow"
+    assert "snow" not in result["entities"]
     assert result["entities"]["theme_mode"] == "select.seasonal_effects_theme_mode"
     assert result["configured"]["waste"] is True
     assert result["configured"]["package"] is False
@@ -224,7 +225,10 @@ async def test_part_switches(hass: HomeAssistant, freezer: FrozenDateTimeFactory
     assert hass.states.get(theme).attributes["snow"] is True
     assert hass.states.get(theme).attributes["waste"] == "gft"
 
-    for key in ("snow", "waste", "holidays"):
+    await hass.services.async_call(
+        "select", "select_option", {"entity_id": "select.seasonal_effects_snow", "option": "off"}, blocking=True
+    )
+    for key in ("waste", "holidays"):
         await hass.services.async_call(
             "switch", "turn_off", {"entity_id": switch(key)}, blocking=True
         )
@@ -252,3 +256,52 @@ async def test_options_with_odd_device_identifiers(hass: HomeAssistant) -> None:
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["step_id"] == "init"
+
+
+async def test_snow_mode(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Snow can be forced on in summer, and off in a snow storm."""
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2026-07-18 10:00:00+02:00")
+    hass.states.async_set("weather.home", "sunny", {"temperature": 25})
+    await _setup(hass, {"country": "nl", "users": [], "themes": [],
+                        "weather": {"weather_entity": "weather.home"}})
+    snow = "select.seasonal_effects_snow"
+    theme = "sensor.seasonal_effects_theme"
+    sensor = "binary_sensor.seasonal_effects_snow"
+    assert hass.states.get(snow).state == "automatic"
+    assert hass.states.get(theme).attributes["snow"] is False
+
+    async def choose(option: str) -> None:
+        await hass.services.async_call(
+            "select", "select_option", {"entity_id": snow, "option": option}, blocking=True
+        )
+        await hass.async_block_till_done()
+
+    await choose("on")
+    assert hass.states.get(theme).attributes["snow"] is True
+    assert hass.states.get(sensor).state == "on"
+
+    await choose("automatic")
+    assert hass.states.get(theme).attributes["snow"] is False
+
+    # Winter with snow: automatic snows, off does not.
+    freezer.move_to("2026-12-18 10:00:00+01:00")
+    hass.states.async_set("weather.home", "snowy", {"temperature": 0})
+    await hass.async_block_till_done()
+    assert hass.states.get(theme).attributes["snow"] is True
+    await choose("off")
+    assert hass.states.get(theme).attributes["snow"] is False
+    assert hass.states.get(sensor).state == "off"
+
+
+async def test_old_snow_switch_removed(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import entity_registry as er
+
+    entry = MockConfigEntry(domain=DOMAIN, title="Seasonal Effects",
+                            options={"country": "nl", "users": [], "themes": []})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    registry.async_get_or_create("switch", DOMAIN, f"{entry.entry_id}_snow", config_entry=entry)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_snow") is None

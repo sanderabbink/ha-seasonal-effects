@@ -924,6 +924,7 @@
       automatic: 'Automatisch', holidaysSection: 'Feestdagen', weatherSection: 'Weer', passSection: 'Voorbijkomers',
       holidays: 'Feestdagthema', snow: 'Sneeuw', rain: 'Regen en onweer', leaves: 'Herfstblaadjes',
       waste: 'Vuilniswagen', package: 'Bezorgbusje', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
+      snowModes: {automatic: 'Automatisch (weer)', on: 'Altijd aan', off: 'Uit'},
       tryIt: 'Laat nu op dit scherm zien', notFound: 'Seizoenseffecten is niet ingesteld.', off: 'uit',
       snowing: 'het sneeuwt', raining: 'regen', thunder: 'onweer', windy: 'blaadjes',
       seasons: {spring: 'lente', summer: 'zomer', autumn: 'herfst', winter: 'winter'},
@@ -936,6 +937,7 @@
       automatic: 'Automatic', holidaysSection: 'Holidays', weatherSection: 'Weather', passSection: 'Passing by',
       holidays: 'Holiday theme', snow: 'Snow', rain: 'Rain and thunder', leaves: 'Autumn leaves',
       waste: 'Waste truck', package: 'Delivery van', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
+      snowModes: {automatic: 'Automatic (weather)', on: 'Always on', off: 'Off'},
       tryIt: 'Show it on this screen now', notFound: 'Seasonal Effects is not set up.', off: 'off',
       snowing: 'snowing', raining: 'rain', thunder: 'thunder', windy: 'leaves',
       seasons: {spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter'},
@@ -1021,6 +1023,23 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       return s;
     }
 
+    // A drop-down for a select entity, e.g. snow: automatic, on or off.
+    _keuze(entityId, label) {
+      const sel = document.createElement('select');
+      sel.dataset.keuze = entityId;
+      const st = this._hass.states[entityId];
+      for (const o of (st && st.attributes.options) || []) {
+        const opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = label(o);
+        sel.appendChild(opt);
+      }
+      sel.addEventListener('change', () => {
+        this._hass.callService('select', 'select_option', {entity_id: entityId, option: sel.value});
+      });
+      return sel;
+    }
+
     _bouw() {
       const t = this._t();
       if (!this.shadowRoot) this.attachShadow({mode: 'open'});
@@ -1052,23 +1071,13 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       const rij = document.createElement('div');
       rij.className = 'rij';
       rij.innerHTML = `<ha-icon icon="mdi:calendar-star"></ha-icon><div class="naam">${t.theme}</div>`;
-      const sel = document.createElement('select');
-      const modus = this._hass.states[e.theme_mode];
-      const opties = (modus && modus.attributes.options) || ['automatic'];
-      for (const o of opties) {
-        const opt = document.createElement('option');
-        opt.value = o;
-        opt.textContent = o === 'automatic' ? t.automatic : (t.themes[o] || o);
-        sel.appendChild(opt);
-      }
-      sel.addEventListener('change', () => {
-        if (e.theme_mode) this._hass.callService('select', 'select_option', {entity_id: e.theme_mode, option: sel.value});
-      });
-      rij.appendChild(sel);
+      if (e.theme_mode) rij.appendChild(this._keuze(e.theme_mode, (o) => o === 'automatic' ? t.automatic : (t.themes[o] || o)));
       inhoud.appendChild(rij);
 
       for (const [kopje, sleutels] of GROEPEN) {
-        const zichtbaar = sleutels.filter((k) => conf[k] !== false && e[k]);
+        // Snow is a choice (automatic / on / off) rather than a switch.
+        const ent = (k) => (k === 'snow' ? e.snow_mode : e[k]);
+        const zichtbaar = sleutels.filter((k) => conf[k] !== false && ent(k));
         if (!zichtbaar.length) continue;
         const g = document.createElement('div');
         g.className = 'groep';
@@ -1076,7 +1085,6 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         for (const k of zichtbaar) {
           const r = document.createElement('div');
           r.className = 'rij';
-          r.dataset.sleutel = k;
           r.innerHTML = `<ha-icon icon="${ICONEN[k]}"></ha-icon><div class="naam">${t[k]}</div>`;
           if (PROBEER[k]) {
             const b = document.createElement('button');
@@ -1090,13 +1098,18 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
             });
             r.appendChild(b);
           }
-          r.appendChild(this._schakelaar(k));
+          if (k === 'snow') {
+            r.dataset.keuzeRij = e.snow_mode;
+            r.appendChild(this._keuze(e.snow_mode, (o) => t.snowModes[o] || o));
+          } else {
+            r.dataset.sleutel = k;
+            r.appendChild(this._schakelaar(k));
+          }
           g.appendChild(r);
         }
         inhoud.appendChild(g);
       }
       this._status = status;
-      this._select = sel;
       this._gebouwd = true;
     }
 
@@ -1114,8 +1127,15 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         if (s.checked !== v) s.checked = v;
       }
       root.querySelector('ha-card').classList.toggle('uitgeschakeld', !aan(e.effects));
-      const modus = this._hass.states[e.theme_mode];
-      if (modus && this._select.value !== modus.state && root.activeElement !== this._select) this._select.value = modus.state;
+      for (const sel of root.querySelectorAll('select[data-keuze]')) {
+        const st = this._hass.states[sel.dataset.keuze];
+        if (st && sel.value !== st.state && root.activeElement !== sel) sel.value = st.state;
+      }
+      // The snow row is greyed out when it is set to off.
+      for (const r of root.querySelectorAll('[data-keuze-rij]')) {
+        const st = this._hass.states[r.dataset.keuzeRij];
+        r.classList.toggle('uit', !!st && st.state === 'off');
+      }
 
       // Status line: today's theme, the season and the weather effect.
       const s = this._hass.states[e.theme];

@@ -177,6 +177,14 @@
           "none": "Geen",
           "automatic": "Automatisch"
         }
+      },
+      "snow_mode": {
+        "name": "Sneeuw",
+        "state": {
+          "automatic": "Automatisch (weer)",
+          "on": "Altijd aan",
+          "off": "Uit"
+        }
       }
     },
     "binary_sensor": {
@@ -190,9 +198,6 @@
       },
       "holidays": {
         "name": "Feestdagthema"
-      },
-      "snow": {
-        "name": "Sneeuw"
       },
       "rain": {
         "name": "Regen en onweer"

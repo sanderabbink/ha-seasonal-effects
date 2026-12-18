@@ -40,6 +40,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SeasonalEffectsConfigEnt
     manager = EffectsManager(hass, entry)
     entry.runtime_data = manager
 
+    # 0.1.0b3 had a snow switch; the snow select replaces it.
+    registry = er.async_get(hass)
+    if old := registry.async_get_entity_id("switch", DOMAIN, f"{entry.entry_id}_snow"):
+        registry.async_remove(old)
+
     if not hass.data.get(_DATA_STATIC):
         path = Path(__file__).parent / "frontend" / "seasonal-effects.js"
         await hass.http.async_register_static_paths(
@@ -92,6 +97,7 @@ def ws_config(
     entities = {
         "theme": entity_id,
         "theme_mode": find("select", "theme_mode"),
+        "snow_mode": find("select", "snow_mode"),
         "snow_sensor": find("binary_sensor", "snow"),
         "effects": find("switch", "effects"),
         **{key: find("switch", key) for key in TOGGLES},

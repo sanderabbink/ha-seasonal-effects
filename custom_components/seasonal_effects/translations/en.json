@@ -177,6 +177,14 @@
           "none": "None",
           "automatic": "Automatic"
         }
+      },
+      "snow_mode": {
+        "name": "Snow",
+        "state": {
+          "automatic": "Automatic (weather)",
+          "on": "Always on",
+          "off": "Off"
+        }
       }
     },
     "binary_sensor": {
@@ -190,9 +198,6 @@
       },
       "holidays": {
         "name": "Holiday theme"
-      },
-      "snow": {
-        "name": "Snow"
       },
       "rain": {
         "name": "Rain and thunder"

@@ -58,7 +58,7 @@ Add the card to any dashboard to turn things on and off in one place:
 type: custom:seasonal-effects-card
 ```
 
-It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a switch for each part: holiday theme, snow, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. Optional: `title: My title`.
+It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. Optional: `title: My title`.
 
 ## Entities
 
@@ -66,9 +66,10 @@ It is also in the card picker as *Seasonal Effects*. It shows today's theme, sea
 |---|---|
 | `sensor.seasonal_effects_theme` | Today's theme. Its attributes are what the screens draw (season, snow, weather, waste, ...). |
 | `select.seasonal_effects_theme_mode` | *Automatic*, or force a theme. Nice for trying them all out. |
+| `select.seasonal_effects_snow` | Snow: *automatic* (by the weather and temperature), *always on*, or *off*. |
 | `binary_sensor.seasonal_effects_snow` | On when it snows on the screens. Use it in your own automations too. |
 | `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
-| `switch.seasonal_effects_*` | One switch per part: holiday theme, snow, rain and thunder, autumn leaves, waste truck, delivery van, robot vacuum, ice-cream cart, bedtime moon. |
+| `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, delivery van, robot vacuum, ice-cream cart, bedtime moon. |
 
 ## Trying it out
 
