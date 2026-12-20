@@ -85,13 +85,14 @@
           },
           "birthday": {
             "name": "Geburtstag",
-            "description": "Girlanden und Konfetti an einem Geburtstag.",
+            "description": "Girlanden und Konfetti an einem Geburtstag, mit dem Namen des Geburtstagskindes.",
             "data": {
               "birthday_calendar": "Geburtstagskalender",
               "birthday_keyword": "Stichwort (optional)"
             },
             "data_description": {
-              "birthday_keyword": "Nur ein Termin, dessen Beschreibung diesen Text enthält, zählt. Leer: jeder Termin zählt."
+              "birthday_keyword": "Nur ein Termin mit diesem Text im Titel oder in der Beschreibung zählt. Leer: jeder Termin zählt.",
+              "birthday_calendar": "Ein oder mehrere Kalender, zum Beispiel die Geburtstage deiner Kontakte oder ein Familienkalender. Der Name kommt aus dem Titel des Termins, etwa \"Geburtstag von Jan\" oder \"Jan (1986)\"; mit Geburtsjahr wird das Alter dazugeschrieben."
             }
           }
         }
@@ -229,6 +230,23 @@
           },
           "days": {
             "name": "Tage"
+          }
+        }
+      },
+      "next_birthday": {
+        "name": "Nächster Geburtstag",
+        "state_attributes": {
+          "date": {
+            "name": "Datum"
+          },
+          "days": {
+            "name": "Tage"
+          },
+          "age": {
+            "name": "Alter"
+          },
+          "upcoming": {
+            "name": "Kommende Geburtstage"
           }
         }
       }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import date, datetime, timedelta
 import logging
 from typing import Any
 
@@ -16,6 +17,7 @@ from homeassistant.const import (
     UnitOfSpeed,
 )
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.event import (
     async_track_state_change_event,
@@ -74,7 +76,7 @@ from .const import (
     TOGGLE_WASTE,
     TOGGLES,
 )
-from .logic import season, snow_for, theme_for, weather_for
+from .logic import birthday_person, season, snow_for, theme_for, weather_for
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -98,6 +100,8 @@ class EffectsState:
     bedtime: bool = False
     tree_lights: bool = False
     styles: dict[str, str] = field(default_factory=dict)
+    # Who has a birthday today: [{"name": "Jan", "age": 40}], age None when unknown.
+    birthdays: list[dict[str, Any]] = field(default_factory=list)
 
     def as_attributes(self) -> dict[str, Any]:
         """Attributes for the theme sensor, read by the frontend."""
@@ -114,7 +118,17 @@ class EffectsState:
             "bedtime": self.bedtime,
             "tree_lights": self.tree_lights,
             "styles": self.styles,
+            "birthdays": self.birthdays,
         }
+
+
+@dataclass(frozen=True)
+class Birthday:
+    """One birthday from a calendar."""
+
+    day: date
+    name: str | None
+    age: int | None
 
 
 def _number(value: Any) -> float | None:
@@ -149,6 +163,9 @@ class EffectsManager:
         # What the weather says, kept apart so the in-between band works after forcing snow.
         self.auto_snow = False
         self._unsubs: list[Callable[[], None]] = []
+        # Birthdays of the coming year, read from the calendars at midnight and when one changes.
+        self.birthdays: list[Birthday] = []
+        self._birthdays_loaded = False
 
     # ---------- options ----------
 
@@ -207,7 +224,6 @@ class EffectsManager:
     def _watched_entities(self) -> list[str]:
         weather = self._section(SECTION_WEATHER)
         home = self._section(SECTION_HOME)
-        birthday = self._section(SECTION_BIRTHDAY)
         ids = [
             weather.get(CONF_WEATHER_ENTITY),
             weather.get(CONF_TEMPERATURE_ENTITY),
@@ -216,7 +232,7 @@ class EffectsManager:
             home.get(CONF_MAIL_ENTITY),
             home.get(CONF_BEDTIME_ENTITY),
             home.get(CONF_TREE_LIGHT_ENTITY),
-            birthday.get(CONF_BIRTHDAY_CALENDAR),
+            *self._calendars(),
             *(home.get(CONF_VACUUM_ENTITIES) or []),
         ]
         return [i for i in ids if i]
@@ -234,6 +250,16 @@ class EffectsManager:
             self._unsubs.append(
                 async_track_state_change_event(self.hass, watched, self._handle_state)
             )
+        if self._calendars():
+            self._unsubs.append(
+                async_track_time_change(self.hass, self._handle_midnight, hour=0, minute=0, second=1)
+            )
+            self._unsubs.append(
+                async_track_state_change_event(self.hass, self._calendars(), self._handle_calendar)
+            )
+            self.entry.async_create_background_task(
+                self.hass, self.async_refresh_birthdays(), "seasonal_effects birthdays"
+            )
         self.async_update()
 
     @callback
@@ -250,20 +276,90 @@ class EffectsManager:
     def _handle_state(self, _event: Event[EventStateChangedData]) -> None:
         self.async_update()
 
+    @callback
+    def _handle_midnight(self, _now: Any) -> None:
+        self.entry.async_create_background_task(
+            self.hass, self.async_refresh_birthdays(), "seasonal_effects birthdays"
+        )
+
+    @callback
+    def _handle_calendar(self, event: Event[EventStateChangedData]) -> None:
+        old, new = event.data["old_state"], event.data["new_state"]
+        # Only when an event starts or ends, or the calendar comes back: not on every attribute.
+        if old is None or new is None or old.state != new.state:
+            self._handle_midnight(None)
+
+    def _calendars(self) -> list[str]:
+        """The birthday calendars (0.3.0 and older had one)."""
+        value = self._section(SECTION_BIRTHDAY).get(CONF_BIRTHDAY_CALENDAR)
+        if not value:
+            return []
+        return [value] if isinstance(value, str) else list(value)
+
+    async def async_refresh_birthdays(self) -> None:
+        """Read the birthdays of the coming year from every calendar."""
+        keyword = (self._section(SECTION_BIRTHDAY).get(CONF_BIRTHDAY_KEYWORD) or "").strip().lower()
+        start = dt_util.start_of_local_day()
+        found: list[Birthday] = []
+        loaded = False
+        for entity_id in self._calendars():
+            try:
+                response = await self.hass.services.async_call(
+                    "calendar",
+                    "get_events",
+                    {"entity_id": entity_id, "start_date_time": start, "end_date_time": start + timedelta(days=367)},
+                    blocking=True,
+                    return_response=True,
+                )
+            except HomeAssistantError as err:
+                _LOGGER.debug("Could not read the birthdays in %s: %s", entity_id, err)
+                continue
+            except Exception:  # noqa: BLE001 - one bad calendar must not stop the others
+                _LOGGER.exception("Could not read the birthdays in %s", entity_id)
+                continue
+            loaded = True
+            for item in (response or {}).get(entity_id, {}).get("events", []):
+                title = str(item.get("summary") or "")
+                text = f"{title} {item.get('description') or ''}".lower()
+                if keyword and keyword not in text:
+                    continue
+                day = _event_day(item.get("start"))
+                if day is None:
+                    continue
+                name, age = birthday_person(title, day.year)
+                found.append(Birthday(day, name, age))
+        self.birthdays = sorted(set(found), key=lambda b: (b.day, b.name or ""))
+        self._birthdays_loaded = loaded
+        self.async_update()
+        # The next-birthday sensor follows the list, also when today's theme does not change.
+        async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
+
+    @property
+    def has_birthday_calendars(self) -> bool:
+        """Whether any birthday calendar is set."""
+        return bool(self._calendars())
+
+    def upcoming_birthdays(self, today: date) -> list[Birthday]:
+        """The coming birthdays with a name, today first."""
+        return [b for b in self.birthdays if b.name and b.day >= today]
+
     # ---------- calculation ----------
 
     def _state(self, entity_id: str | None):
         return self.hass.states.get(entity_id) if entity_id else None
 
-    def _birthday(self) -> bool:
-        birthday = self._section(SECTION_BIRTHDAY)
-        cal = self._state(birthday.get(CONF_BIRTHDAY_CALENDAR))
-        if cal is None or cal.state != STATE_ON:
-            return False
-        keyword = (birthday.get(CONF_BIRTHDAY_KEYWORD) or "").strip().lower()
-        if not keyword:
-            return True
-        return keyword in str(cal.attributes.get("message") or "").lower()
+    def _birthday(self, today: date) -> bool:
+        if self._birthdays_loaded:
+            return any(b.day == today for b in self.birthdays)
+        # The calendars could not be read (yet): go by whether one has an event now.
+        keyword = (self._section(SECTION_BIRTHDAY).get(CONF_BIRTHDAY_KEYWORD) or "").strip().lower()
+        for entity_id in self._calendars():
+            cal = self._state(entity_id)
+            if cal is None or cal.state != STATE_ON:
+                continue
+            if not keyword or keyword in str(cal.attributes.get("message") or "").lower():
+                return True
+        return False
 
     def _wind_kmh(self, attrs: dict[str, Any], key: str) -> float | None:
         value = _number(attrs.get(key))
@@ -290,7 +386,7 @@ class EffectsManager:
             now,
             self.country,
             opts.get(CONF_THEMES, ALL_THEMES),
-            birthday=self._birthday(),
+            birthday=self._birthday(now.date()),
         ) if on[TOGGLE_HOLIDAYS] else THEME_NONE
 
         weather = self._state(weather_opts.get(CONF_WEATHER_ENTITY))
@@ -353,6 +449,11 @@ class EffectsManager:
             ice_cream=on[TOGGLE_ICE_CREAM] and temperature is not None and temperature >= ice_above,
             bedtime=on[TOGGLE_BEDTIME] and bool(bedtime and bedtime.state == STATE_ON),
             tree_lights=bool(tree and tree.state == STATE_ON),
+            birthdays=[
+                {"name": b.name, "age": b.age}
+                for b in self.birthdays
+                if b.day == now.date() and b.name
+            ],
             styles={
                 "vacuum": home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
                 "carnival": self.options.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
@@ -388,3 +489,16 @@ class EffectsManager:
         self.override = theme
         self.async_update()
         async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
+
+
+def _event_day(value: Any) -> date | None:
+    """The local day an event starts: a date for all-day events, a datetime otherwise."""
+    if isinstance(value, datetime):
+        return dt_util.as_local(value).date()
+    if isinstance(value, date):
+        return value
+    if isinstance(value, str):
+        if parsed := dt_util.parse_datetime(value):
+            return dt_util.as_local(parsed).date()
+        return dt_util.parse_date(value)
+    return None

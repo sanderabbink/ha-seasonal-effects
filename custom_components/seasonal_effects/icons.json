@@ -6,6 +6,9 @@
       },
       "next_theme": {
         "default": "mdi:calendar-arrow-right"
+      },
+      "next_birthday": {
+        "default": "mdi:cake-variant"
       }
     },
     "select": {

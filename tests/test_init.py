@@ -422,3 +422,49 @@ async def test_next_theme_sensor(hass: HomeAssistant, freezer: FrozenDateTimeFac
     assert state.attributes["date"] == "2026-12-25"
     assert state.attributes["days"] == 5
     assert state.attributes["starts"].startswith("2026-12-06T00:00:00")
+
+
+async def test_birthday_names(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    """Names and ages come from every birthday calendar; the next birthday gets a sensor."""
+    from homeassistant.core import ServiceCall, SupportsResponse
+
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2027-04-15 09:00:00+02:00")
+    events = {
+        "calendar.family": [
+            {"start": "2027-04-15", "summary": "Verjaardag van Jan (1987)"},
+            {"start": "2027-04-15", "summary": "Pien jarig"},
+            {"start": "2027-05-02", "summary": "Oma 80"},
+        ],
+        "calendar.mine": [{"start": "2027-06-01", "summary": "Gefeliciteerd met je verjaardag!"}],
+    }
+
+    async def get_events(call: ServiceCall):
+        ids = call.data["entity_id"]
+        return {e: {"events": events[e]} for e in ([ids] if isinstance(ids, str) else ids)}
+
+    hass.services.async_register(
+        "calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY
+    )
+    await _setup(hass, {"country": "nl", "users": [],
+                        "birthday": {"birthday_calendar": ["calendar.family", "calendar.mine"]}})
+    await hass.async_block_till_done()
+
+    theme = hass.states.get("sensor.seasonal_effects_theme")
+    assert theme.state == "birthday"
+    assert theme.attributes["birthdays"] == [{"name": "Jan", "age": 40}, {"name": "Pien", "age": None}]
+
+    nxt = hass.states.get("sensor.seasonal_effects_next_birthday")
+    assert nxt.state == "Jan & Pien"
+    assert nxt.attributes["days"] == 0 and nxt.attributes["age"] is None
+    assert [u["name"] for u in nxt.attributes["upcoming"]] == ["Jan", "Pien", "Oma"]
+    assert nxt.attributes["upcoming"][2] == {"name": "Oma", "date": "2027-05-02", "days": 17, "age": 80}
+
+
+async def test_birthday_old_single_calendar(hass: HomeAssistant) -> None:
+    """A calendar from 0.3.0 and older (one id as text) still works, by its state if events fail."""
+    hass.states.async_set("calendar.birthdays", "on", {"message": "Gefeliciteerd met je verjaardag!"})
+    await _setup(hass, {"country": "nl", "users": [],
+                        "birthday": {"birthday_calendar": "calendar.birthdays", "birthday_keyword": "gefeliciteerd"}})
+    await hass.async_block_till_done()
+    assert hass.states.get("sensor.seasonal_effects_theme").state == "birthday"

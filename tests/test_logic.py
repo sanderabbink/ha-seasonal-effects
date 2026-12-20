@@ -199,3 +199,27 @@ def test_next_theme_per_country():
     assert (theme, day) == ("sinterklaas", date(2026, 12, 6))
     theme, starts, day = next_theme(_at(2027, 1, 10), COUNTRY_DE)
     assert (theme, starts, day) == ("carnival", datetime(2027, 2, 4, 0, tzinfo=AMS), date(2027, 2, 8))
+
+
+from custom_components.seasonal_effects.logic import birthday_person
+
+
+@pytest.mark.parametrize(
+    ("title", "expected"),
+    [
+        ("Verjaardag van Jan Jansen", ("Jan Jansen", None)),
+        ("Jan's birthday", ("Jan", None)),
+        ("Jan (1986)", ("Jan", 41)),
+        ("Pien 40", ("Pien", 40)),
+        ("🎂 Pien", ("Pien", None)),
+        ("Oma jarig (80)", ("Oma", 80)),
+        ("Kees van der Berg wordt 50 jaar", ("Kees van der Berg", 50)),
+        ("Geburtstag von Anna-Lena", ("Anna-Lena", None)),
+        ("Edwin * 1975", ("Edwin", 52)),
+        ("Happy birthday Sophie!", ("Sophie", None)),
+        ("Gefeliciteerd met je verjaardag!", (None, None)),
+        (None, (None, None)),
+    ],
+)
+def test_birthday_person(title, expected):
+    assert birthday_person(title, 2027) == expected

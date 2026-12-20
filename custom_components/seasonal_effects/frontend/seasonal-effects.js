@@ -1018,12 +1018,35 @@
         vlag += `<path d="M${(x - 11).toFixed(0)} ${(y - 1).toFixed(0)} L${(x + 11).toFixed(0)} ${(y - 1).toFixed(0)} L${x.toFixed(0)} ${(y + 22).toFixed(0)} Z" fill="${kleuren[i++ % kleuren.length]}"/>`;
       }
     }
-    const l = laag('hs-thema', VOL + CONFETTI_CSS + `#hs-thema .slinger{position:absolute;left:0;top:0;opacity:.9}`);
+    const l = laag('hs-thema', VOL + CONFETTI_CSS + `#hs-thema .slinger{position:absolute;left:0;top:0;opacity:.9}
+#hs-thema .jarig{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:90vw;padding:6px 18px;border-radius:999px;
+  background:rgba(20,20,30,.55);color:#fff;font:600 clamp(16px,2.6vw,30px)/1.25 system-ui,sans-serif;text-align:center;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:0 2px 10px rgba(0,0,0,.25)}`);
     const s = document.createElement('div');
     s.className = 'slinger';
     s.innerHTML = `<svg width="${w}" height="50" viewBox="0 0 ${w} 50" xmlns="http://www.w3.org/2000/svg"><path d="${lijn}" stroke="#bbb" stroke-width="1.5" fill="none"/>${vlag}</svg>`;
     l.appendChild(s);
     document.body.appendChild(l);
+  };
+  // The names of whoever has a birthday, under the garland: "Jan wordt 40!" or "Gefeliciteerd Jan & Pien!".
+  const samen = (namen) => namen.length === 1 ? namen[0] : namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1];
+  const felicitatie = (lijst) => {
+    const namen = lijst.map((p) => p.name).filter(Boolean);
+    if (!namen.length) return '';
+    const een = lijst.length === 1 && lijst[0].age ? lijst[0] : null;
+    if (NL) return een ? `${een.name} wordt ${een.age}!` : `Gefeliciteerd ${samen(namen)}!`;
+    if (DE) return een ? `${een.name} wird ${een.age}!` : `Alles Gute, ${samen(namen)}!`;
+    return een ? `${een.name} turns ${een.age}!` : `Happy birthday, ${samen(namen)}!`;
+  };
+  const verjaardagNamen = (lijst) => {
+    const l = document.getElementById('hs-thema');
+    if (!l || huidig !== 'birthday') return;
+    const tekst = felicitatie(lijst || []);
+    let n = l.querySelector('.jarig');
+    if (!tekst) { if (n) n.remove(); return; }
+    if (n && n.textContent === tekst) return;
+    if (!n) { n = document.createElement('div'); n.className = 'jarig'; l.appendChild(n); }
+    n.textContent = tekst;
   };
   let feestDag = null;
   const verjaardagConfetti = () => {
@@ -1339,6 +1362,7 @@
     abonneer(hass);
     zetThema(s.state);
     kerstLampjes(a.tree_lights);
+    verjaardagNamen(a.birthdays);
     // Birthday: once a day from 07:00, a burst of confetti as soon as the screen is on.
     const vandaag = new Date().toDateString();
     if (huidig === 'birthday' && feestDag !== vandaag && uur() >= 7 && !document.hidden) {

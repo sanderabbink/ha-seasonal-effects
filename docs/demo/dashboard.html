@@ -95,6 +95,8 @@
       season: q.get('season') || 'winter', waste: null, package: false, mail: false, vacuums: ['Robbie'],
       ice_cream: false, bedtime: false, tree_lights: theme === 'christmas',
       styles: {vacuum: q.get('vacuum_style') || 'disc', carnival: q.get('carnival_style') || 'dancers'},
+      // ?birthdays=Jan:40,Pien shows the names under the garland.
+      birthdays: (q.get('birthdays') || '').split(',').filter(Boolean).map((p) => { const [name, age] = p.split(':'); return {name, age: age ? +age : null}; }),
     }),
     'select.seasonal_effects_theme_mode': st('automatic', {options: ['automatic', 'none', 'new_year', 'birthday', 'sinterklaas',
       'christmas', 'kings_day', 'easter', 'carnival', 'valentine', 'liberation_day', 'mothers_day', 'fathers_day', 'halloween', 'st_martin']}),

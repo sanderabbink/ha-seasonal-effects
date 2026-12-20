@@ -85,13 +85,14 @@
           },
           "birthday": {
             "name": "Verjaardag",
-            "description": "Slingers en confetti op een verjaardag.",
+            "description": "Slingers en confetti op een verjaardag, met de naam van de jarige.",
             "data": {
-              "birthday_calendar": "Verjaardagskalender",
+              "birthday_calendar": "Verjaardagsagenda's",
               "birthday_keyword": "Trefwoord (optioneel)"
             },
             "data_description": {
-              "birthday_keyword": "Alleen een afspraak waarvan de omschrijving deze tekst bevat telt. Leeg: elke afspraak telt."
+              "birthday_keyword": "Alleen een afspraak met deze tekst in de titel of omschrijving telt. Leeg: elke afspraak telt.",
+              "birthday_calendar": "Eén of meer agenda's, bijvoorbeeld de verjaardagen uit je contacten of een familieagenda. De naam komt uit de titel van de afspraak, zoals \"Verjaardag van Jan\", \"Jan jarig\" of \"Jan (1986)\"; met een geboortejaar wordt de leeftijd erbij gezet."
             }
           }
         }
@@ -229,6 +230,23 @@
           },
           "days": {
             "name": "Dagen"
+          }
+        }
+      },
+      "next_birthday": {
+        "name": "Volgende verjaardag",
+        "state_attributes": {
+          "date": {
+            "name": "Datum"
+          },
+          "days": {
+            "name": "Dagen"
+          },
+          "age": {
+            "name": "Leeftijd"
+          },
+          "upcoming": {
+            "name": "Komende verjaardagen"
           }
         }
       }

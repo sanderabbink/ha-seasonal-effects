@@ -268,7 +268,10 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
         country = opts[CONF_COUNTRY]
         weather = opts.get(SECTION_WEATHER) or {}
         home = opts.get(SECTION_HOME) or {}
-        birthday = opts.get(SECTION_BIRTHDAY) or {}
+        birthday = dict(opts.get(SECTION_BIRTHDAY) or {})
+        # 0.3.0 and older had one birthday calendar; the field now takes several.
+        if isinstance(birthday.get(CONF_BIRTHDAY_CALENDAR), str):
+            birthday[CONF_BIRTHDAY_CALENDAR] = [birthday[CONF_BIRTHDAY_CALENDAR]]
         available = COUNTRY_THEMES[country]
         themes = [t for t in opts.get(CONF_THEMES, available) if t in available]
 
@@ -340,7 +343,9 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                 vol.Required(SECTION_BIRTHDAY): section(
                     vol.Schema(
                         {
-                            _optional(CONF_BIRTHDAY_CALENDAR, birthday): _entity("calendar"),
+                            _optional(CONF_BIRTHDAY_CALENDAR, birthday): _entity(
+                                "calendar", multiple=True
+                            ),
                             _optional(CONF_BIRTHDAY_KEYWORD, birthday): selector.TextSelector(),
                         }
                     ),

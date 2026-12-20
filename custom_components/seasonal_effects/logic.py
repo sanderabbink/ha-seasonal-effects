@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
+import re
 
 from .const import (
     ALL_THEMES,
@@ -253,3 +254,42 @@ def next_theme(
         return None
     first = min(coming, key=lambda h: (h.day, ALL_THEMES.index(h.theme)))
     return first.theme, first.start.replace(tzinfo=now.tzinfo), first.day
+
+
+# Words around a name in a birthday event: Dutch, English, German and French.
+_BIRTHDAY_WORDS = re.compile(
+    r"\b(?:gefeliciteerd(\s+met\s+(je|jouw|de|zijn|haar)\s+verjaardag)?"
+    r"|happy\s+birthday|alles\s+gute(\s+zum\s+geburtstag)?|joyeux\s+anniversaire"
+    r"|verjaardag(\s+van)?|jarig|wordt|wird|turns|birthday(\s+of)?|b-?day|geburtstag(\s+von)?|anniversaire(\s+de)?)\b",
+    re.IGNORECASE,
+)
+_BIRTH_YEAR = re.compile(r"\(?\*?\s*\b((?:19|20)\d{2})\b\s*\)?")
+_AGE = re.compile(r"\(\s*(\d{1,3})\s*\)|\b(\d{1,3})\s*(?:jaar|jahre|years?)\b|\s(\d{1,3})\s*$", re.IGNORECASE)
+
+
+def birthday_person(title: str | None, year: int) -> tuple[str | None, int | None]:
+    """The name and the age in a birthday event title, as far as they are there.
+
+    "Verjaardag van Jan", "Jan's birthday", "Jan (1986)", "Jan 40" and "🎂 Pien" all work.
+    A title with only a greeting ("Gefeliciteerd met je verjaardag!") has no name.
+    """
+    text = str(title or "")
+    age = None
+    if found := _BIRTH_YEAR.search(text):
+        born = int(found.group(1))
+        if 0 < year - born < 130:
+            age = year - born
+        text = text[: found.start()] + " " + text[found.end() :]
+    elif found := _AGE.search(text):
+        number = int(next(g for g in found.groups() if g))
+        if 0 < number < 130:
+            age = number
+        text = text[: found.start()] + " " + text[found.end() :]
+    text = _BIRTHDAY_WORDS.sub(" ", text)
+    text = re.sub(r"['’]s\b", " ", text)
+    # Emoji and other symbols go; letters (also é, ü, ...), spaces, hyphens and '&' stay.
+    text = re.sub(r"[^\w\s&'’.-]", " ", text)
+    name = re.sub(r"\s+", " ", text).strip(" -–:,.!'’&")
+    if not name or name.isdigit():
+        return None, age
+    return name, age

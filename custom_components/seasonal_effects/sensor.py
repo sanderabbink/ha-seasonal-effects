@@ -23,7 +23,11 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add the theme sensor."""
-    async_add_entities([ThemeSensor(entry.runtime_data), NextThemeSensor(entry.runtime_data)])
+    manager = entry.runtime_data
+    entities: list[SensorEntity] = [ThemeSensor(manager), NextThemeSensor(manager)]
+    if manager.has_birthday_calendars:
+        entities.append(NextBirthdaySensor(manager))
+    async_add_entities(entities)
 
 
 class ThemeSensor(SeasonalEffectsEntity, SensorEntity):
@@ -34,7 +38,7 @@ class ThemeSensor(SeasonalEffectsEntity, SensorEntity):
     # The frontend reads these; they change often and are of no use in the history.
     _unrecorded_attributes = frozenset(
         {"automatic_theme", "season", "snow", "weather", "waste", "package", "mail",
-         "vacuums", "ice_cream", "bedtime", "tree_lights", "styles", "enabled"}
+         "vacuums", "ice_cream", "bedtime", "tree_lights", "styles", "birthdays", "enabled"}
     )
 
     def __init__(self, manager) -> None:
@@ -102,3 +106,47 @@ class NextThemeSensor(SeasonalEffectsEntity, SensorEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """When it starts, the day itself and the days until then."""
         return self._attrs
+
+
+def _names(names: list[str]) -> str:
+    """Jan, Pien & Kees."""
+    return names[0] if len(names) == 1 else ", ".join(names[:-1]) + " & " + names[-1]
+
+
+class NextBirthdaySensor(SeasonalEffectsEntity, SensorEntity):
+    """Who has the next birthday, from the birthday calendars: today counts."""
+
+    _unrecorded_attributes = frozenset({"upcoming"})
+
+    def __init__(self, manager) -> None:
+        """Initialise the sensor."""
+        super().__init__(manager, "next_birthday")
+
+    def _coming(self):
+        return self.manager.upcoming_birthdays(dt_util.now().date())
+
+    @property
+    def native_value(self) -> str | None:
+        """The name, or names when more people share the day."""
+        coming = self._coming()
+        if not coming:
+            return None
+        return _names([b.name for b in coming if b.day == coming[0].day])
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """The day, the days until then, the age, and the next ten for a list on a card."""
+        today = dt_util.now().date()
+        coming = self._coming()
+        if not coming:
+            return {}
+        first = [b for b in coming if b.day == coming[0].day]
+        return {
+            "date": coming[0].day.isoformat(),
+            "days": (coming[0].day - today).days,
+            "age": first[0].age if len(first) == 1 else None,
+            "upcoming": [
+                {"name": b.name, "date": b.day.isoformat(), "days": (b.day - today).days, "age": b.age}
+                for b in coming[:10]
+            ],
+        }

@@ -85,13 +85,14 @@
           },
           "birthday": {
             "name": "Birthday",
-            "description": "Banners and confetti on a birthday.",
+            "description": "Banners and confetti on a birthday, with the name of whoever's birthday it is.",
             "data": {
-              "birthday_calendar": "Birthday calendar",
+              "birthday_calendar": "Birthday calendars",
               "birthday_keyword": "Keyword (optional)"
             },
             "data_description": {
-              "birthday_keyword": "Only an event whose description contains this text counts. Empty: every event counts."
+              "birthday_keyword": "Only an event whose title or description contains this text counts. Empty: every event counts.",
+              "birthday_calendar": "One or more calendars, for example the birthday calendar of your contacts or a family calendar. The name comes from the event title, such as \"Verjaardag van Jan\", \"Jan's birthday\" or \"Jan (1986)\"; a birth year gives the age."
             }
           }
         }
@@ -229,6 +230,23 @@
           },
           "days": {
             "name": "Days"
+          }
+        }
+      },
+      "next_birthday": {
+        "name": "Next birthday",
+        "state_attributes": {
+          "date": {
+            "name": "Date"
+          },
+          "days": {
+            "name": "Days"
+          },
+          "age": {
+            "name": "Age"
+          },
+          "upcoming": {
+            "name": "Coming birthdays"
           }
         }
       }
