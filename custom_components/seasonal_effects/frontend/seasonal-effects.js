@@ -1908,9 +1908,9 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       const groepen = Array.isArray(this._config.groups) ? this._config.groups : null;
       const inst = this._info.settings;
       for (const [kopje, sleutels] of GROEPEN) {
-        if (groepen && !groepen.includes(GROEP_ID[kopje])) continue;
-        // Birthdays come right after the holidays.
+        // Birthdays come right before the weather, also when the weather group is hidden.
         if (kopje === 'weatherSection' && inst && (!groepen || groepen.includes('birthdays'))) inhoud.appendChild(this._verjaardagGroep(t));
+        if (groepen && !groepen.includes(GROEP_ID[kopje])) continue;
         // Snow is a choice (automatic / on / off) rather than a switch.
         const ent = (k) => (k === 'snow' ? e.snow_mode : e[k]);
         const zichtbaar = sleutels.filter((k) => conf[k] !== false && ent(k));
