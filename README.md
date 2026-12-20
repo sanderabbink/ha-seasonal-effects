@@ -89,7 +89,9 @@ type: custom:seasonal-effects-card
 
 It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by.
 
-The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. Only administrators can change settings, as in Home Assistant itself; for other users, such as a wall tablet's own user, the card shows them without letting them be changed. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
+The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. At the bottom, *Try it out* plays things on the screen you are looking at, and nowhere else: the effects (fireworks, confetti, countdown, snow shower, Santa) once, and any theme or the weather (rain, thunder, leaves) for half a minute, whatever day it is and also when the effects are turned off. *Stop* ends it at once.
+
+Only administrators can change settings, as in Home Assistant itself; for other users, such as a wall tablet's own user, the card shows them without letting them be changed. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
 
 | Option | Default | |
 |---|---|---|
@@ -97,7 +99,7 @@ The card also changes the settings, without going to *Configure*: the holiday ca
 | `show_status` | `true` | The line with today's theme, season and weather. |
 | `show_theme` | `true` | The theme choice. |
 | `show_try` | `true` | The ▶ buttons next to the passers-by. |
-| `groups` | all | Which groups to show: `holidays`, `birthdays`, `weather`, `passers_by`. |
+| `groups` | all | Which groups to show: `holidays`, `birthdays`, `weather`, `passers_by`, `try`. |
 
 ## Entities
 

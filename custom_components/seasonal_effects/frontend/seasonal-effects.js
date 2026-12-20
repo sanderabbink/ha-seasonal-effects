@@ -1275,9 +1275,10 @@
     bedtime: () => ['Bedtijd'],
     carnival: () => ['carnival'],
   };
-  const speel = (b) => {
+  const speel = (b, hier = false) => {
     // The same checks as everything else: effects on, this dashboard and screen, screen awake.
-    if (!b || !laatst || document.hidden) return;
+    // Trying it from the card on this screen (hier) skips the effects-on check.
+    if (!b || (!laatst && !hier) || document.hidden) return;
     if (b.browsers && b.browsers.length && !b.browsers.includes(browserId())) return;
     if (rustig() && b.effect !== 'countdown') return;
     if (b.effect === 'fireworks') feestVuurwerk(10);
@@ -1404,11 +1405,36 @@
     return true;
   };
 
+  // Trying a theme or weather from the card: shown on this screen only, for half a minute,
+  // whatever today's theme is, and also where the effects are otherwise off.
+  let voorbeeld = null;
+  const VOORBEELD_JARIG = () => [{name: NL ? 'Jan' : DE ? 'Jan' : 'John', age: 40}];
+  const voorbeeldAan = (deel) => {
+    voorbeeld = {...(voorbeeld || {}), ...deel, tot: Date.now() + 30000};
+    controleer();
+  };
+  const voorbeeldUit = () => {
+    if (!voorbeeld) return;
+    voorbeeld = null;
+    zetThema('none');
+    zetWeer(null);
+    controleer();
+  };
+
   const controleer = () => {
     const ha = document.querySelector('home-assistant');
     const hass = ha && ha.hass;
     if (!hass || !hass.user || !hass.connection) return;
     if (!config || Date.now() - configTijd > 5 * 60000) haalConfig(hass);
+    if (voorbeeld && Date.now() > voorbeeld.tot) { voorbeeldUit(); return; }
+    if (voorbeeld) {
+      if ('thema' in voorbeeld) {
+        zetThema(voorbeeld.thema);
+        verjaardagNamen(voorbeeld.thema === 'birthday' ? VOORBEELD_JARIG() : []);
+      }
+      if ('weer' in voorbeeld) zetWeer(WEER[voorbeeld.weer] || null);
+      return;
+    }
     if (!config) return;
     const s = config.active && config.entity_id ? hass.states[config.entity_id] : null;
     if (!s || !s.attributes || !s.attributes.enabled || !hier()) {
@@ -1436,7 +1462,11 @@
     passBy: (naam, extra) => voorbij(naam, true, extra),
     weather: (soort) => zetWeer(WEER[soort] || soort || null),
     confetti: () => verjaardagConfetti(),
-    play: (effect, passerBy) => speel({effect, passer_by: passerBy, browsers: []}),
+    play: (effect, passerBy) => speel({effect, passer_by: passerBy, browsers: []}, true),
+    // Half a minute of a theme or weather on this screen; stopPreview ends it.
+    preview: (thema) => voorbeeldAan({thema: thema || 'none'}),
+    previewWeather: (soort) => voorbeeldAan({weer: soort || null}),
+    stopPreview: () => voorbeeldUit(),
   };
 
   // Switching to another dashboard or page: check at once.
@@ -1505,21 +1535,33 @@
       carnivalStyles: {head: 'Groot knikkend hoofd', dancers: 'Dansers en confetti', band: 'Met fanfare', mixed: 'Wisselend'},
       birthdaysSection: 'Verjaardagen', addCalendar: 'Agenda toevoegen…', noCalendar: 'Nog geen verjaardagsagenda gekozen.',
       noBirthdays: 'Geen verjaardagen met een naam gevonden.', todayWord: 'vandaag', tomorrow: 'morgen',
-      inDays: (n) => `over ${n} dagen`, turns: (n) => `wordt ${n}`, adminOnly: 'Alleen een beheerder kan dit wijzigen.', remove: 'Verwijderen'},
+      inDays: (n) => `over ${n} dagen`, turns: (n) => `wordt ${n}`, adminOnly: 'Alleen een beheerder kan dit wijzigen.', remove: 'Verwijderen',
+      trySection: 'Uitproberen', tryNote: 'Alleen op dit scherm. Een thema of het weer blijft een halve minuut.', tryEffects: 'Effecten',
+      tryThemes: "Thema's", tryWeather: 'Weer', stop: 'Stop',
+      effectNames: {fireworks: 'Vuurwerk', confetti: 'Confetti', countdown: 'Aftellen', snow_burst: 'Sneeuwbui', santa: 'Kerstman'},
+      weatherNames: {rain: 'Regen', thunder: 'Onweer', leaves: 'Blaadjes'}},
     en: {calendar: 'Holiday calendar', countries: {nl: 'Netherlands', be: 'Belgium', de: 'Germany', generic: 'Other country'},
       countdown: "New Year's countdown", themesLabel: 'Themes', carnivalLook: 'Carnival float', vacuumLook: 'Robot look',
       vacuumStyles: {disc: 'Round with dust trail', face: 'With a face', cat: 'With a cat', mixed: 'Changing'},
       carnivalStyles: {head: 'Big nodding head', dancers: 'Dancers and confetti', band: 'With brass band', mixed: 'Changing'},
       birthdaysSection: 'Birthdays', addCalendar: 'Add a calendar…', noCalendar: 'No birthday calendar chosen yet.',
       noBirthdays: 'No birthdays with a name found.', todayWord: 'today', tomorrow: 'tomorrow',
-      inDays: (n) => `in ${n} days`, turns: (n) => `turns ${n}`, adminOnly: 'Only an administrator can change this.', remove: 'Remove'},
+      inDays: (n) => `in ${n} days`, turns: (n) => `turns ${n}`, adminOnly: 'Only an administrator can change this.', remove: 'Remove',
+      trySection: 'Try it out', tryNote: 'On this screen only. A theme or the weather stays for half a minute.', tryEffects: 'Effects',
+      tryThemes: 'Themes', tryWeather: 'Weather', stop: 'Stop',
+      effectNames: {fireworks: 'Fireworks', confetti: 'Confetti', countdown: 'Countdown', snow_burst: 'Snow shower', santa: 'Santa'},
+      weatherNames: {rain: 'Rain', thunder: 'Thunder', leaves: 'Leaves'}},
     de: {calendar: 'Feiertagskalender', countries: {nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', generic: 'Anderes Land'},
       countdown: 'Silvester-Countdown', themesLabel: 'Themen', carnivalLook: 'Karnevalswagen', vacuumLook: 'Aussehen Roboter',
       vacuumStyles: {disc: 'Rund mit Staubspur', face: 'Mit Gesicht', cat: 'Mit Katze', mixed: 'Wechselnd'},
       carnivalStyles: {head: 'Großer nickender Kopf', dancers: 'Tänzer und Konfetti', band: 'Mit Blaskapelle', mixed: 'Wechselnd'},
       birthdaysSection: 'Geburtstage', addCalendar: 'Kalender hinzufügen…', noCalendar: 'Noch kein Geburtstagskalender gewählt.',
       noBirthdays: 'Keine Geburtstage mit Namen gefunden.', todayWord: 'heute', tomorrow: 'morgen',
-      inDays: (n) => `in ${n} Tagen`, turns: (n) => `wird ${n}`, adminOnly: 'Nur ein Administrator kann das ändern.', remove: 'Entfernen'},
+      inDays: (n) => `in ${n} Tagen`, turns: (n) => `wird ${n}`, adminOnly: 'Nur ein Administrator kann das ändern.', remove: 'Entfernen',
+      trySection: 'Ausprobieren', tryNote: 'Nur auf diesem Bildschirm. Ein Thema oder das Wetter bleibt eine halbe Minute.', tryEffects: 'Effekte',
+      tryThemes: 'Themen', tryWeather: 'Wetter', stop: 'Stopp',
+      effectNames: {fireworks: 'Feuerwerk', confetti: 'Konfetti', countdown: 'Countdown', snow_burst: 'Schneeschauer', santa: 'Weihnachtsmann'},
+      weatherNames: {rain: 'Regen', thunder: 'Gewitter', leaves: 'Blätter'}},
   };
   for (const [taal, extra] of Object.entries(INSTELLING_TEKSTEN)) Object.assign(TEKSTEN[taal], extra);
   const ICONEN = {
@@ -1542,7 +1584,7 @@
     ['passSection', ['waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime']],
   ];
   const GROEP_ID = {holidaysSection: 'holidays', weatherSection: 'weather', passSection: 'passers_by'};
-  const ALLE_GROEPEN = ['holidays', 'birthdays', 'weather', 'passers_by'];
+  const ALLE_GROEPEN = ['holidays', 'birthdays', 'weather', 'passers_by', 'try'];
   const KAART_CSS = `
 :host{display:block}
 ha-card{display:block;padding:16px}
@@ -1753,6 +1795,54 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       return g;
     }
 
+    // Try things on this screen: effects once, a theme or the weather for half a minute.
+    _probeerGroep(t) {
+      const g = document.createElement('div');
+      g.className = 'groep';
+      g.innerHTML = `<h3>${t.trySection}</h3>`;
+      const uitleg = document.createElement('div');
+      uitleg.className = 'uitleg';
+      uitleg.style.paddingLeft = '0';
+      uitleg.textContent = t.tryNote;
+      g.appendChild(uitleg);
+      const se = () => window.seasonalEffects;
+      const rij = (icoon, naam, knoppen) => {
+        g.appendChild(this._rij(icoon, naam));
+        const chips = document.createElement('div');
+        chips.className = 'chips';
+        for (const [label, actie, groep] of knoppen) {
+          const c = document.createElement('button');
+          c.className = 'chip';
+          c.textContent = label;
+          if (groep) c.dataset.voorbeeld = groep;
+          c.addEventListener('click', () => {
+            actie();
+            // Mark the theme or weather that is being shown, until the half minute is over.
+            if (!groep) return;
+            for (const x of this.shadowRoot.querySelectorAll(`[data-voorbeeld="${groep}"]`)) x.classList.remove('aan');
+            if (label !== t.stop) c.classList.add('aan');
+            clearTimeout(this['_klok' + groep]);
+            this['_klok' + groep] = setTimeout(() => c.classList.remove('aan'), 30000);
+          });
+          chips.appendChild(c);
+        }
+        g.appendChild(chips);
+      };
+      rij('mdi:creation', t.tryEffects, ['fireworks', 'confetti', 'countdown', 'snow_burst', 'santa']
+        .map((k) => [t.effectNames[k], () => se().play(k)]));
+      const inst = this._info.settings;
+      const mode = this._info.entities.theme_mode && this._hass.states[this._info.entities.theme_mode];
+      const themas = (inst && inst.available_themes) ||
+        ((mode && mode.attributes.options) || []).filter((o) => o !== 'automatic' && o !== 'none');
+      rij('mdi:calendar-star', t.tryThemes, [
+        ...themas.map((k) => [t.themes[k] || k, () => se().preview(k), 'thema']),
+        [t.stop, () => se().stopPreview(), 'thema']]);
+      rij('mdi:weather-pouring', t.tryWeather, [
+        ...['rain', 'thunder', 'leaves'].map((k) => [t.weatherNames[k], () => se().previewWeather(k), 'weer']),
+        [t.stop, () => se().stopPreview(), 'weer']]);
+      return g;
+    }
+
     _toonJarigen(t) {
       const e = this._info.entities;
       if (!this._jarigen || !e.next_birthday) return;
@@ -1858,6 +1948,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         if (kopje === 'holidaysSection' && inst) this._feestdagRijen(g, t, inst);
         inhoud.appendChild(g);
       }
+      if (!groepen || groepen.includes('try')) inhoud.appendChild(this._probeerGroep(t));
       if (inst && !this._info.admin) {
         const u = document.createElement('div');
         u.className = 'uitleg';
@@ -1937,6 +2028,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
           {value: 'birthdays', label: t.birthdaysSection},
           {value: 'weather', label: t.weatherSection},
           {value: 'passers_by', label: t.passSection},
+          {value: 'try', label: t.trySection},
         ]}}},
       ];
     }
