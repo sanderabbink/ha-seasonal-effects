@@ -146,3 +146,56 @@ def test_next_theme_generic_and_enabled():
     theme, _, day = next_theme(_at(2026, 11, 20), COUNTRY_NL, enabled=["halloween"])
     assert (theme, day) == ("halloween", date(2027, 10, 31))
     assert next_theme(_at(2026, 11, 20), COUNTRY_NL, enabled=[]) is None
+
+
+from custom_components.seasonal_effects.const import COUNTRY_BE, COUNTRY_DE
+
+
+@pytest.mark.parametrize(
+    ("country", "moment", "expected"),
+    [
+        # Mother's Day: second Sunday of May in all three (10 May 2026).
+        (COUNTRY_NL, datetime(2026, 5, 10, 12), "mothers_day"),
+        (COUNTRY_BE, datetime(2026, 5, 10, 12), "mothers_day"),
+        (COUNTRY_DE, datetime(2026, 5, 10, 12), "mothers_day"),
+        # Father's Day: NL third Sunday of June, BE second Sunday, DE Ascension Day.
+        (COUNTRY_NL, datetime(2026, 6, 21, 12), "fathers_day"),
+        (COUNTRY_BE, datetime(2026, 6, 21, 12), "none"),
+        (COUNTRY_BE, datetime(2026, 6, 14, 12), "fathers_day"),
+        (COUNTRY_DE, datetime(2026, 5, 14, 12), "fathers_day"),  # Christi Himmelfahrt 2026
+        (COUNTRY_DE, datetime(2026, 6, 21, 12), "none"),
+        # St. Nicholas: NL until the 5th, BE until the 6th, DE only on the 6th.
+        (COUNTRY_NL, datetime(2026, 12, 6, 9), "christmas"),
+        (COUNTRY_BE, datetime(2026, 12, 6, 9), "sinterklaas"),
+        (COUNTRY_BE, datetime(2026, 12, 7, 9), "christmas"),
+        (COUNTRY_DE, datetime(2026, 11, 20, 9), "none"),
+        (COUNTRY_DE, datetime(2026, 12, 3, 9), "christmas"),
+        (COUNTRY_DE, datetime(2026, 12, 6, 9), "sinterklaas"),
+        # Carnival 2027 (Easter 28 March): DE starts at Weiberfastnacht, NL and BE on Sunday.
+        (COUNTRY_DE, datetime(2027, 2, 4, 12), "carnival"),
+        (COUNTRY_NL, datetime(2027, 2, 4, 12), "none"),
+        (COUNTRY_BE, datetime(2027, 2, 7, 12), "carnival"),
+        # Only the Netherlands has King's Day and Liberation Day.
+        (COUNTRY_BE, datetime(2026, 4, 27, 12), "none"),
+        (COUNTRY_DE, datetime(2026, 5, 5, 12), "none"),
+        # St. Martin's lanterns in the evening, also in BE and DE.
+        (COUNTRY_DE, datetime(2026, 11, 11, 17), "st_martin"),
+        (COUNTRY_BE, datetime(2026, 11, 11, 17), "st_martin"),
+        # New Year's Eve runs into the first hour of the new year everywhere.
+        (COUNTRY_DE, datetime(2027, 1, 1, 0, 30), "new_year"),
+        (COUNTRY_GENERIC, datetime(2027, 1, 1, 0, 30), "new_year"),
+    ],
+)
+def test_country_calendars(country, moment, expected):
+    assert theme_for(moment, country) == expected
+
+
+def test_next_theme_per_country():
+    _, starts, day = next_theme(_at(2026, 5, 1), COUNTRY_DE, enabled=["fathers_day"])
+    assert day == date(2026, 5, 14)
+    _, _, day = next_theme(_at(2026, 5, 1), COUNTRY_BE, enabled=["fathers_day"])
+    assert day == date(2026, 6, 14)
+    theme, starts, day = next_theme(_at(2026, 11, 20), COUNTRY_DE)
+    assert (theme, day) == ("sinterklaas", date(2026, 12, 6))
+    theme, starts, day = next_theme(_at(2027, 1, 10), COUNTRY_DE)
+    assert (theme, starts, day) == ("carnival", datetime(2027, 2, 4, 0, tzinfo=AMS), date(2027, 2, 8))

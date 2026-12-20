@@ -6,11 +6,12 @@
         "title": "Seizoenseffecten",
         "description": "Animaties bij feestdagen en weer op je dashboards. Welke entiteiten worden gevolgd, kies je daarna bij Configureren.",
         "data": {
-          "country": "Feestdagen",
+          "country": "Feestdagenkalender",
           "users": "Gebruikers"
         },
         "data_description": {
-          "users": "Wie de effecten ziet. Laat leeg voor iedereen."
+          "users": "Wie de effecten ziet. Laat leeg voor iedereen.",
+          "country": "Feestdagen vallen per land op een andere dag, zoals Moederdag, Vaderdag, Sinterklaas en carnaval."
         }
       }
     },
@@ -23,7 +24,7 @@
       "init": {
         "title": "Algemeen",
         "data": {
-          "country": "Feestdagen",
+          "country": "Feestdagenkalender",
           "users": "Gebruikers",
           "dashboards": "Dashboards",
           "browsers": "Schermen (Browser Mod)"
@@ -31,7 +32,8 @@
         "data_description": {
           "users": "Wie de effecten ziet. Laat leeg voor iedereen.",
           "dashboards": "Alleen op deze dashboards. Leeg: op elke pagina, ook bij de instellingen.",
-          "browsers": "Alleen op deze browsers die bij Browser Mod geregistreerd zijn. Leeg: op elk scherm."
+          "browsers": "Alleen op deze browsers die bij Browser Mod geregistreerd zijn. Leeg: op elk scherm.",
+          "country": "Feestdagen vallen per land op een andere dag, zoals Moederdag, Vaderdag, Sinterklaas en carnaval."
         }
       },
       "effects": {
@@ -99,8 +101,10 @@
   "selector": {
     "country": {
       "options": {
-        "nl": "Nederland (alle thema's)",
-        "generic": "Algemeen"
+        "nl": "Nederland",
+        "be": "België",
+        "de": "Duitsland",
+        "generic": "Ander land (algemene feestdagen)"
       }
     },
     "themes": {

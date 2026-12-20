@@ -188,7 +188,9 @@ class SeasonalEffectsConfigFlow(ConfigFlow, domain=DOMAIN):
                 },
             )
 
-        default_country = COUNTRY_NL if self.hass.config.country == "NL" else COUNTRY_GENERIC
+        # Start with the calendar of the country Home Assistant is set to, if there is one.
+        home = (self.hass.config.country or "").lower()
+        default_country = home if home in COUNTRIES and home != COUNTRY_GENERIC else COUNTRY_GENERIC
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema(

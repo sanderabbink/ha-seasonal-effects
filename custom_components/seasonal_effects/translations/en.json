@@ -6,11 +6,12 @@
         "title": "Seasonal Effects",
         "description": "Animations for holidays and weather on your dashboards. You can choose the entities to follow later, under Configure.",
         "data": {
-          "country": "Holidays",
+          "country": "Holiday calendar",
           "users": "Users"
         },
         "data_description": {
-          "users": "Who sees the effects. Leave empty for everybody."
+          "users": "Who sees the effects. Leave empty for everybody.",
+          "country": "Holidays fall on other days per country, for example Mother's Day, Father's Day, St. Nicholas and carnival."
         }
       }
     },
@@ -23,7 +24,7 @@
       "init": {
         "title": "General",
         "data": {
-          "country": "Holidays",
+          "country": "Holiday calendar",
           "users": "Users",
           "dashboards": "Dashboards",
           "browsers": "Screens (Browser Mod)"
@@ -31,7 +32,8 @@
         "data_description": {
           "users": "Who sees the effects. Leave empty for everybody.",
           "dashboards": "Only on these dashboards. Empty: on every page, including settings.",
-          "browsers": "Only on these browsers registered with Browser Mod. Empty: on every screen."
+          "browsers": "Only on these browsers registered with Browser Mod. Empty: on every screen.",
+          "country": "Holidays fall on other days per country, for example Mother's Day, Father's Day, St. Nicholas and carnival."
         }
       },
       "effects": {
@@ -99,15 +101,17 @@
   "selector": {
     "country": {
       "options": {
-        "nl": "Netherlands (all themes)",
-        "generic": "General"
+        "nl": "Netherlands",
+        "be": "Belgium",
+        "de": "Germany",
+        "generic": "Other (general holidays)"
       }
     },
     "themes": {
       "options": {
         "new_year": "New Year's Eve",
         "birthday": "Birthday",
-        "sinterklaas": "Sinterklaas",
+        "sinterklaas": "Sinterklaas / St. Nicholas",
         "christmas": "Christmas",
         "kings_day": "King's Day",
         "easter": "Easter",
@@ -165,7 +169,7 @@
         "state": {
           "new_year": "New Year's Eve",
           "birthday": "Birthday",
-          "sinterklaas": "Sinterklaas",
+          "sinterklaas": "Sinterklaas / St. Nicholas",
           "christmas": "Christmas",
           "kings_day": "King's Day",
           "easter": "Easter",
@@ -203,7 +207,7 @@
         "name": "Next theme",
         "state": {
           "new_year": "New Year's Eve",
-          "sinterklaas": "Sinterklaas",
+          "sinterklaas": "Sinterklaas / St. Nicholas",
           "christmas": "Christmas",
           "kings_day": "King's Day",
           "easter": "Easter",
@@ -235,7 +239,7 @@
         "state": {
           "new_year": "New Year's Eve",
           "birthday": "Birthday",
-          "sinterklaas": "Sinterklaas",
+          "sinterklaas": "Sinterklaas / St. Nicholas",
           "christmas": "Christmas",
           "kings_day": "King's Day",
           "easter": "Easter",

@@ -11,7 +11,7 @@
 
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
-- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.
+- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, and in the Netherlands King's Day and Liberation Day as well.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
 - **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
@@ -41,7 +41,7 @@ When you add the integration you choose:
 
 | Option | |
 |---|---|
-| Holidays | *Netherlands* (all themes) or *General* |
+| Holiday calendar | *Netherlands*, *Belgium*, *Germany*, or *Other* for the holidays most countries share. See below what differs. |
 | Users | Who sees the effects. Empty means everybody. Handy: create a separate user for your wall tablet and pick only that one. |
 
 Users, dashboards and screens work together: a screen shows the effects only when all three that you filled in allow it.
@@ -56,6 +56,20 @@ Under **Configure** you can then set:
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
 - **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
 - **Birthday**: a calendar (for example the birthday calendar of your contacts) and optionally a keyword the event has to contain.
+
+### Holiday calendars
+
+| | Netherlands | Belgium | Germany | Other |
+|---|---|---|---|---|
+| St. Nicholas | 15 Nov – 5 Dec | 15 Nov – 6 Dec | 6 Dec (Nikolaustag) | – |
+| Christmas | 6 – 26 Dec | 7 – 26 Dec | 1 – 26 Dec | 1 – 26 Dec |
+| Carnival | Sunday – Tuesday | Sunday – Tuesday | Weiberfastnacht – Tuesday | – |
+| Mother's Day | 2nd Sunday of May | 2nd Sunday of May | 2nd Sunday of May | – |
+| Father's Day | 3rd Sunday of June | 2nd Sunday of June | Ascension Day (Vatertag) | – |
+| St. Martin's Day | 11 Nov, 16:00 – 21:00 | 11 Nov, 16:00 – 21:00 | 11 Nov, 16:00 – 21:00 | – |
+| King's Day, Liberation Day | yes | – | – | – |
+
+New Year's Eve (from 18:00 until 01:00), Easter (Sunday and Monday), Valentine's Day, Halloween and birthdays are in every calendar. Missing your country? Open an issue with its dates.
 
 ### Waste types
 

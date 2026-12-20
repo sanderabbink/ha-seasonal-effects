@@ -60,8 +60,10 @@ CONF_BIRTHDAY_CALENDAR: Final = "birthday_calendar"
 CONF_BIRTHDAY_KEYWORD: Final = "birthday_keyword"
 
 COUNTRY_NL: Final = "nl"
+COUNTRY_BE: Final = "be"
+COUNTRY_DE: Final = "de"
 COUNTRY_GENERIC: Final = "generic"
-COUNTRIES: Final = [COUNTRY_NL, COUNTRY_GENERIC]
+COUNTRIES: Final = [COUNTRY_NL, COUNTRY_BE, COUNTRY_DE, COUNTRY_GENERIC]
 
 # Themes. The keys are also the states of the theme sensor and the names the frontend draws.
 THEME_NONE: Final = "none"
@@ -98,6 +100,32 @@ ALL_THEMES: Final = [
 # Which themes exist per country.
 COUNTRY_THEMES: Final = {
     COUNTRY_NL: list(ALL_THEMES),
+    COUNTRY_BE: [
+        THEME_NEW_YEAR,
+        THEME_BIRTHDAY,
+        THEME_SINTERKLAAS,
+        THEME_CHRISTMAS,
+        THEME_EASTER,
+        THEME_CARNIVAL,
+        THEME_VALENTINE,
+        THEME_MOTHERS_DAY,
+        THEME_FATHERS_DAY,
+        THEME_HALLOWEEN,
+        THEME_ST_MARTIN,
+    ],
+    COUNTRY_DE: [
+        THEME_NEW_YEAR,
+        THEME_BIRTHDAY,
+        THEME_SINTERKLAAS,
+        THEME_CHRISTMAS,
+        THEME_EASTER,
+        THEME_CARNIVAL,
+        THEME_VALENTINE,
+        THEME_MOTHERS_DAY,
+        THEME_FATHERS_DAY,
+        THEME_HALLOWEEN,
+        THEME_ST_MARTIN,
+    ],
     COUNTRY_GENERIC: [
         THEME_NEW_YEAR,
         THEME_BIRTHDAY,

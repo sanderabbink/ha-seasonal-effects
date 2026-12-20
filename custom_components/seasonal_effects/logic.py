@@ -6,9 +6,14 @@ Nothing in here touches Home Assistant, so it can be tested on its own.
 from __future__ import annotations
 
 from collections.abc import Iterable
-from datetime import date, datetime, timedelta
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
 
 from .const import (
+    ALL_THEMES,
+    COUNTRY_BE,
+    COUNTRY_DE,
+    COUNTRY_GENERIC,
     COUNTRY_NL,
     COUNTRY_THEMES,
     RAIN_CONDITIONS,
@@ -79,40 +84,111 @@ def season(today: date, southern: bool = False) -> str:
     return name
 
 
+@dataclass(frozen=True)
+class Holiday:
+    """A holiday theme: on from start until end (local time, end not included)."""
+
+    theme: str
+    start: datetime
+    end: datetime
+    day: date  # the holiday itself, for countdowns
+
+
+def _whole(theme: str, first: date, last: date | None = None, day: date | None = None) -> Holiday:
+    """A theme for whole days, first to last."""
+    last = last or first
+    return Holiday(theme, datetime.combine(first, time()), datetime.combine(last + timedelta(days=1), time()), day or first)
+
+
+def _hours(theme: str, day: date, start: int, end: int) -> Holiday:
+    """A theme for some hours of one day; end may run past midnight (25 = 01:00 the next day)."""
+    midnight = datetime.combine(day, time())
+    return Holiday(theme, midnight + timedelta(hours=start), midnight + timedelta(hours=end), day)
+
+
+def holidays(year: int, country: str) -> list[Holiday]:
+    """The holiday themes of one year in a country's calendar.
+
+    Mother's Day, Father's Day, St. Nicholas and carnival fall on other days per country.
+    """
+    easter = easter_sunday(year)
+    common = [
+        _hours(THEME_NEW_YEAR, date(year, 12, 31), 18, 25),
+        _whole(THEME_EASTER, easter, easter + timedelta(days=1)),
+        _whole(THEME_VALENTINE, date(year, 2, 14)),
+        _whole(THEME_HALLOWEEN, date(year, 10, 31)),
+    ]
+    christmas = date(year, 12, 25)
+    if country == COUNTRY_GENERIC:
+        return [*common, _whole(THEME_CHRISTMAS, date(year, 12, 1), date(year, 12, 26), christmas)]
+    if country == COUNTRY_DE:
+        return [
+            *common,
+            # Nikolaustag; Advent and Christmas from 1 December.
+            _whole(THEME_SINTERKLAAS, date(year, 12, 6)),
+            _whole(THEME_CHRISTMAS, date(year, 12, 1), date(year, 12, 26), christmas),
+            # Weiberfastnacht to Fastnachtsdienstag; the day itself is Rosenmontag.
+            _whole(THEME_CARNIVAL, easter - timedelta(days=52), easter - timedelta(days=47),
+                   easter - timedelta(days=48)),
+            _whole(THEME_MOTHERS_DAY, nth_weekday(year, 5, 6, 2)),
+            # Vatertag is Ascension Day.
+            _whole(THEME_FATHERS_DAY, easter + timedelta(days=39)),
+            _hours(THEME_ST_MARTIN, date(year, 11, 11), 16, 21),
+        ]
+    if country == COUNTRY_BE:
+        return [
+            *common,
+            # Sinterklaas brings the presents on the morning of 6 December; Christmas after that.
+            _whole(THEME_SINTERKLAAS, date(year, 11, 15), date(year, 12, 6), date(year, 12, 6)),
+            _whole(THEME_CHRISTMAS, date(year, 12, 7), date(year, 12, 26), christmas),
+            _whole(THEME_CARNIVAL, easter - timedelta(days=49), easter - timedelta(days=47)),
+            _whole(THEME_MOTHERS_DAY, nth_weekday(year, 5, 6, 2)),
+            # Vaderdag in Belgium is the second Sunday of June.
+            _whole(THEME_FATHERS_DAY, nth_weekday(year, 6, 6, 2)),
+            _hours(THEME_ST_MARTIN, date(year, 11, 11), 16, 21),
+        ]
+    # The Netherlands (also the fallback for an unknown country).
+    return [
+        *common,
+        _whole(THEME_SINTERKLAAS, date(year, 11, 15), date(year, 12, 5), date(year, 12, 5)),
+        # Christmas starts once Sinterklaas has gone.
+        _whole(THEME_CHRISTMAS, date(year, 12, 6), date(year, 12, 26), christmas),
+        _whole(THEME_KINGS_DAY, kings_day(year)),
+        _whole(THEME_CARNIVAL, easter - timedelta(days=49), easter - timedelta(days=47)),
+        _whole(THEME_LIBERATION_DAY, date(year, 5, 5)),
+        _whole(THEME_MOTHERS_DAY, nth_weekday(year, 5, 6, 2)),
+        _whole(THEME_FATHERS_DAY, nth_weekday(year, 6, 6, 3)),
+        _hours(THEME_ST_MARTIN, date(year, 11, 11), 16, 21),
+    ]
+
+
+def _allowed(country: str, enabled: Iterable[str] | None) -> set[str]:
+    allowed = set(COUNTRY_THEMES.get(country, COUNTRY_THEMES[COUNTRY_NL]))
+    if enabled is not None:
+        allowed &= set(enabled)
+    return allowed
+
+
 def theme_for(
     now: datetime,
     country: str,
     enabled: Iterable[str] | None = None,
     birthday: bool = False,
 ) -> str:
-    """Pick the theme for this moment. The first one that applies wins."""
-    allowed = set(COUNTRY_THEMES.get(country, COUNTRY_THEMES[COUNTRY_NL]))
-    if enabled is not None:
-        allowed &= set(enabled)
-    nl = country == COUNTRY_NL
-    today = now.date()
-    md = now.month * 100 + now.day
-    year = now.year
-    easter_delta = (today - easter_sunday(year)).days
-
-    candidates: list[tuple[str, bool]] = [
-        (THEME_NEW_YEAR, (md == 1231 and now.hour >= 18) or (md == 101 and now.hour < 1)),
-        (THEME_BIRTHDAY, birthday),
-        (THEME_SINTERKLAAS, 1115 <= md <= 1205),
-        # In the Netherlands Christmas starts once Sinterklaas has gone.
-        (THEME_CHRISTMAS, (1206 if nl else 1201) <= md <= 1226),
-        (THEME_KINGS_DAY, today == kings_day(year)),
-        (THEME_EASTER, easter_delta in (0, 1)),
-        (THEME_CARNIVAL, easter_delta in (-49, -48, -47)),
-        (THEME_VALENTINE, md == 214),
-        (THEME_LIBERATION_DAY, md == 505),
-        (THEME_MOTHERS_DAY, today == nth_weekday(year, 5, 6, 2)),
-        (THEME_FATHERS_DAY, today == nth_weekday(year, 6, 6, 3)),
-        (THEME_HALLOWEEN, md == 1031),
-        (THEME_ST_MARTIN, md == 1111 and 16 <= now.hour < 21),
-    ]
-    for theme, applies in candidates:
-        if applies and theme in allowed:
+    """Pick the theme for this moment. When two apply, the first in ALL_THEMES wins."""
+    allowed = _allowed(country, enabled)
+    local = now.replace(tzinfo=None)
+    # Last year too: New Year's Eve runs into the first hour of January.
+    active = {
+        h.theme
+        for year in (now.year - 1, now.year)
+        for h in holidays(year, country)
+        if h.start <= local < h.end
+    }
+    if birthday:
+        active.add(THEME_BIRTHDAY)
+    for theme in ALL_THEMES:
+        if theme in active and theme in allowed:
             return theme
     return THEME_NONE
 
@@ -158,63 +234,22 @@ def weather_for(
     return WEATHER_NONE
 
 
-# The hour at which a theme is surely on: most themes all day, New Year's Eve from 18:00,
-# St. Martin's Day from 16:00.
-_PROBE_HOUR = {THEME_NEW_YEAR: 18, THEME_ST_MARTIN: 16}
-
-
-def holiday_date(theme: str, year: int) -> date | None:
-    """The day of the holiday itself in a year (for carnival: the Sunday it starts)."""
-    easter = easter_sunday(year)
-    return {
-        THEME_NEW_YEAR: date(year, 12, 31),
-        THEME_SINTERKLAAS: date(year, 12, 5),
-        THEME_CHRISTMAS: date(year, 12, 25),
-        THEME_KINGS_DAY: kings_day(year),
-        THEME_EASTER: easter,
-        THEME_CARNIVAL: easter - timedelta(days=49),
-        THEME_VALENTINE: date(year, 2, 14),
-        THEME_LIBERATION_DAY: date(year, 5, 5),
-        THEME_MOTHERS_DAY: nth_weekday(year, 5, 6, 2),
-        THEME_FATHERS_DAY: nth_weekday(year, 6, 6, 3),
-        THEME_HALLOWEEN: date(year, 10, 31),
-        THEME_ST_MARTIN: date(year, 11, 11),
-    }.get(theme)
-
-
 def next_theme(
     now: datetime, country: str, enabled: Iterable[str] | None = None
 ) -> tuple[str, datetime, date] | None:
-    """The next holiday (today counts until it is over): its theme, when the theme starts, the day.
+    """The next holiday (today counts until the day is over): its theme, when it starts, the day.
 
-    Birthdays are left out. The start is found with theme_for, so the rules stay in one place.
+    Birthdays are left out.
     """
-    allowed = set(COUNTRY_THEMES.get(country, COUNTRY_THEMES[COUNTRY_NL]))
-    if enabled is not None:
-        allowed &= set(enabled)
-    allowed.discard(THEME_BIRTHDAY)
+    allowed = _allowed(country, enabled)
     today = now.date()
-    found: list[tuple[date, int, str]] = []
-    for order, theme in enumerate(t for t in COUNTRY_THEMES[COUNTRY_NL] if t in allowed):
-        for year in (now.year, now.year + 1):
-            day = holiday_date(theme, year)
-            if day is not None and day >= today:
-                found.append((day, order, theme))
-                break
-    if not found:
+    coming = [
+        h
+        for year in (now.year, now.year + 1)
+        for h in holidays(year, country)
+        if h.theme in allowed and h.day >= today
+    ]
+    if not coming:
         return None
-    day, _, theme = min(found)
-    hour = _PROBE_HOUR.get(theme, 12)
-
-    def at(d: date) -> datetime:
-        return now.replace(year=d.year, month=d.month, day=d.day, hour=hour, minute=0,
-                           second=0, microsecond=0)
-
-    first = day
-    for _ in range(60):
-        before = first - timedelta(days=1)
-        if theme_for(at(before), country, enabled) != theme:
-            break
-        first = before
-    start = at(first).replace(hour=hour if theme in _PROBE_HOUR else 0)
-    return theme, start, day
+    first = min(coming, key=lambda h: (h.day, ALL_THEMES.index(h.theme)))
+    return first.theme, first.start.replace(tzinfo=now.tzinfo), first.day
