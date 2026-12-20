@@ -103,10 +103,14 @@
   };
   const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
   for (const k of delen) states['switch.se_' + k] = st(k === 'bedtime' ? 'off' : 'on');
+  const geladen = Date.now();
   const hass = {
     user: {id: 'u1'}, connection: {}, language: q.get('lang') || 'en', locale: {language: q.get('lang') || 'en'}, states,
     callWS: async () => ({
       active: true, entity_id: 'sensor.seasonal_effects_theme', dashboards: [], browsers: [],
+      // ?now=2026-12-31T22:59:45Z&tz=Europe/Amsterdam shows the New Year's countdown at any moment.
+      now: q.get('now') ? new Date(Date.parse(q.get('now')) + (Date.now() - geladen)).toISOString() : undefined,
+      time_zone: q.get('tz') || undefined, countdown: q.get('countdown') !== 'off',
       entities: {theme: 'sensor.seasonal_effects_theme', theme_mode: 'select.seasonal_effects_theme_mode',
         snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',
         ...Object.fromEntries(delen.map((k) => [k, 'switch.se_' + k]))},

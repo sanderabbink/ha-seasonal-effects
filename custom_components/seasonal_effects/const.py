@@ -34,6 +34,15 @@ CONF_WASTE_ENTITY: Final = "waste_entity"
 CONF_PACKAGE_ENTITY: Final = "package_entity"
 CONF_MAIL_ENTITY: Final = "mail_entity"
 CONF_VACUUM_STYLE: Final = "vacuum_style"
+CONF_COUNTDOWN: Final = "countdown"
+
+# The play action: effects an automation can show once on the screens.
+SERVICE_PLAY: Final = "play"
+ATTR_EFFECT: Final = "effect"
+ATTR_PASSER_BY: Final = "passer_by"
+ATTR_BROWSERS: Final = "browsers"
+PLAY_EFFECTS: Final = ["fireworks", "confetti", "santa", "snow_burst", "countdown", "pass_by"]
+PASSERS_BY: Final = ["waste", "package", "mail", "vacuum", "ice_cream", "bedtime", "carnival"]
 CONF_CARNIVAL_STYLE: Final = "carnival_style"
 # Looks to choose from for some passers-by; "mixed" picks another one each time.
 STYLE_MIXED: Final = "mixed"

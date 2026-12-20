@@ -38,10 +38,12 @@
         "title": "Effecten",
         "data": {
           "themes": "Thema's",
-          "carnival_style": "Uiterlijk van de carnavalswagen"
+          "carnival_style": "Uiterlijk van de carnavalswagen",
+          "countdown": "Aftellen met Oud en Nieuw"
         },
         "data_description": {
-          "themes": "Welke feestdagen een animatie krijgen."
+          "themes": "Welke feestdagen een animatie krijgen.",
+          "countdown": "De laatste tien seconden voor middernacht tellen af op het scherm, op de klok van Home Assistant."
         },
         "sections": {
           "weather": {
@@ -133,6 +135,27 @@
         "band": "Kleine wagen met dweilorkest",
         "mixed": "Wisselend"
       }
+    },
+    "effect": {
+      "options": {
+        "fireworks": "Vuurwerk",
+        "confetti": "Confetti",
+        "santa": "Overvliegende kerstman",
+        "snow_burst": "Sneeuwbui",
+        "countdown": "Aftellen vanaf 10, dan vuurwerk",
+        "pass_by": "Voorbijkomer"
+      }
+    },
+    "passer_by": {
+      "options": {
+        "waste": "Vuilniswagen",
+        "package": "Bezorgbusje",
+        "mail": "Postbode",
+        "vacuum": "Robotstofzuiger",
+        "ice_cream": "IJsbusje",
+        "bedtime": "Bedtijdmaan",
+        "carnival": "Carnavalswagen"
+      }
     }
   },
   "entity": {
@@ -173,6 +196,35 @@
               "thunder": "Onweer",
               "leaves": "Blaadjes"
             }
+          }
+        }
+      },
+      "next_theme": {
+        "name": "Volgend thema",
+        "state": {
+          "new_year": "Oud en Nieuw",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Kerst",
+          "kings_day": "Koningsdag",
+          "easter": "Pasen",
+          "carnival": "Carnaval",
+          "valentine": "Valentijnsdag",
+          "liberation_day": "Bevrijdingsdag",
+          "mothers_day": "Moederdag",
+          "fathers_day": "Vaderdag",
+          "halloween": "Halloween",
+          "st_martin": "Sint-Maarten",
+          "none": "Geen"
+        },
+        "state_attributes": {
+          "starts": {
+            "name": "Begint"
+          },
+          "date": {
+            "name": "Datum"
+          },
+          "days": {
+            "name": "Dagen"
           }
         }
       }
@@ -243,6 +295,31 @@
       "bedtime": {
         "name": "Bedtijdmaan"
       }
+    }
+  },
+  "services": {
+    "play": {
+      "name": "Effect afspelen",
+      "description": "Laat één keer een effect zien op de schermen met Seizoenseffecten, bijvoorbeeld vuurwerk om middernacht of het bezorgbusje als de deurbel een bezorger ziet.",
+      "fields": {
+        "effect": {
+          "name": "Effect",
+          "description": "Wat er te zien is."
+        },
+        "passer_by": {
+          "name": "Voorbijkomer",
+          "description": "Wie er voorbijkomt, bij het effect Voorbijkomer."
+        },
+        "browsers": {
+          "name": "Schermen",
+          "description": "Browser-ID's van Browser Mod. Leeg: elk scherm dat de effecten laat zien."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "passer_by_needed": {
+      "message": "Kies een voorbijkomer bij het effect Voorbijkomer."
     }
   }
 }

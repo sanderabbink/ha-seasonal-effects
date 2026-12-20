@@ -105,3 +105,44 @@ def test_weather():
     assert weather_for("cloudy", "autumn", 31, 0, 30) == "leaves"
     assert weather_for("cloudy", "autumn", 10, 40, 30) == "none"  # 40 * 0.7 = 28
     assert weather_for("cloudy", "spring", 50, 0, 30) == "none"
+
+
+from zoneinfo import ZoneInfo
+
+from custom_components.seasonal_effects.logic import next_theme
+
+AMS = ZoneInfo("Europe/Amsterdam")
+
+
+def _at(y, m, d, h=10):
+    return datetime(y, m, d, h, tzinfo=AMS)
+
+
+def test_next_theme_christmas_already_running():
+    """On 20 December Christmas is on since the 6th (after Sinterklaas) and is the next holiday."""
+    theme, starts, day = next_theme(_at(2026, 12, 20), COUNTRY_NL)
+    assert theme == "christmas"
+    assert day == date(2026, 12, 25)
+    assert starts == datetime(2026, 12, 6, 0, tzinfo=AMS)
+
+
+def test_next_theme_new_year_starts_in_the_evening():
+    theme, starts, day = next_theme(_at(2026, 12, 27), COUNTRY_NL)
+    assert theme == "new_year"
+    assert day == date(2026, 12, 31)
+    assert starts == datetime(2026, 12, 31, 18, tzinfo=AMS)
+
+
+def test_next_theme_after_new_year_and_carnival():
+    theme, _, day = next_theme(_at(2027, 1, 1, 12), COUNTRY_NL)
+    assert (theme, day) == ("carnival", date(2027, 2, 7))  # Easter 2027 is 28 March
+    theme, _, day = next_theme(_at(2027, 2, 10), COUNTRY_NL)
+    assert (theme, day) == ("valentine", date(2027, 2, 14))
+
+
+def test_next_theme_generic_and_enabled():
+    theme, starts, day = next_theme(_at(2026, 11, 20), COUNTRY_GENERIC)
+    assert theme == "christmas" and starts == datetime(2026, 12, 1, 0, tzinfo=AMS)
+    theme, _, day = next_theme(_at(2026, 11, 20), COUNTRY_NL, enabled=["halloween"])
+    assert (theme, day) == ("halloween", date(2027, 10, 31))
+    assert next_theme(_at(2026, 11, 20), COUNTRY_NL, enabled=[]) is None

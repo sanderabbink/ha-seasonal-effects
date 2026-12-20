@@ -3,6 +3,9 @@
     "sensor": {
       "theme": {
         "default": "mdi:party-popper"
+      },
+      "next_theme": {
+        "default": "mdi:calendar-arrow-right"
       }
     },
     "select": {
@@ -56,6 +59,11 @@
       "bedtime": {
         "default": "mdi:weather-night"
       }
+    }
+  },
+  "services": {
+    "play": {
+      "service": "mdi:play-circle"
     }
   }
 }

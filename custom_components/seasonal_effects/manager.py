@@ -35,6 +35,7 @@ from .const import (
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
     CONF_CARNIVAL_STYLE,
+    CONF_COUNTDOWN,
     CONF_MAIL_ENTITY,
     CONF_VACUUM_STYLE,
     DEFAULT_CARNIVAL_STYLE,
@@ -158,6 +159,11 @@ class EffectsManager:
 
     def _section(self, name: str) -> dict[str, Any]:
         return self.options.get(name) or {}
+
+    @property
+    def countdown(self) -> bool:
+        """Count down the last ten seconds before New Year's midnight."""
+        return bool(self.options.get(CONF_COUNTDOWN, True))
 
     @property
     def users(self) -> list[str]:

@@ -1,0 +1,33 @@
+play:
+  fields:
+    effect:
+      required: true
+      example: fireworks
+      selector:
+        select:
+          translation_key: effect
+          options:
+            - fireworks
+            - confetti
+            - santa
+            - snow_burst
+            - countdown
+            - pass_by
+    passer_by:
+      example: package
+      selector:
+        select:
+          translation_key: passer_by
+          options:
+            - waste
+            - package
+            - mail
+            - vacuum
+            - ice_cream
+            - bedtime
+            - carnival
+    browsers:
+      example: wall-tablet
+      selector:
+        text:
+          multiple: true

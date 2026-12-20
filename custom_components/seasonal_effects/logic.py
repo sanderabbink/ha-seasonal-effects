@@ -156,3 +156,65 @@ def weather_for(
         if wind >= leaves_wind:
             return WEATHER_LEAVES
     return WEATHER_NONE
+
+
+# The hour at which a theme is surely on: most themes all day, New Year's Eve from 18:00,
+# St. Martin's Day from 16:00.
+_PROBE_HOUR = {THEME_NEW_YEAR: 18, THEME_ST_MARTIN: 16}
+
+
+def holiday_date(theme: str, year: int) -> date | None:
+    """The day of the holiday itself in a year (for carnival: the Sunday it starts)."""
+    easter = easter_sunday(year)
+    return {
+        THEME_NEW_YEAR: date(year, 12, 31),
+        THEME_SINTERKLAAS: date(year, 12, 5),
+        THEME_CHRISTMAS: date(year, 12, 25),
+        THEME_KINGS_DAY: kings_day(year),
+        THEME_EASTER: easter,
+        THEME_CARNIVAL: easter - timedelta(days=49),
+        THEME_VALENTINE: date(year, 2, 14),
+        THEME_LIBERATION_DAY: date(year, 5, 5),
+        THEME_MOTHERS_DAY: nth_weekday(year, 5, 6, 2),
+        THEME_FATHERS_DAY: nth_weekday(year, 6, 6, 3),
+        THEME_HALLOWEEN: date(year, 10, 31),
+        THEME_ST_MARTIN: date(year, 11, 11),
+    }.get(theme)
+
+
+def next_theme(
+    now: datetime, country: str, enabled: Iterable[str] | None = None
+) -> tuple[str, datetime, date] | None:
+    """The next holiday (today counts until it is over): its theme, when the theme starts, the day.
+
+    Birthdays are left out. The start is found with theme_for, so the rules stay in one place.
+    """
+    allowed = set(COUNTRY_THEMES.get(country, COUNTRY_THEMES[COUNTRY_NL]))
+    if enabled is not None:
+        allowed &= set(enabled)
+    allowed.discard(THEME_BIRTHDAY)
+    today = now.date()
+    found: list[tuple[date, int, str]] = []
+    for order, theme in enumerate(t for t in COUNTRY_THEMES[COUNTRY_NL] if t in allowed):
+        for year in (now.year, now.year + 1):
+            day = holiday_date(theme, year)
+            if day is not None and day >= today:
+                found.append((day, order, theme))
+                break
+    if not found:
+        return None
+    day, _, theme = min(found)
+    hour = _PROBE_HOUR.get(theme, 12)
+
+    def at(d: date) -> datetime:
+        return now.replace(year=d.year, month=d.month, day=d.day, hour=hour, minute=0,
+                           second=0, microsecond=0)
+
+    first = day
+    for _ in range(60):
+        before = first - timedelta(days=1)
+        if theme_for(at(before), country, enabled) != theme:
+            break
+        first = before
+    start = at(first).replace(hour=hour if theme in _PROBE_HOUR else 0)
+    return theme, start, day

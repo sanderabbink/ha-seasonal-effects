@@ -11,7 +11,7 @@
 
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
-- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.
+- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners and confetti). Choose **Netherlands** for Sinterklaas, Koningsdag, Carnaval, Bevrijdingsdag, Moederdag, Vaderdag and Sint-Maarten as well.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
 - **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
@@ -51,6 +51,7 @@ Under **Configure** you can then set:
 - **Dashboards**: only show the effects on these dashboards, for example only on `/kitchen`. Empty means every page, settings included.
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
 - **Themes**: which holidays get an animation.
+- **New Year's countdown**: the last ten seconds before midnight count down on screen, then *Happy New Year*. It runs on Home Assistant's clock, so every screen hits zero at the same moment, even a tablet whose own clock is a little off.
 - **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
 - **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
@@ -86,8 +87,24 @@ It is also in the card picker as *Seasonal Effects*. It shows today's theme, sea
 | `select.seasonal_effects_theme_mode` | *Automatic*, or force a theme. Nice for trying them all out. |
 | `select.seasonal_effects_snow` | Snow: *automatic* (by the weather and temperature), *always on*, or *off*. |
 | `binary_sensor.seasonal_effects_snow` | On when it snows on the screens. Use it in your own automations too. |
+| `sensor.seasonal_effects_next_theme` | The next holiday, with `starts` (when its theme begins), `date` (the day itself) and `days` (days until then). For a countdown card: *6 nights until Christmas*. Birthdays are left out. |
 | `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
 | `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, delivery van, mail bike, robot vacuum, ice-cream cart, bedtime moon. |
+
+## Play an effect from an automation
+
+The action `seasonal_effects.play` shows an effect once, on every screen that shows the effects (the users, dashboards and screens you picked still apply, and the main switch must be on):
+
+```yaml
+action: seasonal_effects.play
+data:
+  effect: pass_by      # fireworks, confetti, santa, snow_burst, countdown, pass_by
+  passer_by: package   # with pass_by: waste, package, mail, vacuum, ice_cream, bedtime, carnival
+  browsers:            # optional: only these Browser Mod screens
+    - kitchen-tablet
+```
+
+For example: the delivery van when your doorbell camera sees a courier, fireworks when the solar panels pass a record, or confetti when the front door opens on someone's birthday. Screens that are off or set to reduce motion skip it.
 
 ## Trying it out
 
@@ -98,6 +115,7 @@ seasonalEffects.theme('easter')          // christmas, sinterklaas, kings_day, c
 seasonalEffects.passBy('Afval', 'paper') // 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
 seasonalEffects.weather('thunder')       // 'rain', 'leaves', null
 seasonalEffects.confetti()
+seasonalEffects.play('countdown')       // the play action, on this screen only
 ```
 
 ## How it works

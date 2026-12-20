@@ -75,6 +75,7 @@
     <div class="groep"><h2>Snow</h2><div class="chips" id="sneeuw"></div></div>
     <div class="groep"><h2>Passing by <small style="text-transform:none;letter-spacing:0">(both screens)</small></h2><div class="chips" id="voorbij"></div></div>
     <div class="groep"><h2>Looks</h2><div class="chips" id="stijl"></div></div>
+    <div class="groep"><h2>Action <small style="text-transform:none;letter-spacing:0">(seasonal_effects.play)</small></h2><div class="chips" id="actie"></div></div>
     <div class="groep"><h2>More</h2><div class="chips" id="meer"></div></div>
     <p class="noot">In Home Assistant the holiday comes from the date, the weather from your weather entity, and the
       passers-by from your waste calendar, parcels, robot vacuum and the temperature. Nothing here is sent anywhere.</p>
@@ -190,6 +191,10 @@
       s.styles[soort] = k; bijwerken();
       alle((w) => w.seasonalEffects.passBy(...(soort === 'vacuum' ? ['Stofzuiger', 'Robbie'] : ['carnival'])));
     });
+  }
+  for (const [label, effect] of [['🎆 Fireworks', 'fireworks'], ['🎊 Confetti', 'confetti'], ['🎅 Santa', 'santa'],
+    ['❄️ Snow shower', 'snow_burst'], ['🔟 Countdown', 'countdown']]) {
+    maak('actie', label, () => alle((w) => w.seasonalEffects.play(effect))).classList.add('actie');
   }
   knop.bedtijd = maak('meer', '🌙 Bedtime moon', () => { s.bedtijd = !s.bedtijd; if (s.bedtijd) s.toggles.bedtime = true; bijwerken(); });
   knop.effects = maak('meer', '✨ Effects on', () => { s.effects = !s.effects; bijwerken(); });

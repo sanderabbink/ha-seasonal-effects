@@ -20,6 +20,24 @@
   window.__seasonalEffects = true;
   const NL = String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('nl');
   const rustig = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Home Assistant's clock: the integration sends its time and time zone, so a tablet that runs a
+  // little fast or in another time zone still counts down to the right midnight.
+  let klokVerschil = 0, klokZone = null, klokOpmaak = null;
+  const haNu = () => {
+    const t = new Date(Date.now() + klokVerschil);
+    if (klokZone) {
+      try {
+        if (!klokOpmaak || klokOpmaak.resolvedOptions().timeZone !== klokZone) {
+          klokOpmaak = new Intl.DateTimeFormat('en-GB', {timeZone: klokZone, hourCycle: 'h23', year: 'numeric',
+            month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric', second: 'numeric'});
+        }
+        const p = {};
+        for (const x of klokOpmaak.formatToParts(t)) p[x.type] = x.value;
+        return {t, j: +p.year, m: +p.month, d: +p.day, u: +p.hour % 24, mi: +p.minute, s: +p.second};
+      } catch (e) { klokZone = null; }
+    }
+    return {t, j: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate(), u: t.getHours(), mi: t.getMinutes(), s: t.getSeconds()};
+  };
   const rnd = (a, b) => a + Math.random() * (b - a);
   const laag = (id, css) => {
     const l = document.createElement('div');
@@ -750,7 +768,7 @@
     const probeer = () => { if (!voorbij(naam, false, extra) && ++pogingen < 12) setTimeout(probeer, 15000); };
     probeer();
   };
-  const uur = () => { const d = new Date(); return d.getHours() + d.getMinutes() / 60; };
+  const uur = () => { const h = haNu(); return h.u + h.mi / 60; };
 
   /* ---------- weer: regen, onweer, herfstblaadjes ---------- */
   let weerNu = null, flitsKlok = null;
@@ -936,9 +954,9 @@
   };
   window.__hsConfetti = verjaardagConfetti;
 
-  // Oud en Nieuw: af en toe een vuurwerkpijl, rond middernacht een show
-  const oudNieuw = () => {
-    const l = laag('hs-thema', `#hs-thema{position:fixed;inset:0;pointer-events:none;z-index:9998}#hs-thema canvas{width:100%;height:100%}`);
+  // Vuurwerk op een eigen canvas: pijlen die omhoog gaan en in vonken uiteenspatten.
+  const vuurwerk = (id, z = 9998) => {
+    const l = laag(id, `#${id}{position:fixed;inset:0;pointer-events:none;z-index:${z}}#${id} canvas{width:100%;height:100%}`);
     const c = document.createElement('canvas');
     l.appendChild(c);
     document.body.appendChild(l);
@@ -947,7 +965,7 @@
     maat();
     window.addEventListener('resize', maat);
     const deeltjes = [], pijlen = [];
-    let anim = null, klok = null, gestopt = false;
+    let anim = null, gestopt = false;
     const kleuren = ['#ff5252', '#ffd740', '#69f0ae', '#40c4ff', '#e040fb', '#ffffff', '#ff9100'];
     const knal = (x, y) => {
       const k = kleuren[Math.floor(Math.random() * kleuren.length)], k2 = kleuren[Math.floor(Math.random() * kleuren.length)], n = 120 + Math.floor(Math.random() * 60);
@@ -955,11 +973,6 @@
         const h = Math.random() * Math.PI * 2, v = rnd(2.5, 8);
         deeltjes.push({x, y, vx: Math.cos(h) * v, vy: Math.sin(h) * v, leven: rnd(70, 110), k: i % 4 === 0 ? k2 : k});
       }
-    };
-    const lanceer = () => {
-      if (gestopt || document.hidden) return;
-      pijlen.push({x: rnd(0.15, 0.85) * c.width, y: c.height, vy: -rnd(9, 12), doel: rnd(0.15, 0.4) * c.height});
-      lus();
     };
     const lus = () => {
       if (anim || gestopt) return;
@@ -996,13 +1009,10 @@
       };
       anim = requestAnimationFrame(stap);
     };
-    const plan = () => {
-      if (gestopt) return;
-      const nu = new Date(), m = nu.getHours() * 60 + nu.getMinutes();
-      const show = (nu.getMonth() === 11 && nu.getDate() === 31 && m >= 23 * 60 + 59) || (nu.getMonth() === 0 && nu.getDate() === 1 && m < 10);
-      if (show) { lanceer(); if (Math.random() < 0.6) setTimeout(lanceer, 250); }
-      else if (!rustig()) lanceer();
-      klok = setTimeout(plan, show ? rnd(500, 1300) : rnd(12000, 30000));
+    const lanceer = () => {
+      if (gestopt || document.hidden) return;
+      pijlen.push({x: rnd(0.15, 0.85) * c.width, y: c.height, vy: -rnd(9, 12), doel: rnd(0.15, 0.4) * c.height});
+      lus();
     };
     // Scherm uit: lopende pijlen en vonken weggooien, anders knallen ze bij aanzetten allemaal tegelijk.
     const verborgen = () => {
@@ -1012,8 +1022,117 @@
       ctx.clearRect(0, 0, c.width, c.height);
     };
     document.addEventListener('visibilitychange', verborgen);
+    const stop = () => {
+      gestopt = true;
+      if (anim) cancelAnimationFrame(anim);
+      window.removeEventListener('resize', maat);
+      document.removeEventListener('visibilitychange', verborgen);
+      l.remove();
+    };
+    return {lanceer, stop};
+  };
+
+  // Grote getallen midden in beeld: het aftellen, en daarna de nieuwjaarswens.
+  const AFTEL_CSS = `
+#hs-aftel{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:10000}
+#hs-aftel div{font:700 min(42vw,52vh)/1 system-ui,sans-serif;color:#fff;text-align:center;padding:0 4vw;
+  text-shadow:0 0 28px rgba(255,196,80,.85),0 4px 24px rgba(0,0,0,.55)}
+#hs-aftel div.groet{font-size:min(9vw,13vh);line-height:1.15}
+#hs-aftel div.pop{animation:hs-pop .95s ease-out both}
+#hs-aftel div.groet.pop{animation:hs-groet 6s ease-out both}
+@keyframes hs-pop{0%{transform:scale(1.7);opacity:0}22%{transform:scale(1);opacity:1}80%{opacity:1}100%{transform:scale(.92);opacity:.2}}
+@keyframes hs-groet{0%{transform:scale(.6);opacity:0}10%{transform:scale(1.04);opacity:1}16%{transform:scale(1)}85%{opacity:1}100%{opacity:0}}`;
+  const toonGroot = (tekst, groet) => {
+    let l = document.getElementById('hs-aftel');
+    if (!l) { l = laag('hs-aftel', AFTEL_CSS); document.body.appendChild(l); }
+    const oud = l.querySelector('div');
+    if (oud && oud.textContent === tekst) return;
+    if (oud) oud.remove();
+    const d = document.createElement('div');
+    d.textContent = tekst;
+    if (groet) d.classList.add('groet');
+    if (!rustig()) d.classList.add('pop');
+    l.appendChild(d);
+  };
+  const grootWeg = () => { const l = document.getElementById('hs-aftel'); if (l) l.remove(); };
+  const nieuwjaarsgroet = (jaar) => (NL ? `Gelukkig nieuwjaar ${jaar}!` : `Happy New Year ${jaar}!`);
+  const aftellenAan = () => !config || config.countdown !== false;
+
+  // Oud en Nieuw: af en toe een vuurwerkpijl. De laatste tien seconden tellen af (op de klok van
+  // Home Assistant), en om precies 00:00 begint de show met een nieuwjaarswens.
+  const oudNieuw = () => {
+    const vw = vuurwerk('hs-thema');
+    let klok = null, gestopt = false, volgendePijl = 0, gegroet = false;
+    const plan = () => {
+      if (gestopt) return;
+      const h = haNu(), m = h.u * 60 + h.mi, nu = Date.now();
+      const oudjaar = h.m === 12 && h.d === 31, nieuwjaar = h.m === 1 && h.d === 1;
+      const tellen = aftellenAan();
+      if (tellen && oudjaar && m === 1439 && h.s >= 50) toonGroot(String(60 - h.s));
+      else if (tellen && nieuwjaar && m === 0 && h.s < 6) {
+        if (!gegroet) { gegroet = true; toonGroot(nieuwjaarsgroet(h.j), true); setTimeout(grootWeg, 6500); }
+      } else if (!gegroet) grootWeg();
+      const show = (oudjaar && m >= 1439 && !tellen) || (nieuwjaar && m < 10);
+      if (nu >= volgendePijl && !(tellen && oudjaar && m === 1439 && h.s >= 50)) {
+        if (show) { vw.lanceer(); if (Math.random() < 0.6) setTimeout(vw.lanceer, 250); volgendePijl = nu + rnd(500, 1300); }
+        else { if (!rustig()) vw.lanceer(); volgendePijl = nu + rnd(12000, 30000); }
+      }
+      // Near midnight every second, on the second; otherwise a quiet check now and then.
+      const dichtbij = (oudjaar && m >= 1438) || (nieuwjaar && m === 0 && h.s < 15);
+      const ms = h.t.getMilliseconds();
+      klok = setTimeout(plan, dichtbij ? 1000 - ms + 30 : show ? 400 : 5000);
+    };
     plan();
-    opruimen = () => { gestopt = true; clearTimeout(klok); if (anim) cancelAnimationFrame(anim); window.removeEventListener('resize', maat); document.removeEventListener('visibilitychange', verborgen); };
+    opruimen = () => { gestopt = true; clearTimeout(klok); vw.stop(); grootWeg(); };
+  };
+
+  /* ---------- the play action: one effect, started by an automation ---------- */
+  let sneeuwTot = 0;
+  const feestVuurwerk = (n) => {
+    const vw = vuurwerk('hs-feest-' + Math.random().toString(36).slice(2, 7), 9999);
+    for (let i = 0; i < n; i++) setTimeout(vw.lanceer, i * rnd(250, 650));
+    setTimeout(vw.stop, n * 650 + 4000);
+  };
+  const feestConfetti = () => {
+    if (document.getElementById('hs-feest')) return;
+    const css = (VOL + CONFETTI_CSS).replace(/#hs-thema/g, '#hs-feest');
+    const l = laag('hs-feest', css);
+    document.body.appendChild(l);
+    confetti(l, ['#e0483e', '#ffd34d', '#5b8def', '#7fb38f', '#ff7aa2', '#9b7ede'], 80, true);
+    setTimeout(() => l.remove(), 20000);
+  };
+  const aftelShow = () => {
+    for (let i = 10; i >= 1; i--) setTimeout(() => toonGroot(String(i)), (10 - i) * 1000);
+    setTimeout(() => { grootWeg(); if (!rustig()) feestVuurwerk(12); }, 10000);
+  };
+  const SPEEL_VOORBIJ = {
+    waste: () => ['Afval', (laatst && laatst.waste) || (NL ? 'gft' : 'paper')],
+    package: () => ['Pakket'],
+    mail: () => ['Post'],
+    vacuum: () => ['Stofzuiger', (laatst && laatst.vacuums && laatst.vacuums[0]) || 'Robot'],
+    ice_cream: () => ['IJsco'],
+    bedtime: () => ['Bedtijd'],
+    carnival: () => ['carnival'],
+  };
+  const speel = (b) => {
+    // The same checks as everything else: effects on, this dashboard and screen, screen awake.
+    if (!b || !laatst || document.hidden) return;
+    if (b.browsers && b.browsers.length && !b.browsers.includes(browserId())) return;
+    if (rustig() && b.effect !== 'countdown') return;
+    if (b.effect === 'fireworks') feestVuurwerk(10);
+    else if (b.effect === 'confetti') feestConfetti();
+    else if (b.effect === 'santa') voorbij('christmas', true);
+    else if (b.effect === 'snow_burst') { sneeuwTot = Date.now() + 45000; sneeuwAan(); }
+    else if (b.effect === 'countdown') aftelShow();
+    else if (b.effect === 'pass_by' && SPEEL_VOORBIJ[b.passer_by]) { const [naam, extra] = SPEEL_VOORBIJ[b.passer_by](); voorbij(naam, true, extra); }
+  };
+  let geabonneerd = false;
+  const abonneer = (hass) => {
+    if (geabonneerd) return;
+    geabonneerd = true;
+    try {
+      hass.connection.subscribeMessage(speel, {type: 'seasonal_effects/subscribe'}).catch(() => { geabonneerd = false; });
+    } catch (e) { /* no live connection, e.g. on the test page */ }
   };
 
   const THEMAS = {
@@ -1092,7 +1211,14 @@
     if (configBezig) return;
     configBezig = true;
     try {
+      const voor = Date.now();
       config = await hass.callWS({type: 'seasonal_effects/config'});
+      const na = Date.now();
+      if (config && config.now) {
+        const server = Date.parse(config.now);
+        if (!isNaN(server)) klokVerschil = server - (voor + na) / 2;
+      }
+      klokZone = (config && config.time_zone) || null;
     } catch (e) {
       config = {active: false};
     } finally {
@@ -1130,7 +1256,8 @@
     }
     const a = s.attributes;
     laatst = a;
-    if (a.snow) sneeuwAan(); else sneeuwUit();
+    if (a.snow || Date.now() < sneeuwTot) sneeuwAan(); else sneeuwUit();
+    abonneer(hass);
     zetThema(s.state);
     kerstLampjes(a.tree_lights);
     // Birthday: once a day from 07:00, a burst of confetti as soon as the screen is on.
@@ -1147,6 +1274,7 @@
     passBy: (naam, extra) => voorbij(naam, true, extra),
     weather: (soort) => zetWeer(WEER[soort] || soort || null),
     confetti: () => verjaardagConfetti(),
+    play: (effect, passerBy) => speel({effect, passer_by: passerBy, browsers: []}),
   };
 
   // Switching to another dashboard or page: check at once.

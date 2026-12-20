@@ -26,6 +26,7 @@ from .const import (
     CONF_ICE_CREAM_ABOVE,
     CONF_LEAVES_WIND,
     CONF_CARNIVAL_STYLE,
+    CONF_COUNTDOWN,
     CONF_MAIL_ENTITY,
     CONF_VACUUM_STYLE,
     CARNIVAL_STYLES,
@@ -283,6 +284,9 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                     CONF_CARNIVAL_STYLE,
                     default=opts.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
                 ): _style(CONF_CARNIVAL_STYLE, CARNIVAL_STYLES),
+                vol.Optional(
+                    CONF_COUNTDOWN, default=opts.get(CONF_COUNTDOWN, True)
+                ): selector.BooleanSelector(),
                 vol.Required(SECTION_WEATHER): section(
                     vol.Schema(
                         {

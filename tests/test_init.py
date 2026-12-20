@@ -367,3 +367,58 @@ async def test_browser_options_only_lists_browser_mod_devices(hass: HomeAssistan
     )
 
     assert _browser_options(hass) == [{"value": "kitchen-123", "label": "Keukenscherm (kitchen-123)"}]
+
+
+async def test_play_reaches_subscribed_screens(hass: HomeAssistant, hass_ws_client) -> None:
+    """The play action goes to every screen that subscribed; other users get nothing."""
+    await _setup(hass, {"country": "nl", "users": [], "themes": []})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/subscribe"})
+    msg = await client.receive_json()
+    assert msg["success"]
+    sub_id = msg["id"]
+
+    await hass.services.async_call(
+        DOMAIN, "play", {"effect": "pass_by", "passer_by": "package", "browsers": "wall-tablet"},
+        blocking=True,
+    )
+    msg = await client.receive_json()
+    assert msg["id"] == sub_id
+    assert msg["event"] == {"effect": "pass_by", "passer_by": "package", "browsers": ["wall-tablet"]}
+
+    from homeassistant.exceptions import ServiceValidationError
+
+    with pytest.raises(ServiceValidationError):
+        await hass.services.async_call(DOMAIN, "play", {"effect": "pass_by"}, blocking=True)
+
+
+async def test_play_skips_other_users(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass, {"country": "nl", "users": ["somebody-else"], "themes": []})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/subscribe"})
+    assert (await client.receive_json())["success"]
+    await hass.services.async_call(DOMAIN, "play", {"effect": "fireworks"}, blocking=True)
+    # Nothing was sent: the next message is the answer to this ping.
+    await client.send_json_auto_id({"type": "ping"})
+    assert (await client.receive_json())["type"] == "pong"
+
+
+async def test_config_has_clock_and_countdown(hass: HomeAssistant, hass_ws_client) -> None:
+    await _setup(hass, {"country": "nl", "users": [], "themes": [], "countdown": False})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    result = (await client.receive_json())["result"]
+    assert result["countdown"] is False
+    assert result["time_zone"] == hass.config.time_zone
+    assert result["now"].endswith("+00:00")
+
+
+async def test_next_theme_sensor(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
+    await hass.config.async_set_time_zone("Europe/Amsterdam")
+    freezer.move_to("2026-12-20 10:00:00+01:00")
+    await _setup(hass, {"country": "nl", "users": []})
+    state = hass.states.get("sensor.seasonal_effects_next_theme")
+    assert state.state == "christmas"
+    assert state.attributes["date"] == "2026-12-25"
+    assert state.attributes["days"] == 5
+    assert state.attributes["starts"].startswith("2026-12-06T00:00:00")

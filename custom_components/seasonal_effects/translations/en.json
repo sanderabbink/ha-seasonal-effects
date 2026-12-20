@@ -38,10 +38,12 @@
         "title": "Effects",
         "data": {
           "themes": "Themes",
-          "carnival_style": "Look of the carnival float"
+          "carnival_style": "Look of the carnival float",
+          "countdown": "New Year's countdown"
         },
         "data_description": {
-          "themes": "Which holidays get an animation."
+          "themes": "Which holidays get an animation.",
+          "countdown": "The last ten seconds before midnight count down on screen, on Home Assistant's clock."
         },
         "sections": {
           "weather": {
@@ -133,6 +135,27 @@
         "band": "Small float with a brass band",
         "mixed": "Changing"
       }
+    },
+    "effect": {
+      "options": {
+        "fireworks": "Fireworks",
+        "confetti": "Confetti",
+        "santa": "Santa flying by",
+        "snow_burst": "Snow shower",
+        "countdown": "Countdown from 10, then fireworks",
+        "pass_by": "Passer-by"
+      }
+    },
+    "passer_by": {
+      "options": {
+        "waste": "Waste truck",
+        "package": "Delivery van",
+        "mail": "Postman",
+        "vacuum": "Robot vacuum",
+        "ice_cream": "Ice-cream van",
+        "bedtime": "Bedtime moon",
+        "carnival": "Carnival float"
+      }
     }
   },
   "entity": {
@@ -173,6 +196,35 @@
               "thunder": "Thunder",
               "leaves": "Leaves"
             }
+          }
+        }
+      },
+      "next_theme": {
+        "name": "Next theme",
+        "state": {
+          "new_year": "New Year's Eve",
+          "sinterklaas": "Sinterklaas",
+          "christmas": "Christmas",
+          "kings_day": "King's Day",
+          "easter": "Easter",
+          "carnival": "Carnival",
+          "valentine": "Valentine's Day",
+          "liberation_day": "Liberation Day",
+          "mothers_day": "Mother's Day",
+          "fathers_day": "Father's Day",
+          "halloween": "Halloween",
+          "st_martin": "St. Martin's Day",
+          "none": "None"
+        },
+        "state_attributes": {
+          "starts": {
+            "name": "Starts"
+          },
+          "date": {
+            "name": "Date"
+          },
+          "days": {
+            "name": "Days"
           }
         }
       }
@@ -243,6 +295,31 @@
       "bedtime": {
         "name": "Bedtime moon"
       }
+    }
+  },
+  "services": {
+    "play": {
+      "name": "Play an effect",
+      "description": "Shows an effect once on the screens that show Seasonal Effects, for example fireworks at midnight or the delivery van when the doorbell sees a courier.",
+      "fields": {
+        "effect": {
+          "name": "Effect",
+          "description": "What to show."
+        },
+        "passer_by": {
+          "name": "Passer-by",
+          "description": "Who passes by, for the effect Passer-by."
+        },
+        "browsers": {
+          "name": "Screens",
+          "description": "Browser Mod browser IDs. Empty: every screen that shows the effects."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "passer_by_needed": {
+      "message": "Choose a passer-by for the effect Passer-by."
     }
   }
 }

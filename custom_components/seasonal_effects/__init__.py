@@ -12,12 +12,25 @@ from homeassistant.components.frontend import add_extra_js_url, remove_extra_js_
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, ServiceCall, callback
+from homeassistant.exceptions import ServiceValidationError
 from homeassistant.helpers import config_validation as cv, entity_registry as er
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.loader import async_get_integration
+from homeassistant.util import dt as dt_util
 
-from .const import BROWSER_MOD_DOMAIN, DOMAIN, FRONTEND_URL, TOGGLES
+from .const import (
+    ATTR_BROWSERS,
+    ATTR_EFFECT,
+    ATTR_PASSER_BY,
+    BROWSER_MOD_DOMAIN,
+    DOMAIN,
+    FRONTEND_URL,
+    PASSERS_BY,
+    PLAY_EFFECTS,
+    SERVICE_PLAY,
+    TOGGLES,
+)
 from .manager import EffectsManager
 
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.SELECT, Platform.SENSOR, Platform.SWITCH]
@@ -27,11 +40,39 @@ type SeasonalEffectsConfigEntry = ConfigEntry[EffectsManager]
 
 _DATA_STATIC = f"{DOMAIN}_static"
 _DATA_JS_URL = f"{DOMAIN}_js_url"
+# Screens listening for the play action: one callback per websocket subscription.
+_DATA_LISTENERS = f"{DOMAIN}_listeners"
+
+PLAY_SCHEMA = vol.Schema(
+    {
+        vol.Required(ATTR_EFFECT): vol.In(PLAY_EFFECTS),
+        vol.Optional(ATTR_PASSER_BY): vol.In(PASSERS_BY),
+        vol.Optional(ATTR_BROWSERS, default=[]): vol.All(cv.ensure_list, [cv.string]),
+    }
+)
 
 
 async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
-    """Register the websocket command once."""
+    """Register the websocket commands and the play action once."""
     websocket_api.async_register_command(hass, ws_config)
+    websocket_api.async_register_command(hass, ws_subscribe)
+    hass.data[_DATA_LISTENERS] = set()
+
+    async def play(call: ServiceCall) -> None:
+        """Send an effect to every screen that listens; the screens apply their own checks."""
+        if call.data[ATTR_EFFECT] == "pass_by" and ATTR_PASSER_BY not in call.data:
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="passer_by_needed"
+            )
+        message = {
+            "effect": call.data[ATTR_EFFECT],
+            "passer_by": call.data.get(ATTR_PASSER_BY),
+            "browsers": call.data[ATTR_BROWSERS],
+        }
+        for listener in list(hass.data[_DATA_LISTENERS]):
+            listener(message)
+
+    hass.services.async_register(DOMAIN, SERVICE_PLAY, play, schema=PLAY_SCHEMA)
     return True
 
 
@@ -111,6 +152,10 @@ def ws_config(
             "entities": entities,
             "configured": manager.configured,
             "country": manager.country,
+            # New Year's countdown runs on Home Assistant's clock, not on the tablet's own.
+            "now": dt_util.utcnow().isoformat(),
+            "time_zone": hass.config.time_zone,
+            "countdown": manager.countdown,
             "dashboards": manager.dashboards,
             # Without Browser Mod nobody has a browser id: then the list would hide everything.
             "browsers": manager.browsers
@@ -118,3 +163,36 @@ def ws_config(
             else [],
         },
     )
+
+
+@websocket_api.websocket_command({vol.Required("type"): f"{DOMAIN}/subscribe"})
+@callback
+def ws_subscribe(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Pass the play action on to this screen.
+
+    An own subscription, because Home Assistant only lets admins subscribe to custom events,
+    and a wall tablet usually has a user of its own.
+    """
+    user_id = connection.user.id
+
+    @callback
+    def forward(message: dict[str, Any]) -> None:
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        if not entries:
+            return
+        users = entries[0].runtime_data.users
+        if users and user_id not in users:
+            return
+        connection.send_message(websocket_api.event_message(msg["id"], message))
+
+    listeners: set = hass.data[_DATA_LISTENERS]
+    listeners.add(forward)
+
+    @callback
+    def unsubscribe() -> None:
+        listeners.discard(forward)
+
+    connection.subscriptions[msg["id"]] = unsubscribe
+    connection.send_result(msg["id"])
