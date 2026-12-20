@@ -618,6 +618,29 @@
   const VLAG = svg('0 0 130 130', 120, 120, `
     <path d="M14 10 L14 126" stroke="#9e9e9e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="8" r="4" fill="#d8b45a"/>
     <g class="hs-wapper"><rect x="16" y="14" width="96" height="22" fill="#ae1c28"/><rect x="16" y="36" width="96" height="22" fill="#ffffff"/><rect x="16" y="58" width="96" height="22" fill="#21468b"/></g>`);
+  // Flemish lion flag (11 July): a black lion rampant with red tongue and claws on yellow.
+  const LEEUWENVLAG = svg('0 0 130 130', 120, 120, `
+    <path d="M14 10 L14 126" stroke="#9e9e9e" stroke-width="4" stroke-linecap="round"/><circle cx="14" cy="8" r="4" fill="#d8b45a"/>
+    <g class="hs-wapper">
+      <rect x="16" y="14" width="96" height="66" fill="#ffe936"/>
+      <g stroke="#e0182d" stroke-width="1.8" stroke-linecap="round">
+        <path d="M41 33 l-3 -2 M41 33 l-3 1 M41 33 l-2 3"/><path d="M45 45 l-3 -2 M45 45 l-3 1 M45 45 l-2 3"/>
+        <path d="M51 76 l-3 0 M51 76 l-2 2 M51 76 l0 3"/><path d="M80 73 l3 0 M80 73 l2 2"/>
+      </g>
+      <path d="M45 24 Q41 26 40 29 Q38 31 41 31" stroke="#e0182d" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+      <g fill="#111" stroke="#111" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M58 30 Q72 34 74 50 Q76 62 70 66 Q62 68 58 58 Q54 46 58 30 Z"/>
+        <path d="M46 21 Q48 14 56 14 Q63 15 64 22 Q65 30 58 33 Q51 34 48 29 L43 27 Q44 24 46 21 Z"/>
+        <path d="M56 14 L59 9 L61 15 L66 12 L65 18 L70 18 L66 23 L71 26 L65 28 L68 33 L61 31 Z"/>
+        <path d="M58 34 Q50 34 42 33" stroke-width="5" fill="none"/>
+        <path d="M60 40 Q53 43 46 45" stroke-width="5" fill="none"/>
+        <path d="M64 62 Q60 70 52 76" stroke-width="6" fill="none"/>
+        <path d="M70 60 Q76 66 80 73" stroke-width="6" fill="none"/>
+        <path d="M73 56 Q86 54 86 42 Q86 32 94 28" stroke-width="3" fill="none"/>
+        <path d="M92 26 Q99 22 97 31 Q95 28 92 26 Z"/>
+      </g>
+      <circle cx="52" cy="20" r="1.3" fill="#ffe936"/>
+    </g>`);
 
   /* ---------- voorbijkomers ---------- */
   const VOORBIJ_CSS = `
@@ -999,6 +1022,11 @@
   const halloween = alleenVoorbij('halloween', 3, 6, HOEK, hoek(POMPOEN));
   const sintMaarten = alleenVoorbij('st_martin', 2, 4);
   // Bevrijdingsdag: alleen een wapperende vlag in de hoek
+  const vlaamseFeestdag = () => {
+    const l = laag('hs-thema', HOEK);
+    hoek(LEEUWENVLAG)(l);
+    document.body.appendChild(l);
+  };
   const bevrijdingsdag = () => {
     const l = laag('hs-thema', HOEK);
     hoek(VLAG)(l);
@@ -1270,7 +1298,7 @@
 
   const THEMAS = {
     'christmas': kerst, 'kings_day': koningsdag, 'sinterklaas': sinterklaas, 'new_year': oudNieuw,
-    'valentine': valentijn, 'carnival': carnaval, 'easter': pasen, 'liberation_day': bevrijdingsdag,
+    'valentine': valentijn, 'carnival': carnaval, 'easter': pasen, 'liberation_day': bevrijdingsdag, 'flemish_day': vlaamseFeestdag,
     'mothers_day': moederdag, 'fathers_day': vaderdag, 'halloween': halloween, 'st_martin': sintMaarten,
     'birthday': verjaardag
   };
@@ -1437,7 +1465,7 @@
       snowing: 'het sneeuwt', raining: 'regen', thunder: 'onweer', windy: 'blaadjes',
       seasons: {spring: 'lente', summer: 'zomer', autumn: 'herfst', winter: 'winter'},
       themes: {none: 'Geen', new_year: 'Oud en Nieuw', birthday: 'Verjaardag', sinterklaas: 'Sinterklaas', christmas: 'Kerst',
-        kings_day: 'Koningsdag', easter: 'Pasen', carnival: 'Carnaval', valentine: 'Valentijnsdag', liberation_day: 'Bevrijdingsdag',
+        kings_day: 'Koningsdag', easter: 'Pasen', carnival: 'Carnaval', valentine: 'Valentijnsdag', liberation_day: 'Bevrijdingsdag', flemish_day: 'Vlaamse feestdag',
         mothers_day: 'Moederdag', fathers_day: 'Vaderdag', halloween: 'Halloween', st_martin: 'Sint-Maarten'},
     },
     en: {
@@ -1451,7 +1479,7 @@
       snowing: 'snowing', raining: 'rain', thunder: 'thunder', windy: 'leaves',
       seasons: {spring: 'spring', summer: 'summer', autumn: 'autumn', winter: 'winter'},
       themes: {none: 'None', new_year: "New Year's Eve", birthday: 'Birthday', sinterklaas: 'Sinterklaas', christmas: 'Christmas',
-        kings_day: "King's Day", easter: 'Easter', carnival: 'Carnival', valentine: "Valentine's Day", liberation_day: 'Liberation Day',
+        kings_day: "King's Day", easter: 'Easter', carnival: 'Carnival', valentine: "Valentine's Day", liberation_day: 'Liberation Day', flemish_day: 'Flemish Community Day',
         mothers_day: "Mother's Day", fathers_day: "Father's Day", halloween: 'Halloween', st_martin: "St. Martin's Day"},
     },
   };
@@ -1466,7 +1494,7 @@
     snowing: 'es schneit', raining: 'Regen', thunder: 'Gewitter', windy: 'Blätter',
     seasons: {spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter'},
     themes: {none: 'Keins', new_year: 'Silvester', birthday: 'Geburtstag', sinterklaas: 'Nikolaus', christmas: 'Weihnachten',
-      kings_day: 'Königstag', easter: 'Ostern', carnival: 'Karneval', valentine: 'Valentinstag', liberation_day: 'Befreiungstag',
+      kings_day: 'Königstag', easter: 'Ostern', carnival: 'Karneval', valentine: 'Valentinstag', liberation_day: 'Befreiungstag', flemish_day: 'Flämischer Feiertag',
       mothers_day: 'Muttertag', fathers_day: 'Vatertag', halloween: 'Halloween', st_martin: 'Sankt Martin'},
   };
   // Texts for the settings that can be changed in the card.

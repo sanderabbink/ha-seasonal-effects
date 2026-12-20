@@ -33,6 +33,7 @@ from .const import (
     CONF_THEMES,
     CONF_VACUUM_STYLE,
     COUNTRIES,
+    COUNTRY_BE,
     COUNTRY_NL,
     COUNTRY_THEMES,
     DEFAULT_CARNIVAL_STYLE,
@@ -44,6 +45,7 @@ from .const import (
     SECTION_BIRTHDAY,
     SECTION_HOME,
     SERVICE_PLAY,
+    THEME_FLEMISH_DAY,
     TOGGLES,
     VACUUM_STYLES,
 )
@@ -118,6 +120,19 @@ async def async_setup_entry(hass: HomeAssistant, entry: SeasonalEffectsConfigEnt
     manager.async_start()
     entry.async_on_unload(manager.async_stop)
     entry.async_on_unload(entry.add_update_listener(_async_options_updated))
+    return True
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: SeasonalEffectsConfigEntry) -> bool:
+    """Turn on themes that came later, so a Belgian setup gets the Flemish Community Day."""
+    if entry.version > 1:
+        return False
+    if entry.minor_version < 2:
+        options = dict(entry.options)
+        themes = options.get(CONF_THEMES)
+        if options.get(CONF_COUNTRY) == COUNTRY_BE and themes is not None and THEME_FLEMISH_DAY not in themes:
+            options[CONF_THEMES] = [*themes, THEME_FLEMISH_DAY]
+        hass.config_entries.async_update_entry(entry, options=options, minor_version=2)
     return True
 
 

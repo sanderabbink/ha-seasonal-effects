@@ -24,6 +24,7 @@ from .const import (
     THEME_CHRISTMAS,
     THEME_EASTER,
     THEME_FATHERS_DAY,
+    THEME_FLEMISH_DAY,
     THEME_HALLOWEEN,
     THEME_KINGS_DAY,
     THEME_LIBERATION_DAY,
@@ -146,6 +147,8 @@ def holidays(year: int, country: str) -> list[Holiday]:
             _whole(THEME_MOTHERS_DAY, nth_weekday(year, 5, 6, 2)),
             # Vaderdag in Belgium is the second Sunday of June.
             _whole(THEME_FATHERS_DAY, nth_weekday(year, 6, 6, 2)),
+            # Feest van de Vlaamse Gemeenschap (the Battle of the Golden Spurs, 1302).
+            _whole(THEME_FLEMISH_DAY, date(year, 7, 11)),
             _hours(THEME_ST_MARTIN, date(year, 11, 11), 16, 21),
         ]
     # The Netherlands (also the fallback for an unknown country).

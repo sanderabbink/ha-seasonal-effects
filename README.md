@@ -11,7 +11,7 @@
 
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
-- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and balloons with the names). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, and in the Netherlands King's Day and Liberation Day as well.
+- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and balloons with the names). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, in the Netherlands King's Day and Liberation Day as well, and in Belgium the Flemish Community Day.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
 - **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
@@ -71,6 +71,7 @@ The integration speaks English, Dutch and German; the screens and the settings c
 | Father's Day | 3rd Sunday of June | 2nd Sunday of June | Ascension Day (Vatertag) | – |
 | St. Martin's Day | 11 Nov, 16:00 – 21:00 | 11 Nov, 16:00 – 21:00 | 11 Nov, 16:00 – 21:00 | – |
 | King's Day, Liberation Day | yes | – | – | – |
+| Flemish Community Day | – | 11 July: the Flemish lion flag | – | – |
 
 New Year's Eve (from 18:00 until 01:00), Easter (Sunday and Monday), Valentine's Day, Halloween and birthdays are in every calendar. Missing your country? Open an issue with its dates.
 

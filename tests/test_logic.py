@@ -223,3 +223,11 @@ from custom_components.seasonal_effects.logic import birthday_person
 )
 def test_birthday_person(title, expected):
     assert birthday_person(title, 2027) == expected
+
+
+def test_flemish_community_day():
+    assert theme_for(datetime(2027, 7, 11, 12), COUNTRY_BE) == "flemish_day"
+    assert theme_for(datetime(2027, 7, 11, 12), COUNTRY_NL) == "none"
+    assert theme_for(datetime(2027, 7, 11, 12), COUNTRY_BE, enabled=["christmas"]) == "none"
+    theme, starts, day = next_theme(_at(2027, 7, 1), COUNTRY_BE)
+    assert (theme, day) == ("flemish_day", date(2027, 7, 11))

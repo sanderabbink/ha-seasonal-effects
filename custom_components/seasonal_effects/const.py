@@ -76,6 +76,7 @@ THEME_EASTER: Final = "easter"
 THEME_CARNIVAL: Final = "carnival"
 THEME_VALENTINE: Final = "valentine"
 THEME_LIBERATION_DAY: Final = "liberation_day"
+THEME_FLEMISH_DAY: Final = "flemish_day"
 THEME_MOTHERS_DAY: Final = "mothers_day"
 THEME_FATHERS_DAY: Final = "fathers_day"
 THEME_HALLOWEEN: Final = "halloween"
@@ -91,6 +92,7 @@ ALL_THEMES: Final = [
     THEME_CARNIVAL,
     THEME_VALENTINE,
     THEME_LIBERATION_DAY,
+    THEME_FLEMISH_DAY,
     THEME_MOTHERS_DAY,
     THEME_FATHERS_DAY,
     THEME_HALLOWEEN,
@@ -99,7 +101,7 @@ ALL_THEMES: Final = [
 
 # Which themes exist per country.
 COUNTRY_THEMES: Final = {
-    COUNTRY_NL: list(ALL_THEMES),
+    COUNTRY_NL: [t for t in ALL_THEMES if t != THEME_FLEMISH_DAY],
     COUNTRY_BE: [
         THEME_NEW_YEAR,
         THEME_BIRTHDAY,
@@ -108,6 +110,7 @@ COUNTRY_THEMES: Final = {
         THEME_EASTER,
         THEME_CARNIVAL,
         THEME_VALENTINE,
+        THEME_FLEMISH_DAY,
         THEME_MOTHERS_DAY,
         THEME_FATHERS_DAY,
         THEME_HALLOWEEN,

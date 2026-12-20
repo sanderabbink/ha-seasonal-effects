@@ -172,6 +172,8 @@ class SeasonalEffectsConfigFlow(ConfigFlow, domain=DOMAIN):
     """Set up Seasonal Effects."""
 
     VERSION = 1
+    # 1.2: the Flemish Community Day theme was added to the Belgian calendar.
+    MINOR_VERSION = 2
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Choose the country and who sees the effects."""

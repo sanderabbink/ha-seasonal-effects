@@ -521,3 +521,14 @@ async def test_settings_need_admin(hass: HomeAssistant, hass_ws_client, hass_rea
     msg = await client.receive_json()
     assert not msg["success"] and msg["error"]["code"] == "unauthorized"
     assert entry.options["country"] == "nl"
+
+
+async def test_migration_turns_on_flemish_day(hass: HomeAssistant) -> None:
+    """A Belgian setup from before 1.2 gets the new theme; others keep their list."""
+    be = MockConfigEntry(domain=DOMAIN, version=1, minor_version=1, data={},
+                         options={"country": "be", "users": [], "themes": ["christmas"]})
+    be.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(be.entry_id)
+    await hass.async_block_till_done()
+    assert be.minor_version == 2
+    assert be.options["themes"] == ["christmas", "flemish_day"]
