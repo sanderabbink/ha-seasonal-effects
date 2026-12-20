@@ -1019,34 +1019,65 @@
       }
     }
     const l = laag('hs-thema', VOL + CONFETTI_CSS + `#hs-thema .slinger{position:absolute;left:0;top:0;opacity:.9}
-#hs-thema .jarig{position:absolute;left:50%;top:58px;transform:translateX(-50%);max-width:90vw;padding:6px 18px;border-radius:999px;
-  background:rgba(20,20,30,.55);color:#fff;font:600 clamp(16px,2.6vw,30px)/1.25 system-ui,sans-serif;text-align:center;white-space:nowrap;
-  overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:0 2px 10px rgba(0,0,0,.25)}`);
+#hs-thema .jarig{position:absolute;right:14px;bottom:10px;width:min(190px,34vw);filter:drop-shadow(0 3px 6px rgba(0,0,0,.3))}
+#hs-thema .jarig svg{width:100%;height:auto;overflow:visible}
+#hs-thema .hs-tros{transform-box:view-box;transform-origin:112px 240px;animation:hs-tros 6s ease-in-out infinite alternate}
+#hs-thema .hs-ballon{animation:hs-dobber 3.2s ease-in-out infinite alternate}
+@keyframes hs-tros{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+@keyframes hs-dobber{from{transform:translateY(0)}to{transform:translateY(-5px)}}`);
     const s = document.createElement('div');
     s.className = 'slinger';
     s.innerHTML = `<svg width="${w}" height="50" viewBox="0 0 ${w} 50" xmlns="http://www.w3.org/2000/svg"><path d="${lijn}" stroke="#bbb" stroke-width="1.5" fill="none"/>${vlag}</svg>`;
     l.appendChild(s);
     document.body.appendChild(l);
   };
-  // The names of whoever has a birthday, under the garland: "Jan wordt 40!" or "Gefeliciteerd Jan & Pien!".
-  const samen = (namen) => namen.length === 1 ? namen[0] : namen.slice(0, -1).join(', ') + ' & ' + namen[namen.length - 1];
-  const felicitatie = (lijst) => {
-    const namen = lijst.map((p) => p.name).filter(Boolean);
-    if (!namen.length) return '';
+  // A bunch of balloons in the bottom-right corner, one per birthday person with the name on it,
+  // and a card on the strings: "Jan wordt 40!" or "Gefeliciteerd!".
+  const BALLON_KLEUREN = ['#e0483e', '#5b8def', '#ffb020', '#3fa364', '#c96b9b', '#9b7ede'];
+  const BALLON_PLEK = {1: [[112, 118]], 2: [[78, 112], [146, 104]], 3: [[56, 108], [112, 70], [168, 108]],
+    4: [[52, 100], [112, 58], [172, 100], [112, 140]]};
+  const kaartTekst = (lijst) => {
     const een = lijst.length === 1 && lijst[0].age ? lijst[0] : null;
-    if (NL) return een ? `${een.name} wordt ${een.age}!` : `Gefeliciteerd ${samen(namen)}!`;
-    if (DE) return een ? `${een.name} wird ${een.age}!` : `Alles Gute, ${samen(namen)}!`;
-    return een ? `${een.name} turns ${een.age}!` : `Happy birthday, ${samen(namen)}!`;
+    const voornaam = (n) => String(n).split(' ')[0];
+    if (NL) return een ? `${voornaam(een.name)} wordt ${een.age}!` : 'Gefeliciteerd!';
+    if (DE) return een ? `${voornaam(een.name)} wird ${een.age}!` : 'Alles Gute!';
+    return een ? `${voornaam(een.name)} turns ${een.age}!` : 'Happy birthday!';
+  };
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
+  const BALLONNEN_JARIG = (lijst) => {
+    const meer = lijst.length > 4 ? lijst.length - 3 : 0;
+    const namen = lijst.slice(0, meer ? 3 : 4).map((p) => String(p.name).split(' ')[0]);
+    if (meer) namen.push('+' + meer);
+    const plek = BALLON_PLEK[namen.length], knoop = [112, 214];
+    const pas = (t, max) => t.length * 8.4 > max ? ` textLength="${max}" lengthAdjust="spacingAndGlyphs"` : '';
+    const ballonnen = namen.map((naam, i) => {
+      const [x, y] = plek[i], k = BALLON_KLEUREN[i % BALLON_KLEUREN.length], d = donker(k, 0.55);
+      return `<path d="M${x} ${y + 42} Q${(x + knoop[0]) / 2 + (i % 2 ? 8 : -8)} ${(y + knoop[1]) / 2 + 20} ${knoop[0]} ${knoop[1]}" stroke="#ddd" stroke-width="1.3" fill="none" opacity=".8"/>
+        <g class="hs-ballon" style="animation-delay:${(-i * 0.9).toFixed(1)}s">
+          <ellipse cx="${x}" cy="${y}" rx="35" ry="42" fill="${k}"/>
+          <ellipse cx="${x - 12}" cy="${y - 16}" rx="7" ry="12" fill="#fff" opacity=".35" transform="rotate(-25 ${x - 12} ${y - 16})"/>
+          <path d="M${x - 5} ${y + 46} L${x + 5} ${y + 46} L${x} ${y + 40} Z" fill="${k}"/>
+          <text x="${x}" y="${y + 5}" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="15"
+            fill="#fff" stroke="${d}" stroke-width="3" paint-order="stroke"${pas(naam, 58)}>${esc(naam)}</text>
+        </g>`;
+    }).join('');
+    const kaart = kaartTekst(lijst);
+    return svg('0 0 224 270', 190, 229, `<g class="hs-tros">${ballonnen}
+      <path d="M${knoop[0]} ${knoop[1]} L${knoop[0]} 226" stroke="#ddd" stroke-width="1.3"/>
+      <g transform="rotate(-4 112 244)"><rect x="40" y="226" width="144" height="36" rx="6" fill="#fff7e0" stroke="#e8c45a" stroke-width="2"/>
+        <text x="112" y="250" text-anchor="middle" font-family="system-ui,sans-serif" font-weight="700" font-size="16" fill="#8a3b2b"${pas(kaart, 128)}>${esc(kaart)}</text></g></g>`);
   };
   const verjaardagNamen = (lijst) => {
     const l = document.getElementById('hs-thema');
     if (!l || huidig !== 'birthday') return;
-    const tekst = felicitatie(lijst || []);
+    const mensen = (lijst || []).filter((p) => p && p.name);
+    const sleutel = JSON.stringify(mensen);
     let n = l.querySelector('.jarig');
-    if (!tekst) { if (n) n.remove(); return; }
-    if (n && n.textContent === tekst) return;
+    if (!mensen.length) { if (n) n.remove(); return; }
+    if (n && n.dataset.sleutel === sleutel) return;
     if (!n) { n = document.createElement('div'); n.className = 'jarig'; l.appendChild(n); }
-    n.textContent = tekst;
+    n.dataset.sleutel = sleutel;
+    n.innerHTML = BALLONNEN_JARIG(mensen);
   };
   let feestDag = null;
   const verjaardagConfetti = () => {

@@ -11,7 +11,7 @@
 
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
-- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and the name of whoever's birthday it is). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, and in the Netherlands King's Day and Liberation Day as well.
+- **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and balloons with the names). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, and in the Netherlands King's Day and Liberation Day as well.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
 - **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
@@ -55,7 +55,7 @@ Under **Configure** you can then set:
 - **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
 - **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
-- **Birthday**: one or more calendars (for example the birthdays of your contacts, or a family calendar) and optionally a keyword the event has to contain. The name comes from the event title: *Verjaardag van Jan*, *Jan's birthday*, *Geburtstag von Jan*, *Jan jarig* and *Jan (1986)* all give *Jan*, and a birth year or an age gives the age. On the day the screens say *Jan wordt 40!*, or *Gefeliciteerd Jan & Pien!* when more people share the day.
+- **Birthday**: one or more calendars (for example the birthdays of your contacts, or a family calendar) and optionally a keyword the event has to contain. The name comes from the event title: *Verjaardag van Jan*, *Jan's birthday*, *Geburtstag von Jan*, *Jan jarig* and *Jan (1986)* all give *Jan*, and a birth year or an age gives the age. On the day a bunch of balloons floats in the bottom-right corner, one balloon per birthday person with their name on it, and a card that says *Jan wordt 40!* (or *Gefeliciteerd!* when more people share the day).
 
 ### Holiday calendars
 
