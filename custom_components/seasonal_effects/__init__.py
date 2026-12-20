@@ -23,13 +23,29 @@ from .const import (
     ATTR_BROWSERS,
     ATTR_EFFECT,
     ATTR_PASSER_BY,
+    ALL_THEMES,
     BROWSER_MOD_DOMAIN,
+    CARNIVAL_STYLES,
+    CONF_BIRTHDAY_CALENDAR,
+    CONF_CARNIVAL_STYLE,
+    CONF_COUNTDOWN,
+    CONF_COUNTRY,
+    CONF_THEMES,
+    CONF_VACUUM_STYLE,
+    COUNTRIES,
+    COUNTRY_NL,
+    COUNTRY_THEMES,
+    DEFAULT_CARNIVAL_STYLE,
+    DEFAULT_VACUUM_STYLE,
     DOMAIN,
     FRONTEND_URL,
     PASSERS_BY,
     PLAY_EFFECTS,
+    SECTION_BIRTHDAY,
+    SECTION_HOME,
     SERVICE_PLAY,
     TOGGLES,
+    VACUUM_STYLES,
 )
 from .manager import EffectsManager
 
@@ -56,6 +72,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     """Register the websocket commands and the play action once."""
     websocket_api.async_register_command(hass, ws_config)
     websocket_api.async_register_command(hass, ws_subscribe)
+    websocket_api.async_register_command(hass, ws_set_options)
     hass.data[_DATA_LISTENERS] = set()
 
     async def play(call: ServiceCall) -> None:
@@ -141,6 +158,8 @@ def ws_config(
         "snow_mode": find("select", "snow_mode"),
         "snow_sensor": find("binary_sensor", "snow"),
         "effects": find("switch", "effects"),
+        "next_theme": find("sensor", "next_theme"),
+        "next_birthday": find("sensor", "next_birthday"),
         **{key: find("switch", key) for key in TOGGLES},
     }
     connection.send_result(
@@ -151,6 +170,9 @@ def ws_config(
             "entity_id": entity_id,
             "entities": entities,
             "configured": manager.configured,
+            # For the settings card: what can be changed there, and whether this user may.
+            "admin": connection.user.is_admin,
+            "settings": _settings(manager),
             "country": manager.country,
             # New Year's countdown runs on Home Assistant's clock, not on the tablet's own.
             "now": dt_util.utcnow().isoformat(),
@@ -196,3 +218,67 @@ def ws_subscribe(
 
     connection.subscriptions[msg["id"]] = unsubscribe
     connection.send_result(msg["id"])
+
+
+def _settings(manager: EffectsManager) -> dict[str, Any]:
+    """The options the settings card can change."""
+    opts = manager.options
+    country = opts.get(CONF_COUNTRY, COUNTRY_NL)
+    available = COUNTRY_THEMES.get(country, COUNTRY_THEMES[COUNTRY_NL])
+    return {
+        "country": country,
+        "countries": list(COUNTRIES),
+        "available_themes": list(available),
+        "themes": [t for t in opts.get(CONF_THEMES, available) if t in available],
+        "countdown": bool(opts.get(CONF_COUNTDOWN, True)),
+        "carnival_style": opts.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
+        "carnival_styles": list(CARNIVAL_STYLES),
+        "vacuum_style": (opts.get(SECTION_HOME) or {}).get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
+        "vacuum_styles": list(VACUUM_STYLES),
+        "birthday_calendars": manager.calendars,
+    }
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{DOMAIN}/set_options",
+        vol.Optional("country"): vol.In(COUNTRIES),
+        vol.Optional("themes"): [vol.In(ALL_THEMES)],
+        vol.Optional("countdown"): bool,
+        vol.Optional("carnival_style"): vol.In(CARNIVAL_STYLES),
+        vol.Optional("vacuum_style"): vol.In(VACUUM_STYLES),
+        vol.Optional("birthday_calendars"): [cv.entity_domain("calendar")],
+    }
+)
+@websocket_api.require_admin
+@callback
+def ws_set_options(
+    hass: HomeAssistant, connection: websocket_api.ActiveConnection, msg: dict[str, Any]
+) -> None:
+    """Change options from the settings card. Only for admins, like the options screen."""
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries:
+        connection.send_error(msg["id"], "not_found", "Seasonal Effects is not set up")
+        return
+    entry = entries[0]
+    opts = dict(entry.options)
+    if "country" in msg and msg["country"] != opts.get(CONF_COUNTRY, COUNTRY_NL):
+        opts[CONF_COUNTRY] = msg["country"]
+        # Another country has other themes: start with all of them, unless the card sends a list.
+        opts[CONF_THEMES] = list(COUNTRY_THEMES[msg["country"]])
+    if "themes" in msg:
+        opts[CONF_THEMES] = msg["themes"]
+    if "countdown" in msg:
+        opts[CONF_COUNTDOWN] = msg["countdown"]
+    if "carnival_style" in msg:
+        opts[CONF_CARNIVAL_STYLE] = msg["carnival_style"]
+    if "vacuum_style" in msg:
+        opts[SECTION_HOME] = {**(opts.get(SECTION_HOME) or {}), CONF_VACUUM_STYLE: msg["vacuum_style"]}
+    if "birthday_calendars" in msg:
+        opts[SECTION_BIRTHDAY] = {
+            **(opts.get(SECTION_BIRTHDAY) or {}),
+            CONF_BIRTHDAY_CALENDAR: msg["birthday_calendars"],
+        }
+    # Saving reloads the entry (the update listener), so everything follows at once.
+    hass.config_entries.async_update_entry(entry, options=opts)
+    connection.send_result(msg["id"], {"ok": True})

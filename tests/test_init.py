@@ -53,25 +53,35 @@ async def test_config_flow(hass: HomeAssistant) -> None:
 
 async def test_options_flow(hass: HomeAssistant) -> None:
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": ["christmas"]})
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["step_id"] == "init"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"country": "nl", "users": []}
-    )
-    assert result["step_id"] == "effects"
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {
-            "themes": ["christmas", "easter"],
-            "weather": {"weather_entity": "weather.home", "snow_on_below": 4,
-                        "snow_off_above": 6, "leaves_wind": 30},
-            "home": {"ice_cream_above": 25},
-            "birthday": {},
-        },
-    )
-    assert result["type"] is FlowResultType.CREATE_ENTRY
+    async def part(step: str, data: dict) -> None:
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        assert result["type"] is FlowResultType.MENU
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": step})
+        assert result["step_id"] == step
+        result = await hass.config_entries.options.async_configure(result["flow_id"], data)
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        await hass.async_block_till_done()
+
+    await part("holidays", {"country": "nl", "themes": ["christmas", "easter"], "countdown": False,
+                            "carnival_style": "band"})
     assert entry.options["themes"] == ["christmas", "easter"]
+    assert entry.options["countdown"] is False
+    await part("weather", {"weather_entity": "weather.home", "snow_on_below": 4,
+                           "snow_off_above": 6, "leaves_wind": 30})
     assert entry.options["weather"]["weather_entity"] == "weather.home"
+    await part("home", {"ice_cream_above": 25, "vacuum_style": "cat"})
+    await part("birthdays", {"birthday_calendar": ["calendar.family"]})
+    await part("general", {"users": [], "dashboards": ["keuken"]})
+    # Each part keeps the others.
+    assert entry.options["themes"] == ["christmas", "easter"]
+    assert entry.options["home"]["vacuum_style"] == "cat"
+    assert entry.options["birthday"]["birthday_calendar"] == ["calendar.family"]
+    assert entry.options["dashboards"] == ["keuken"]
+    # Another holiday calendar turns on all of its themes.
+    await part("holidays", {"country": "de", "themes": ["christmas"], "countdown": True,
+                            "carnival_style": "band"})
+    assert entry.options["country"] == "de"
+    assert "carnival" in entry.options["themes"] and "kings_day" not in entry.options["themes"]
 
 
 async def test_entities_follow_states(
@@ -171,13 +181,10 @@ async def test_dashboards_and_browsers(hass: HomeAssistant, hass_ws_client) -> N
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "general"})
     assert "browsers" in result["data_schema"].schema
     result = await hass.config_entries.options.async_configure(
-        result["flow_id"],
-        {"country": "nl", "users": [], "dashboards": ["keuken"], "browsers": ["kitchen-123"]},
-    )
-    result = await hass.config_entries.options.async_configure(
-        result["flow_id"], {"themes": [], "weather": {}, "home": {}, "birthday": {}}
+        result["flow_id"], {"users": [], "dashboards": ["keuken"], "browsers": ["kitchen-123"]},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
@@ -198,6 +205,7 @@ async def test_dashboards_and_browsers(hass: HomeAssistant, hass_ws_client) -> N
 async def test_no_browser_field_without_browser_mod(hass: HomeAssistant) -> None:
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
     result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "general"})
     assert "browsers" not in result["data_schema"].schema
 
 
@@ -255,7 +263,8 @@ async def test_options_with_odd_device_identifiers(hass: HomeAssistant) -> None:
     )
     entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
     result = await hass.config_entries.options.async_init(entry.entry_id)
-    assert result["step_id"] == "init"
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "general"})
+    assert result["step_id"] == "general"
 
 
 async def test_snow_mode(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -468,3 +477,47 @@ async def test_birthday_old_single_calendar(hass: HomeAssistant) -> None:
                         "birthday": {"birthday_calendar": "calendar.birthdays", "birthday_keyword": "gefeliciteerd"}})
     await hass.async_block_till_done()
     assert hass.states.get("sensor.seasonal_effects_theme").state == "birthday"
+
+
+async def test_settings_from_the_card(hass: HomeAssistant, hass_ws_client) -> None:
+    """The card reads the settings and an admin changes them over the websocket."""
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": ["christmas"]})
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    result = (await client.receive_json())["result"]
+    assert result["admin"] is True
+    assert result["settings"]["country"] == "nl"
+    assert result["settings"]["themes"] == ["christmas"]
+    assert result["settings"]["birthday_calendars"] == []
+
+    await client.send_json_auto_id({"type": "seasonal_effects/set_options", "country": "be"})
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.options["country"] == "be"
+    assert "sinterklaas" in entry.options["themes"] and "kings_day" not in entry.options["themes"]
+
+    await client.send_json_auto_id({
+        "type": "seasonal_effects/set_options", "themes": ["christmas", "easter"], "countdown": False,
+        "vacuum_style": "cat", "carnival_style": "head", "birthday_calendars": ["calendar.family"],
+    })
+    assert (await client.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.options["themes"] == ["christmas", "easter"]
+    assert entry.options["countdown"] is False
+    assert entry.options["home"]["vacuum_style"] == "cat"
+    assert entry.options["carnival_style"] == "head"
+    assert entry.options["birthday"]["birthday_calendar"] == ["calendar.family"]
+
+    await client.send_json_auto_id({"type": "seasonal_effects/set_options", "birthday_calendars": ["light.x"]})
+    assert not (await client.receive_json())["success"]
+
+
+async def test_settings_need_admin(hass: HomeAssistant, hass_ws_client, hass_read_only_access_token) -> None:
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": ["christmas"]})
+    client = await hass_ws_client(hass, hass_read_only_access_token)
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    assert (await client.receive_json())["result"]["admin"] is False
+    await client.send_json_auto_id({"type": "seasonal_effects/set_options", "country": "de"})
+    msg = await client.receive_json()
+    assert not msg["success"] and msg["error"]["code"] == "unauthorized"
+    assert entry.options["country"] == "nl"

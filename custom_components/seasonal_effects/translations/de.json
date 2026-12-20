@@ -22,9 +22,19 @@
   "options": {
     "step": {
       "init": {
+        "title": "Saisonale Effekte",
+        "description": "Was möchtest du ändern?",
+        "menu_options": {
+          "general": "Allgemein: Benutzer, Dashboards, Bildschirme",
+          "holidays": "Feiertage: Kalender, Themen, Countdown",
+          "birthdays": "Geburtstage",
+          "weather": "Wetter",
+          "home": "Rund ums Haus"
+        }
+      },
+      "general": {
         "title": "Allgemein",
         "data": {
-          "country": "Feiertagskalender",
           "users": "Benutzer",
           "dashboards": "Dashboards",
           "browsers": "Bildschirme (Browser Mod)"
@@ -32,69 +42,68 @@
         "data_description": {
           "users": "Wer die Effekte sieht. Leer lassen für alle.",
           "dashboards": "Nur auf diesen Dashboards. Leer: auf jeder Seite, auch in den Einstellungen.",
-          "browsers": "Nur auf diesen bei Browser Mod registrierten Browsern. Leer: auf jedem Bildschirm.",
-          "country": "Feiertage fallen je nach Land auf andere Tage, zum Beispiel Muttertag, Vatertag, Nikolaus und Karneval."
+          "browsers": "Nur auf diesen bei Browser Mod registrierten Browsern. Leer: auf jedem Bildschirm."
         }
       },
-      "effects": {
-        "title": "Effekte",
+      "holidays": {
+        "title": "Feiertage",
         "data": {
+          "country": "Feiertagskalender",
           "themes": "Themen",
           "carnival_style": "Aussehen des Karnevalswagens",
           "countdown": "Silvester-Countdown"
         },
         "data_description": {
+          "country": "Feiertage fallen je nach Land auf andere Tage, zum Beispiel Muttertag, Vatertag, Nikolaus und Karneval.",
           "themes": "Welche Feiertage eine Animation bekommen.",
           "countdown": "Die letzten zehn Sekunden vor Mitternacht zählen auf dem Bildschirm herunter, nach der Uhr von Home Assistant."
+        }
+      },
+      "birthdays": {
+        "title": "Geburtstage",
+        "description": "Girlanden und Konfetti an einem Geburtstag, mit dem Namen des Geburtstagskindes.",
+        "data": {
+          "birthday_calendar": "Geburtstagskalender",
+          "birthday_keyword": "Stichwort (optional)"
         },
-        "sections": {
-          "weather": {
-            "name": "Wetter",
-            "description": "Schnee, Regen, Gewitter und fallende Blätter. Schalte sie mit den Schaltern oder der Einstellungskarte ein und aus.",
-            "data": {
-              "weather_entity": "Wetter-Entität",
-              "temperature_entity": "Außentemperatur (optional)",
-              "snow_on_below": "Schnee unter",
-              "snow_off_above": "Kein Schnee mehr über",
-              "leaves_wind": "Blätter ab Windgeschwindigkeit"
-            },
-            "data_description": {
-              "temperature_entity": "Ohne diesen Sensor wird die Temperatur der Wetter-Entität verwendet.",
-              "snow_on_below": "Es schneit auch auf dem Bildschirm, wenn die Wetter-Entität Schnee oder Hagel meldet."
-            }
-          },
-          "home": {
-            "name": "Zuhause",
-            "description": "Dinge, die ab und zu vorbeikommen. Lass ein Feld leer, um es zu überspringen.",
-            "data": {
-              "waste_entity": "Müllabfuhr heute",
-              "package_entity": "Paket heute erwartet",
-              "mail_entity": "Post heute erwartet",
-              "vacuum_entities": "Saugroboter",
-              "vacuum_style": "Aussehen des Saugroboters",
-              "ice_cream_above": "Eiswagen ab",
-              "bedtime_entity": "Schlafenszeit",
-              "tree_light_entity": "Weihnachtsbaumbeleuchtung"
-            },
-            "data_description": {
-              "waste_entity": "Ein Sensor mit der heutigen Müllart (zum Beispiel bio, papier, gelb), oder leer / none, wenn nichts abgeholt wird.",
-              "mail_entity": "Ein, oder eine Zahl über null (zum Beispiel ein Briefsensor): ein Briefträger radelt vorbei.",
-              "bedtime_entity": "Ein Mond geht einmal unter, wenn dies eingeschaltet wird.",
-              "tree_light_entity": "Die Lichter im gezeichneten Baum folgen diesem Licht."
-            }
-          },
-          "birthday": {
-            "name": "Geburtstag",
-            "description": "Girlanden und Konfetti an einem Geburtstag, mit dem Namen des Geburtstagskindes.",
-            "data": {
-              "birthday_calendar": "Geburtstagskalender",
-              "birthday_keyword": "Stichwort (optional)"
-            },
-            "data_description": {
-              "birthday_keyword": "Nur ein Termin mit diesem Text im Titel oder in der Beschreibung zählt. Leer: jeder Termin zählt.",
-              "birthday_calendar": "Ein oder mehrere Kalender, zum Beispiel die Geburtstage deiner Kontakte oder ein Familienkalender. Der Name kommt aus dem Titel des Termins, etwa \"Geburtstag von Jan\" oder \"Jan (1986)\"; mit Geburtsjahr wird das Alter dazugeschrieben."
-            }
-          }
+        "data_description": {
+          "birthday_keyword": "Nur ein Termin mit diesem Text im Titel oder in der Beschreibung zählt. Leer: jeder Termin zählt.",
+          "birthday_calendar": "Ein oder mehrere Kalender, zum Beispiel die Geburtstage deiner Kontakte oder ein Familienkalender. Der Name kommt aus dem Titel des Termins, etwa \"Geburtstag von Jan\" oder \"Jan (1986)\"; mit Geburtsjahr wird das Alter dazugeschrieben."
+        }
+      },
+      "weather": {
+        "title": "Wetter",
+        "description": "Schnee, Regen, Gewitter und fallende Blätter. Schalte sie mit den Schaltern oder der Einstellungskarte ein und aus.",
+        "data": {
+          "weather_entity": "Wetter-Entität",
+          "temperature_entity": "Außentemperatur (optional)",
+          "snow_on_below": "Schnee unter",
+          "snow_off_above": "Kein Schnee mehr über",
+          "leaves_wind": "Blätter ab Windgeschwindigkeit"
+        },
+        "data_description": {
+          "temperature_entity": "Ohne diesen Sensor wird die Temperatur der Wetter-Entität verwendet.",
+          "snow_on_below": "Es schneit auch auf dem Bildschirm, wenn die Wetter-Entität Schnee oder Hagel meldet."
+        }
+      },
+      "home": {
+        "title": "Rund ums Haus",
+        "description": "Dinge, die ab und zu vorbeikommen. Lass ein Feld leer, um es zu überspringen.",
+        "data": {
+          "waste_entity": "Müllabfuhr heute",
+          "package_entity": "Paket heute erwartet",
+          "mail_entity": "Post heute erwartet",
+          "vacuum_entities": "Saugroboter",
+          "vacuum_style": "Aussehen des Saugroboters",
+          "ice_cream_above": "Eiswagen ab",
+          "bedtime_entity": "Schlafenszeit",
+          "tree_light_entity": "Weihnachtsbaumbeleuchtung"
+        },
+        "data_description": {
+          "waste_entity": "Ein Sensor mit der heutigen Müllart (zum Beispiel bio, papier, gelb), oder leer / none, wenn nichts abgeholt wird.",
+          "mail_entity": "Ein, oder eine Zahl über null (zum Beispiel ein Briefsensor): ein Briefträger radelt vorbei.",
+          "bedtime_entity": "Ein Mond geht einmal unter, wenn dies eingeschaltet wird.",
+          "tree_light_entity": "Die Lichter im gezeichneten Baum folgen diesem Licht."
         }
       }
     }

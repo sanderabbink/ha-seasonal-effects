@@ -1469,6 +1469,31 @@
       kings_day: 'Königstag', easter: 'Ostern', carnival: 'Karneval', valentine: 'Valentinstag', liberation_day: 'Befreiungstag',
       mothers_day: 'Muttertag', fathers_day: 'Vatertag', halloween: 'Halloween', st_martin: 'Sankt Martin'},
   };
+  // Texts for the settings that can be changed in the card.
+  const INSTELLING_TEKSTEN = {
+    nl: {calendar: 'Feestdagenkalender', countries: {nl: 'Nederland', be: 'België', de: 'Duitsland', generic: 'Ander land'},
+      countdown: 'Aftellen met Oud en Nieuw', themesLabel: "Thema's", carnivalLook: 'Carnavalswagen', vacuumLook: 'Uiterlijk robot',
+      vacuumStyles: {disc: 'Rond met stofspoor', face: 'Met gezichtje', cat: 'Met kat erop', mixed: 'Wisselend'},
+      carnivalStyles: {head: 'Groot knikkend hoofd', dancers: 'Dansers en confetti', band: 'Met fanfare', mixed: 'Wisselend'},
+      birthdaysSection: 'Verjaardagen', addCalendar: 'Agenda toevoegen…', noCalendar: 'Nog geen verjaardagsagenda gekozen.',
+      noBirthdays: 'Geen verjaardagen met een naam gevonden.', todayWord: 'vandaag', tomorrow: 'morgen',
+      inDays: (n) => `over ${n} dagen`, turns: (n) => `wordt ${n}`, adminOnly: 'Alleen een beheerder kan dit wijzigen.', remove: 'Verwijderen'},
+    en: {calendar: 'Holiday calendar', countries: {nl: 'Netherlands', be: 'Belgium', de: 'Germany', generic: 'Other country'},
+      countdown: "New Year's countdown", themesLabel: 'Themes', carnivalLook: 'Carnival float', vacuumLook: 'Robot look',
+      vacuumStyles: {disc: 'Round with dust trail', face: 'With a face', cat: 'With a cat', mixed: 'Changing'},
+      carnivalStyles: {head: 'Big nodding head', dancers: 'Dancers and confetti', band: 'With brass band', mixed: 'Changing'},
+      birthdaysSection: 'Birthdays', addCalendar: 'Add a calendar…', noCalendar: 'No birthday calendar chosen yet.',
+      noBirthdays: 'No birthdays with a name found.', todayWord: 'today', tomorrow: 'tomorrow',
+      inDays: (n) => `in ${n} days`, turns: (n) => `turns ${n}`, adminOnly: 'Only an administrator can change this.', remove: 'Remove'},
+    de: {calendar: 'Feiertagskalender', countries: {nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', generic: 'Anderes Land'},
+      countdown: 'Silvester-Countdown', themesLabel: 'Themen', carnivalLook: 'Karnevalswagen', vacuumLook: 'Aussehen Roboter',
+      vacuumStyles: {disc: 'Rund mit Staubspur', face: 'Mit Gesicht', cat: 'Mit Katze', mixed: 'Wechselnd'},
+      carnivalStyles: {head: 'Großer nickender Kopf', dancers: 'Tänzer und Konfetti', band: 'Mit Blaskapelle', mixed: 'Wechselnd'},
+      birthdaysSection: 'Geburtstage', addCalendar: 'Kalender hinzufügen…', noCalendar: 'Noch kein Geburtstagskalender gewählt.',
+      noBirthdays: 'Keine Geburtstage mit Namen gefunden.', todayWord: 'heute', tomorrow: 'morgen',
+      inDays: (n) => `in ${n} Tagen`, turns: (n) => `wird ${n}`, adminOnly: 'Nur ein Administrator kann das ändern.', remove: 'Entfernen'},
+  };
+  for (const [taal, extra] of Object.entries(INSTELLING_TEKSTEN)) Object.assign(TEKSTEN[taal], extra);
   const ICONEN = {
     effects: 'mdi:creation', holidays: 'mdi:party-popper', snow: 'mdi:snowflake', rain: 'mdi:weather-lightning-rainy',
     leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', mail: 'mdi:email-fast', vacuum: 'mdi:robot-vacuum',
@@ -1489,6 +1514,7 @@
     ['passSection', ['waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime']],
   ];
   const GROEP_ID = {holidaysSection: 'holidays', weatherSection: 'weather', passSection: 'passers_by'};
+  const ALLE_GROEPEN = ['holidays', 'birthdays', 'weather', 'passers_by'];
   const KAART_CSS = `
 :host{display:block}
 ha-card{display:block;padding:16px}
@@ -1505,7 +1531,16 @@ ha-card{display:block;padding:16px}
 select{font:inherit;color:var(--primary-text-color);background:var(--card-background-color,#fff);border:1px solid var(--divider-color,#ccc);border-radius:6px;padding:6px 8px;max-width:60%}
 button.probeer{border:none;background:none;cursor:pointer;color:var(--primary-color);padding:6px;border-radius:50%;line-height:0}
 button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,127,.15))}
-.melding{color:var(--secondary-text-color)}`;
+.melding{color:var(--secondary-text-color)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 10px 36px}
+.chip{border:1px solid var(--divider-color,#ccc);border-radius:16px;padding:4px 10px;background:none;color:var(--primary-text-color);font:inherit;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.chip.aan{background:var(--primary-color);color:var(--text-primary-color,#fff);border-color:var(--primary-color)}
+.chip[disabled]{cursor:default}
+.chip .weg{border:none;background:none;color:inherit;cursor:pointer;padding:0 0 0 2px;font-size:15px;line-height:1}
+.jarigen{padding:0 0 6px 36px;font-size:14px}
+.jarigen div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
+.jarigen .wanneer,.uitleg{color:var(--secondary-text-color)}
+.uitleg{font-size:12px;padding:0 0 6px 36px}`;
 
   class SeasonalEffectsCard extends HTMLElement {
     static getStubConfig() { return {}; }
@@ -1545,6 +1580,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       const ha = !!customElements.get('ha-switch');
       const s = document.createElement(ha ? 'ha-switch' : 'input');
       if (!ha) s.type = 'checkbox';
+      if (sleutel.startsWith('__')) return s;
       s.dataset.sleutel = sleutel;
       s.addEventListener('change', () => {
         const id = this._info.entities[sleutel];
@@ -1568,6 +1604,151 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         this._hass.callService('select', 'select_option', {entity_id: entityId, option: sel.value});
       });
       return sel;
+    }
+
+    // Change options (admins only); the integration reloads, then the card reads them again.
+    _wijzig(changes) {
+      if (!this._info.admin) return;
+      this._hass.callWS({type: 'seasonal_effects/set_options', ...changes})
+        .catch((err) => console.warn('Seasonal Effects:', err))
+        .finally(() => setTimeout(() => this._haalInfo(), 700));
+    }
+
+    _rij(icoon, naam, rechts) {
+      const r = document.createElement('div');
+      r.className = 'rij';
+      r.innerHTML = `<ha-icon icon="${icoon}"></ha-icon><div class="naam">${naam}</div>`;
+      if (rechts) r.appendChild(rechts);
+      return r;
+    }
+
+    _lijst(waarde, opties, label, opWijzig) {
+      const sel = document.createElement('select');
+      for (const o of opties) {
+        const opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = label(o);
+        sel.appendChild(opt);
+      }
+      sel.value = waarde;
+      sel.disabled = !this._info.admin;
+      sel.addEventListener('change', () => opWijzig(sel.value));
+      return sel;
+    }
+
+    _feestdagRijen(g, t, inst) {
+      g.appendChild(this._rij('mdi:earth', t.calendar,
+        this._lijst(inst.country, inst.countries, (o) => t.countries[o] || o, (v) => this._wijzig({country: v}))));
+      const sw = this._schakelaar('__countdown');
+      sw.checked = !!inst.countdown;
+      sw.disabled = !this._info.admin;
+      sw.addEventListener('change', () => this._wijzig({countdown: sw.checked}));
+      g.appendChild(this._rij('mdi:timer-sand', t.countdown, sw));
+      g.appendChild(this._rij('mdi:format-list-checks', t.themesLabel));
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      for (const thema of inst.available_themes) {
+        const c = document.createElement('button');
+        c.className = 'chip' + (inst.themes.includes(thema) ? ' aan' : '');
+        c.textContent = t.themes[thema] || thema;
+        c.disabled = !this._info.admin;
+        c.setAttribute('aria-pressed', String(inst.themes.includes(thema)));
+        c.addEventListener('click', () => {
+          const nieuw = inst.themes.includes(thema) ? inst.themes.filter((x) => x !== thema) : [...inst.themes, thema];
+          this._wijzig({themes: inst.available_themes.filter((x) => nieuw.includes(x))});
+        });
+        chips.appendChild(c);
+      }
+      g.appendChild(chips);
+      if (inst.available_themes.includes('carnival')) g.appendChild(this._rij('mdi:drama-masks', t.carnivalLook,
+        this._lijst(inst.carnival_style, inst.carnival_styles, (o) => t.carnivalStyles[o] || o, (v) => this._wijzig({carnival_style: v}))));
+    }
+
+    _verjaardagGroep(t) {
+      const inst = this._info.settings;
+      const g = document.createElement('div');
+      g.className = 'groep';
+      g.innerHTML = `<h3>${t.birthdaysSection}</h3>`;
+      const gekozen = inst.birthday_calendars || [];
+      const naamVan = (id) => {
+        const st = this._hass.states[id];
+        return (st && st.attributes.friendly_name) || id;
+      };
+      const chips = document.createElement('div');
+      chips.className = 'chips';
+      chips.style.paddingLeft = '0';
+      for (const id of gekozen) {
+        const c = document.createElement('span');
+        c.className = 'chip aan';
+        c.innerHTML = '<ha-icon icon="mdi:calendar-heart" style="--mdc-icon-size:16px"></ha-icon>';
+        c.appendChild(document.createTextNode(naamVan(id)));
+        if (this._info.admin) {
+          const weg = document.createElement('button');
+          weg.className = 'weg';
+          weg.textContent = '×';
+          weg.title = t.remove;
+          weg.setAttribute('aria-label', `${t.remove}: ${naamVan(id)}`);
+          weg.addEventListener('click', () => this._wijzig({birthday_calendars: gekozen.filter((x) => x !== id)}));
+          c.appendChild(weg);
+        }
+        chips.appendChild(c);
+      }
+      if (this._info.admin) {
+        const vrij = Object.keys(this._hass.states).filter((id) => id.startsWith('calendar.') && !gekozen.includes(id)).sort();
+        if (vrij.length) {
+          const sel = document.createElement('select');
+          sel.innerHTML = `<option value="">${t.addCalendar}</option>`;
+          for (const id of vrij) {
+            const o = document.createElement('option');
+            o.value = id;
+            o.textContent = naamVan(id);
+            sel.appendChild(o);
+          }
+          sel.addEventListener('change', () => { if (sel.value) this._wijzig({birthday_calendars: [...gekozen, sel.value]}); });
+          chips.appendChild(sel);
+        }
+      }
+      g.appendChild(chips);
+      if (!gekozen.length) {
+        const u = document.createElement('div');
+        u.className = 'uitleg';
+        u.style.paddingLeft = '0';
+        u.textContent = t.noCalendar;
+        g.appendChild(u);
+      }
+      // The coming birthdays, filled in by _toon from the next-birthday sensor.
+      this._jarigen = document.createElement('div');
+      this._jarigen.className = 'jarigen';
+      this._jarigen.style.paddingLeft = '0';
+      this._jarigenSleutel = null;
+      if (gekozen.length) g.appendChild(this._jarigen);
+      return g;
+    }
+
+    _toonJarigen(t) {
+      const e = this._info.entities;
+      if (!this._jarigen || !e.next_birthday) return;
+      const st = this._hass.states[e.next_birthday];
+      const lijst = ((st && st.attributes.upcoming) || []).slice(0, 6);
+      const sleutel = JSON.stringify(lijst);
+      if (sleutel === this._jarigenSleutel) return;
+      this._jarigenSleutel = sleutel;
+      this._jarigen.innerHTML = '';
+      if (!lijst.length) { this._jarigen.textContent = t.noBirthdays; return; }
+      const taal = (this._hass.locale && this._hass.locale.language) || this._hass.language || 'en';
+      for (const b of lijst) {
+        const [j, m, d] = String(b.date).split('-').map(Number);
+        const datum = new Date(j, m - 1, d).toLocaleDateString(taal, {day: 'numeric', month: 'short'});
+        const wanneer = b.days === 0 ? t.todayWord : b.days === 1 ? t.tomorrow : t.inDays(b.days);
+        const r = document.createElement('div');
+        const naam = document.createElement('span');
+        naam.textContent = b.name + (b.age ? ` · ${t.turns(b.age)}` : '');
+        const w = document.createElement('span');
+        w.className = 'wanneer';
+        w.textContent = `${datum} · ${wanneer}`;
+        r.append(naam, w);
+        this._jarigen.appendChild(r);
+      }
     }
 
     _bouw() {
@@ -1607,8 +1788,11 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       inhoud.appendChild(rij);
 
       const groepen = Array.isArray(this._config.groups) ? this._config.groups : null;
+      const inst = this._info.settings;
       for (const [kopje, sleutels] of GROEPEN) {
         if (groepen && !groepen.includes(GROEP_ID[kopje])) continue;
+        // Birthdays come right after the holidays.
+        if (kopje === 'weatherSection' && inst && (!groepen || groepen.includes('birthdays'))) inhoud.appendChild(this._verjaardagGroep(t));
         // Snow is a choice (automatic / on / off) rather than a switch.
         const ent = (k) => (k === 'snow' ? e.snow_mode : e[k]);
         const zichtbaar = sleutels.filter((k) => conf[k] !== false && ent(k));
@@ -1640,8 +1824,18 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
             r.appendChild(this._schakelaar(k));
           }
           g.appendChild(r);
+          if (k === 'vacuum' && inst) g.appendChild(this._rij('mdi:palette-outline', t.vacuumLook,
+            this._lijst(inst.vacuum_style, inst.vacuum_styles, (o) => t.vacuumStyles[o] || o, (v) => this._wijzig({vacuum_style: v}))));
         }
+        if (kopje === 'holidaysSection' && inst) this._feestdagRijen(g, t, inst);
         inhoud.appendChild(g);
+      }
+      if (inst && !this._info.admin) {
+        const u = document.createElement('div');
+        u.className = 'uitleg';
+        u.style.paddingLeft = '0';
+        u.textContent = t.adminOnly;
+        inhoud.appendChild(u);
       }
       this._status = status;
       this._gebouwd = true;
@@ -1671,6 +1865,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         r.classList.toggle('uit', !!st && st.state === 'off');
       }
 
+      this._toonJarigen(t);
       // Status line: today's theme, the season and the weather effect.
       const s = this._hass.states[e.theme];
       if (!s) return;
@@ -1711,6 +1906,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         {name: 'show_try', default: true, selector: {boolean: {}}},
         {name: 'groups', selector: {select: {multiple: true, mode: 'list', options: [
           {value: 'holidays', label: t.holidaysSection},
+          {value: 'birthdays', label: t.birthdaysSection},
           {value: 'weather', label: t.weatherSection},
           {value: 'passers_by', label: t.passSection},
         ]}}},
@@ -1729,7 +1925,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
           // Leave defaults out, so the YAML stays short.
           for (const k of ['show_status', 'show_theme', 'show_try']) if (config[k] !== false) delete config[k];
           if (!config.title) delete config.title;
-          if (Array.isArray(config.groups) && config.groups.length === 3) delete config.groups;
+          if (Array.isArray(config.groups) && config.groups.length === ALLE_GROEPEN.length) delete config.groups;
           this._config = config;
           this.dispatchEvent(new CustomEvent('config-changed', {detail: {config}, bubbles: true, composed: true}));
         });
@@ -1737,7 +1933,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       }
       this._form.hass = this._hass;
       this._form.schema = this._schema();
-      this._form.data = {groups: ['holidays', 'weather', 'passers_by'], ...this._config};
+      this._form.data = {groups: [...ALLE_GROEPEN], ...this._config};
     }
   }
 

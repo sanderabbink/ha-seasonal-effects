@@ -335,6 +335,11 @@ class EffectsManager:
         async_dispatcher_send(self.hass, f"{SIGNAL_UPDATE}_{self.entry.entry_id}")
 
     @property
+    def calendars(self) -> list[str]:
+        """The birthday calendars."""
+        return self._calendars()
+
+    @property
     def has_birthday_calendars(self) -> bool:
         """Whether any birthday calendar is set."""
         return bool(self._calendars())

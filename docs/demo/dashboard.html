@@ -106,19 +106,48 @@
   const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
   for (const k of delen) states['switch.se_' + k] = st(k === 'bedtime' ? 'off' : 'on');
   const geladen = Date.now();
+  // The settings the card can change; set_options changes them here, like Home Assistant would.
+  const LANDEN = {nl: ['new_year', 'birthday', 'sinterklaas', 'christmas', 'kings_day', 'easter', 'carnival', 'valentine',
+    'liberation_day', 'mothers_day', 'fathers_day', 'halloween', 'st_martin'],
+    be: ['new_year', 'birthday', 'sinterklaas', 'christmas', 'easter', 'carnival', 'valentine', 'mothers_day', 'fathers_day', 'halloween', 'st_martin'],
+    de: ['new_year', 'birthday', 'sinterklaas', 'christmas', 'easter', 'carnival', 'valentine', 'mothers_day', 'fathers_day', 'halloween', 'st_martin'],
+    generic: ['new_year', 'birthday', 'christmas', 'easter', 'valentine', 'halloween']};
+  const land = q.get('country') || 'nl';
+  const instellingen = {country: land, countries: Object.keys(LANDEN), available_themes: LANDEN[land], themes: [...LANDEN[land]],
+    countdown: true, carnival_style: 'dancers', carnival_styles: ['head', 'dancers', 'band', 'mixed'],
+    vacuum_style: 'disc', vacuum_styles: ['disc', 'face', 'cat', 'mixed'], birthday_calendars: ['calendar.family']};
+  states['calendar.family'] = st('off', {friendly_name: 'Family birthdays'});
+  states['calendar.contacts'] = st('off', {friendly_name: 'Contacts'});
+  const dag = (n) => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
+  states['sensor.seasonal_effects_next_birthday'] = st('Jan', {upcoming: [
+    {name: 'Jan', date: dag(0), days: 0, age: 40}, {name: 'Pien', date: dag(1), days: 1, age: null},
+    {name: 'Oma', date: dag(17), days: 17, age: 80}, {name: 'Kees', date: dag(45), days: 45, age: null}]});
   const hass = {
     user: {id: 'u1'}, connection: {}, language: q.get('lang') || 'en', locale: {language: q.get('lang') || 'en'}, states,
-    callWS: async () => ({
-      active: true, entity_id: 'sensor.seasonal_effects_theme', dashboards: [], browsers: [],
+    callWS: async (msg) => {
+      if (msg && msg.type === 'seasonal_effects/set_options') {
+        const {type, ...wijziging} = msg;
+        if (wijziging.country && wijziging.country !== instellingen.country) {
+          instellingen.available_themes = LANDEN[wijziging.country];
+          instellingen.themes = [...LANDEN[wijziging.country]];
+        }
+        if (wijziging.birthday_calendars) instellingen.birthday_calendars = wijziging.birthday_calendars;
+        Object.assign(instellingen, wijziging);
+        return {ok: true};
+      }
+      return {
+      active: true, admin: q.get('admin') !== 'no', settings: JSON.parse(JSON.stringify(instellingen)), entity_id: 'sensor.seasonal_effects_theme', dashboards: [], browsers: [],
       // ?now=2026-12-31T22:59:45Z&tz=Europe/Amsterdam shows the New Year's countdown at any moment.
       now: q.get('now') ? new Date(Date.parse(q.get('now')) + (Date.now() - geladen)).toISOString() : undefined,
       country: q.get('country') || 'nl',
       time_zone: q.get('tz') || undefined, countdown: q.get('countdown') !== 'off',
       entities: {theme: 'sensor.seasonal_effects_theme', theme_mode: 'select.seasonal_effects_theme_mode',
         snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',
+        next_birthday: 'sensor.seasonal_effects_next_birthday',
         ...Object.fromEntries(delen.map((k) => [k, 'switch.se_' + k]))},
       configured: {holidays: true, rain: true, leaves: true, waste: true, package: true, mail: true, vacuum: true, ice_cream: true, bedtime: true},
-    }),
+      };
+    },
     // In the playground the page around it plays Home Assistant: it applies the change to every screen.
     callService: async (domain, service, data) => {
       if (window.parent !== window && window.parent.speeltuin) window.parent.speeltuin.service(domain, service, data);

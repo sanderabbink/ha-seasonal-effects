@@ -22,9 +22,19 @@
   "options": {
     "step": {
       "init": {
+        "title": "Seizoenseffecten",
+        "description": "Wat wil je aanpassen?",
+        "menu_options": {
+          "general": "Algemeen: gebruikers, dashboards, schermen",
+          "holidays": "Feestdagen: kalender, thema's, aftellen",
+          "birthdays": "Verjaardagen",
+          "weather": "Weer",
+          "home": "Rond het huis"
+        }
+      },
+      "general": {
         "title": "Algemeen",
         "data": {
-          "country": "Feestdagenkalender",
           "users": "Gebruikers",
           "dashboards": "Dashboards",
           "browsers": "Schermen (Browser Mod)"
@@ -32,69 +42,68 @@
         "data_description": {
           "users": "Wie de effecten ziet. Laat leeg voor iedereen.",
           "dashboards": "Alleen op deze dashboards. Leeg: op elke pagina, ook bij de instellingen.",
-          "browsers": "Alleen op deze browsers die bij Browser Mod geregistreerd zijn. Leeg: op elk scherm.",
-          "country": "Feestdagen vallen per land op een andere dag, zoals Moederdag, Vaderdag, Sinterklaas en carnaval."
+          "browsers": "Alleen op deze browsers die bij Browser Mod geregistreerd zijn. Leeg: op elk scherm."
         }
       },
-      "effects": {
-        "title": "Effecten",
+      "holidays": {
+        "title": "Feestdagen",
         "data": {
+          "country": "Feestdagenkalender",
           "themes": "Thema's",
           "carnival_style": "Uiterlijk van de carnavalswagen",
           "countdown": "Aftellen met Oud en Nieuw"
         },
         "data_description": {
+          "country": "Feestdagen vallen per land op een andere dag, zoals Moederdag, Vaderdag, Sinterklaas en carnaval.",
           "themes": "Welke feestdagen een animatie krijgen.",
           "countdown": "De laatste tien seconden voor middernacht tellen af op het scherm, op de klok van Home Assistant."
+        }
+      },
+      "birthdays": {
+        "title": "Verjaardagen",
+        "description": "Slingers en confetti op een verjaardag, met de naam van de jarige.",
+        "data": {
+          "birthday_calendar": "Verjaardagsagenda's",
+          "birthday_keyword": "Trefwoord (optioneel)"
         },
-        "sections": {
-          "weather": {
-            "name": "Weer",
-            "description": "Sneeuw, regen, onweer en dwarrelende blaadjes. Aan- en uitzetten doe je met de schakelaars of de instellingenkaart.",
-            "data": {
-              "weather_entity": "Weerentiteit",
-              "temperature_entity": "Buitentemperatuur (optioneel)",
-              "snow_on_below": "Sneeuw vanaf onder",
-              "snow_off_above": "Geen sneeuw meer boven",
-              "leaves_wind": "Blaadjes vanaf windsnelheid"
-            },
-            "data_description": {
-              "temperature_entity": "Zonder deze wordt de temperatuur van de weerentiteit gebruikt.",
-              "snow_on_below": "Het sneeuwt ook op het scherm als de weerentiteit sneeuw of hagel meldt."
-            }
-          },
-          "home": {
-            "name": "Huis",
-            "description": "Dingen die af en toe voorbijkomen. Laat een veld leeg om het over te slaan.",
-            "data": {
-              "waste_entity": "Afval vandaag",
-              "package_entity": "Pakket vandaag",
-              "mail_entity": "Post vandaag",
-              "vacuum_entities": "Robotstofzuigers",
-              "vacuum_style": "Uiterlijk van de robotstofzuiger",
-              "ice_cream_above": "IJscokar vanaf",
-              "bedtime_entity": "Bedtijd",
-              "tree_light_entity": "Kerstboomlamp"
-            },
-            "data_description": {
-              "waste_entity": "Een sensor met de afvalsoort van vandaag (bijvoorbeeld gft, papier, pmd), of leeg / geen als er niets wordt opgehaald.",
-              "mail_entity": "Aan, of een getal boven nul (bijvoorbeeld een PostNL-sensor met brieven): er fietst een postbode voorbij.",
-              "bedtime_entity": "Er zakt één keer een maantje als deze aan gaat.",
-              "tree_light_entity": "De lampjes in de getekende boom volgen deze lamp."
-            }
-          },
-          "birthday": {
-            "name": "Verjaardag",
-            "description": "Slingers en confetti op een verjaardag, met de naam van de jarige.",
-            "data": {
-              "birthday_calendar": "Verjaardagsagenda's",
-              "birthday_keyword": "Trefwoord (optioneel)"
-            },
-            "data_description": {
-              "birthday_keyword": "Alleen een afspraak met deze tekst in de titel of omschrijving telt. Leeg: elke afspraak telt.",
-              "birthday_calendar": "Eén of meer agenda's, bijvoorbeeld de verjaardagen uit je contacten of een familieagenda. De naam komt uit de titel van de afspraak, zoals \"Verjaardag van Jan\", \"Jan jarig\" of \"Jan (1986)\"; met een geboortejaar wordt de leeftijd erbij gezet."
-            }
-          }
+        "data_description": {
+          "birthday_keyword": "Alleen een afspraak met deze tekst in de titel of omschrijving telt. Leeg: elke afspraak telt.",
+          "birthday_calendar": "Eén of meer agenda's, bijvoorbeeld de verjaardagen uit je contacten of een familieagenda. De naam komt uit de titel van de afspraak, zoals \"Verjaardag van Jan\", \"Jan jarig\" of \"Jan (1986)\"; met een geboortejaar wordt de leeftijd erbij gezet."
+        }
+      },
+      "weather": {
+        "title": "Weer",
+        "description": "Sneeuw, regen, onweer en dwarrelende blaadjes. Aan- en uitzetten doe je met de schakelaars of de instellingenkaart.",
+        "data": {
+          "weather_entity": "Weerentiteit",
+          "temperature_entity": "Buitentemperatuur (optioneel)",
+          "snow_on_below": "Sneeuw vanaf onder",
+          "snow_off_above": "Geen sneeuw meer boven",
+          "leaves_wind": "Blaadjes vanaf windsnelheid"
+        },
+        "data_description": {
+          "temperature_entity": "Zonder deze wordt de temperatuur van de weerentiteit gebruikt.",
+          "snow_on_below": "Het sneeuwt ook op het scherm als de weerentiteit sneeuw of hagel meldt."
+        }
+      },
+      "home": {
+        "title": "Rond het huis",
+        "description": "Dingen die af en toe voorbijkomen. Laat een veld leeg om het over te slaan.",
+        "data": {
+          "waste_entity": "Afval vandaag",
+          "package_entity": "Pakket vandaag",
+          "mail_entity": "Post vandaag",
+          "vacuum_entities": "Robotstofzuigers",
+          "vacuum_style": "Uiterlijk van de robotstofzuiger",
+          "ice_cream_above": "IJscokar vanaf",
+          "bedtime_entity": "Bedtijd",
+          "tree_light_entity": "Kerstboomlamp"
+        },
+        "data_description": {
+          "waste_entity": "Een sensor met de afvalsoort van vandaag (bijvoorbeeld gft, papier, pmd), of leeg / geen als er niets wordt opgehaald.",
+          "mail_entity": "Aan, of een getal boven nul (bijvoorbeeld een PostNL-sensor met brieven): er fietst een postbode voorbij.",
+          "bedtime_entity": "Er zakt één keer een maantje als deze aan gaat.",
+          "tree_light_entity": "De lampjes in de getekende boom volgen deze lamp."
         }
       }
     }

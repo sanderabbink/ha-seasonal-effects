@@ -46,7 +46,7 @@ When you add the integration you choose:
 
 Users, dashboards and screens work together: a screen shows the effects only when all three that you filled in allow it.
 
-Under **Configure** you can then set:
+Under **Configure** a menu takes you to one part at a time: *General* (users, dashboards, screens), *Holidays* (calendar, themes, countdown, carnival float), *Birthdays*, *Weather* and *Around the house*. Most of the holiday and birthday settings can also be changed right in the [settings card](#settings-card). You can set:
 
 - **Dashboards**: only show the effects on these dashboards, for example only on `/kitchen`. Empty means every page, settings included.
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
@@ -86,7 +86,9 @@ Add the card to any dashboard to turn things on and off in one place:
 type: custom:seasonal-effects-card
 ```
 
-It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
+It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by.
+
+The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. Only administrators can change settings, as in Home Assistant itself; for other users, such as a wall tablet's own user, the card shows them without letting them be changed. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
 
 | Option | Default | |
 |---|---|---|
@@ -94,7 +96,7 @@ It is also in the card picker as *Seasonal Effects*. It shows today's theme, sea
 | `show_status` | `true` | The line with today's theme, season and weather. |
 | `show_theme` | `true` | The theme choice. |
 | `show_try` | `true` | The ▶ buttons next to the passers-by. |
-| `groups` | all | Which groups to show: `holidays`, `weather`, `passers_by`. |
+| `groups` | all | Which groups to show: `holidays`, `birthdays`, `weather`, `passers_by`. |
 
 ## Entities
 

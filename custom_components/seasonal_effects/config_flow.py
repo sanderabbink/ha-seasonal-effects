@@ -13,7 +13,6 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import HomeAssistant, callback
-from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr, selector
 
 from .const import (
@@ -209,26 +208,32 @@ class SeasonalEffectsConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 class SeasonalEffectsOptionsFlow(OptionsFlow):
-    """Change what is shown and which entities are followed."""
-
-    def __init__(self) -> None:
-        """Start the flow."""
-        self._country: str | None = None
+    """Change what is shown and which entities are followed, one part at a time."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Country and users first: the list of themes depends on the country."""
-        opts = dict(self.config_entry.options)
+        """Pick the part to change."""
+        return self.async_show_menu(
+            step_id="init", menu_options=["general", "holidays", "birthdays", "weather", "home"]
+        )
+
+    @property
+    def _opts(self) -> dict[str, Any]:
+        return dict(self.config_entry.options)
+
+    def _save(self, changes: dict[str, Any]) -> ConfigFlowResult:
+        return self.async_create_entry(data={**self._opts, **changes})
+
+    async def async_step_general(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Who sees the effects, and where."""
+        opts = self._opts
         if user_input is not None:
-            self._country = user_input[CONF_COUNTRY]
-            opts[CONF_USERS] = user_input.get(CONF_USERS, [])
-            if self._country != opts.get(CONF_COUNTRY):
-                opts[CONF_THEMES] = list(COUNTRY_THEMES[self._country])
-            opts[CONF_COUNTRY] = self._country
-            opts[CONF_DASHBOARDS] = user_input.get(CONF_DASHBOARDS, [])
+            changes = {
+                CONF_USERS: user_input.get(CONF_USERS, []),
+                CONF_DASHBOARDS: user_input.get(CONF_DASHBOARDS, []),
+            }
             if CONF_BROWSERS in user_input or not _browser_options(self.hass):
-                opts[CONF_BROWSERS] = user_input.get(CONF_BROWSERS, [])
-            self._opts = opts
-            return await self.async_step_effects()
+                changes[CONF_BROWSERS] = user_input.get(CONF_BROWSERS, [])
+            return self._save(changes)
 
         # Only with Browser Mod: pick the screens by name.
         browsers = {}
@@ -242,12 +247,9 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
             ] = _multi_selector(browser_options)
 
         return self.async_show_form(
-            step_id="init",
+            step_id="general",
             data_schema=vol.Schema(
                 {
-                    vol.Required(
-                        CONF_COUNTRY, default=opts.get(CONF_COUNTRY, COUNTRY_NL)
-                    ): _country_selector(),
                     vol.Optional(
                         CONF_USERS, default=opts.get(CONF_USERS, [])
                     ): _users_selector(await _user_options(self.hass)),
@@ -259,98 +261,115 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
             ),
         )
 
-    async def async_step_effects(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        """Themes, weather, home and birthday."""
+    async def async_step_holidays(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The holiday calendar, the themes, the countdown and the carnival float."""
         opts = self._opts
+        country = opts.get(CONF_COUNTRY, COUNTRY_NL)
         if user_input is not None:
-            return self.async_create_entry(data={**opts, **user_input})
+            changes = dict(user_input)
+            # Another country has other themes: start with all of that country's themes.
+            if changes[CONF_COUNTRY] != country:
+                changes[CONF_THEMES] = list(COUNTRY_THEMES[changes[CONF_COUNTRY]])
+            return self._save(changes)
 
-        country = opts[CONF_COUNTRY]
-        weather = opts.get(SECTION_WEATHER) or {}
-        home = opts.get(SECTION_HOME) or {}
-        birthday = dict(opts.get(SECTION_BIRTHDAY) or {})
+        available = COUNTRY_THEMES[country]
+        themes = [t for t in opts.get(CONF_THEMES, available) if t in available]
+        return self.async_show_form(
+            step_id="holidays",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(CONF_COUNTRY, default=country): _country_selector(),
+                    vol.Optional(CONF_THEMES, default=themes): selector.SelectSelector(
+                        selector.SelectSelectorConfig(
+                            options=available,
+                            multiple=True,
+                            translation_key=CONF_THEMES,
+                            mode=selector.SelectSelectorMode.LIST,
+                        )
+                    ),
+                    vol.Optional(
+                        CONF_COUNTDOWN, default=opts.get(CONF_COUNTDOWN, True)
+                    ): selector.BooleanSelector(),
+                    vol.Optional(
+                        CONF_CARNIVAL_STYLE,
+                        default=opts.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
+                    ): _style(CONF_CARNIVAL_STYLE, CARNIVAL_STYLES),
+                }
+            ),
+        )
+
+    async def async_step_birthdays(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """The birthday calendars and the keyword."""
+        if user_input is not None:
+            return self._save({SECTION_BIRTHDAY: user_input})
+        birthday = dict(self._opts.get(SECTION_BIRTHDAY) or {})
         # 0.3.0 and older had one birthday calendar; the field now takes several.
         if isinstance(birthday.get(CONF_BIRTHDAY_CALENDAR), str):
             birthday[CONF_BIRTHDAY_CALENDAR] = [birthday[CONF_BIRTHDAY_CALENDAR]]
-        available = COUNTRY_THEMES[country]
-        themes = [t for t in opts.get(CONF_THEMES, available) if t in available]
-
-        schema = vol.Schema(
-            {
-                vol.Optional(CONF_THEMES, default=themes): selector.SelectSelector(
-                    selector.SelectSelectorConfig(
-                        options=available,
-                        multiple=True,
-                        translation_key=CONF_THEMES,
-                        mode=selector.SelectSelectorMode.LIST,
-                    )
-                ),
-                vol.Optional(
-                    CONF_CARNIVAL_STYLE,
-                    default=opts.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
-                ): _style(CONF_CARNIVAL_STYLE, CARNIVAL_STYLES),
-                vol.Optional(
-                    CONF_COUNTDOWN, default=opts.get(CONF_COUNTDOWN, True)
-                ): selector.BooleanSelector(),
-                vol.Required(SECTION_WEATHER): section(
-                    vol.Schema(
-                        {
-                            _optional(CONF_WEATHER_ENTITY, weather): _entity("weather"),
-                            _optional(CONF_TEMPERATURE_ENTITY, weather): _entity("sensor"),
-                            vol.Optional(
-                                CONF_SNOW_ON_BELOW,
-                                default=weather.get(CONF_SNOW_ON_BELOW, DEFAULT_SNOW_ON_BELOW),
-                            ): _number(-20, 20, 0.5, "°C"),
-                            vol.Optional(
-                                CONF_SNOW_OFF_ABOVE,
-                                default=weather.get(CONF_SNOW_OFF_ABOVE, DEFAULT_SNOW_OFF_ABOVE),
-                            ): _number(-20, 25, 0.5, "°C"),
-                            vol.Optional(
-                                CONF_LEAVES_WIND,
-                                default=weather.get(CONF_LEAVES_WIND, DEFAULT_LEAVES_WIND),
-                            ): _number(5, 120, 1, "km/h"),
-                        }
-                    ),
-                    {"collapsed": False},
-                ),
-                vol.Required(SECTION_HOME): section(
-                    vol.Schema(
-                        {
-                            _optional(CONF_WASTE_ENTITY, home): _entity("sensor"),
-                            _optional(CONF_PACKAGE_ENTITY, home): _entity(
-                                ["binary_sensor", "input_boolean"]
-                            ),
-                            _optional(CONF_MAIL_ENTITY, home): _entity(
-                                ["binary_sensor", "input_boolean", "sensor"]
-                            ),
-                            _optional(CONF_VACUUM_ENTITIES, home): _entity("vacuum", multiple=True),
-                            vol.Optional(
-                                CONF_VACUUM_STYLE,
-                                default=home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
-                            ): _style(CONF_VACUUM_STYLE, VACUUM_STYLES),
-                            vol.Optional(
-                                CONF_ICE_CREAM_ABOVE,
-                                default=home.get(CONF_ICE_CREAM_ABOVE, DEFAULT_ICE_CREAM_ABOVE),
-                            ): _number(10, 45, 0.5, "°C"),
-                            _optional(CONF_BEDTIME_ENTITY, home): _entity(
-                                ["input_boolean", "binary_sensor", "switch"]
-                            ),
-                            _optional(CONF_TREE_LIGHT_ENTITY, home): _entity(["light", "switch"]),
-                        }
-                    ),
-                    {"collapsed": True},
-                ),
-                vol.Required(SECTION_BIRTHDAY): section(
-                    vol.Schema(
-                        {
-                            _optional(CONF_BIRTHDAY_CALENDAR, birthday): _entity(
-                                "calendar", multiple=True
-                            ),
-                            _optional(CONF_BIRTHDAY_KEYWORD, birthday): selector.TextSelector(),
-                        }
-                    ),
-                    {"collapsed": True},
-                ),
-            }
+        return self.async_show_form(
+            step_id="birthdays",
+            data_schema=vol.Schema(
+                {
+                    _optional(CONF_BIRTHDAY_CALENDAR, birthday): _entity("calendar", multiple=True),
+                    _optional(CONF_BIRTHDAY_KEYWORD, birthday): selector.TextSelector(),
+                }
+            ),
         )
-        return self.async_show_form(step_id="effects", data_schema=schema)
+
+    async def async_step_weather(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Weather entity, snow limits and leaves."""
+        if user_input is not None:
+            return self._save({SECTION_WEATHER: user_input})
+        weather = self._opts.get(SECTION_WEATHER) or {}
+        return self.async_show_form(
+            step_id="weather",
+            data_schema=vol.Schema(
+                {
+                    _optional(CONF_WEATHER_ENTITY, weather): _entity("weather"),
+                    _optional(CONF_TEMPERATURE_ENTITY, weather): _entity("sensor"),
+                    vol.Optional(
+                        CONF_SNOW_ON_BELOW,
+                        default=weather.get(CONF_SNOW_ON_BELOW, DEFAULT_SNOW_ON_BELOW),
+                    ): _number(-20, 20, 0.5, "°C"),
+                    vol.Optional(
+                        CONF_SNOW_OFF_ABOVE,
+                        default=weather.get(CONF_SNOW_OFF_ABOVE, DEFAULT_SNOW_OFF_ABOVE),
+                    ): _number(-20, 25, 0.5, "°C"),
+                    vol.Optional(
+                        CONF_LEAVES_WIND,
+                        default=weather.get(CONF_LEAVES_WIND, DEFAULT_LEAVES_WIND),
+                    ): _number(5, 120, 1, "km/h"),
+                }
+            ),
+        )
+
+    async def async_step_home(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """What passes by now and then."""
+        if user_input is not None:
+            return self._save({SECTION_HOME: user_input})
+        home = self._opts.get(SECTION_HOME) or {}
+        return self.async_show_form(
+            step_id="home",
+            data_schema=vol.Schema(
+                {
+                    _optional(CONF_WASTE_ENTITY, home): _entity("sensor"),
+                    _optional(CONF_PACKAGE_ENTITY, home): _entity(["binary_sensor", "input_boolean"]),
+                    _optional(CONF_MAIL_ENTITY, home): _entity(
+                        ["binary_sensor", "input_boolean", "sensor"]
+                    ),
+                    _optional(CONF_VACUUM_ENTITIES, home): _entity("vacuum", multiple=True),
+                    vol.Optional(
+                        CONF_VACUUM_STYLE,
+                        default=home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
+                    ): _style(CONF_VACUUM_STYLE, VACUUM_STYLES),
+                    vol.Optional(
+                        CONF_ICE_CREAM_ABOVE,
+                        default=home.get(CONF_ICE_CREAM_ABOVE, DEFAULT_ICE_CREAM_ABOVE),
+                    ): _number(10, 45, 0.5, "°C"),
+                    _optional(CONF_BEDTIME_ENTITY, home): _entity(
+                        ["input_boolean", "binary_sensor", "switch"]
+                    ),
+                    _optional(CONF_TREE_LIGHT_ENTITY, home): _entity(["light", "switch"]),
+                }
+            ),
+        )

@@ -22,9 +22,19 @@
   "options": {
     "step": {
       "init": {
+        "title": "Seasonal Effects",
+        "description": "What do you want to change?",
+        "menu_options": {
+          "general": "General: users, dashboards, screens",
+          "holidays": "Holidays: calendar, themes, countdown",
+          "birthdays": "Birthdays",
+          "weather": "Weather",
+          "home": "Around the house"
+        }
+      },
+      "general": {
         "title": "General",
         "data": {
-          "country": "Holiday calendar",
           "users": "Users",
           "dashboards": "Dashboards",
           "browsers": "Screens (Browser Mod)"
@@ -32,69 +42,68 @@
         "data_description": {
           "users": "Who sees the effects. Leave empty for everybody.",
           "dashboards": "Only on these dashboards. Empty: on every page, including settings.",
-          "browsers": "Only on these browsers registered with Browser Mod. Empty: on every screen.",
-          "country": "Holidays fall on other days per country, for example Mother's Day, Father's Day, St. Nicholas and carnival."
+          "browsers": "Only on these browsers registered with Browser Mod. Empty: on every screen."
         }
       },
-      "effects": {
-        "title": "Effects",
+      "holidays": {
+        "title": "Holidays",
         "data": {
+          "country": "Holiday calendar",
           "themes": "Themes",
           "carnival_style": "Look of the carnival float",
           "countdown": "New Year's countdown"
         },
         "data_description": {
+          "country": "Holidays fall on other days per country, for example Mother's Day, Father's Day, St. Nicholas and carnival.",
           "themes": "Which holidays get an animation.",
           "countdown": "The last ten seconds before midnight count down on screen, on Home Assistant's clock."
+        }
+      },
+      "birthdays": {
+        "title": "Birthdays",
+        "description": "Banners and confetti on a birthday, with the name of whoever's birthday it is.",
+        "data": {
+          "birthday_calendar": "Birthday calendars",
+          "birthday_keyword": "Keyword (optional)"
         },
-        "sections": {
-          "weather": {
-            "name": "Weather",
-            "description": "Snow, rain, thunder and falling leaves. Turn them on and off with the switches or the settings card.",
-            "data": {
-              "weather_entity": "Weather entity",
-              "temperature_entity": "Outside temperature (optional)",
-              "snow_on_below": "Snow from below",
-              "snow_off_above": "No more snow above",
-              "leaves_wind": "Leaves from wind speed"
-            },
-            "data_description": {
-              "temperature_entity": "Without it, the temperature of the weather entity is used.",
-              "snow_on_below": "It also snows on screen when the weather entity reports snow or hail."
-            }
-          },
-          "home": {
-            "name": "Home",
-            "description": "Things that pass by now and then. Leave a field empty to skip it.",
-            "data": {
-              "waste_entity": "Waste collection today",
-              "package_entity": "Package expected today",
-              "mail_entity": "Mail expected today",
-              "vacuum_entities": "Robot vacuums",
-              "vacuum_style": "Look of the robot vacuum",
-              "ice_cream_above": "Ice-cream cart from",
-              "bedtime_entity": "Bedtime",
-              "tree_light_entity": "Christmas tree light"
-            },
-            "data_description": {
-              "waste_entity": "A sensor with today's waste type (for example gft, paper, pmd), or empty / none when there is no collection.",
-              "mail_entity": "On, or a number above zero (for example a PostNL letters sensor): a postman cycles by.",
-              "bedtime_entity": "A moon goes down once when this turns on.",
-              "tree_light_entity": "The lights in the drawn tree follow this light."
-            }
-          },
-          "birthday": {
-            "name": "Birthday",
-            "description": "Banners and confetti on a birthday, with the name of whoever's birthday it is.",
-            "data": {
-              "birthday_calendar": "Birthday calendars",
-              "birthday_keyword": "Keyword (optional)"
-            },
-            "data_description": {
-              "birthday_keyword": "Only an event whose title or description contains this text counts. Empty: every event counts.",
-              "birthday_calendar": "One or more calendars, for example the birthday calendar of your contacts or a family calendar. The name comes from the event title, such as \"Verjaardag van Jan\", \"Jan's birthday\" or \"Jan (1986)\"; a birth year gives the age."
-            }
-          }
+        "data_description": {
+          "birthday_keyword": "Only an event whose title or description contains this text counts. Empty: every event counts.",
+          "birthday_calendar": "One or more calendars, for example the birthday calendar of your contacts or a family calendar. The name comes from the event title, such as \"Verjaardag van Jan\", \"Jan's birthday\" or \"Jan (1986)\"; a birth year gives the age."
+        }
+      },
+      "weather": {
+        "title": "Weather",
+        "description": "Snow, rain, thunder and falling leaves. Turn them on and off with the switches or the settings card.",
+        "data": {
+          "weather_entity": "Weather entity",
+          "temperature_entity": "Outside temperature (optional)",
+          "snow_on_below": "Snow from below",
+          "snow_off_above": "No more snow above",
+          "leaves_wind": "Leaves from wind speed"
+        },
+        "data_description": {
+          "temperature_entity": "Without it, the temperature of the weather entity is used.",
+          "snow_on_below": "It also snows on screen when the weather entity reports snow or hail."
+        }
+      },
+      "home": {
+        "title": "Around the house",
+        "description": "Things that pass by now and then. Leave a field empty to skip it.",
+        "data": {
+          "waste_entity": "Waste collection today",
+          "package_entity": "Package expected today",
+          "mail_entity": "Mail expected today",
+          "vacuum_entities": "Robot vacuums",
+          "vacuum_style": "Look of the robot vacuum",
+          "ice_cream_above": "Ice-cream cart from",
+          "bedtime_entity": "Bedtime",
+          "tree_light_entity": "Christmas tree light"
+        },
+        "data_description": {
+          "waste_entity": "A sensor with today's waste type (for example gft, paper, pmd), or empty / none when there is no collection.",
+          "mail_entity": "On, or a number above zero (for example a PostNL letters sensor): a postman cycles by.",
+          "bedtime_entity": "A moon goes down once when this turns on.",
+          "tree_light_entity": "The lights in the drawn tree follow this light."
         }
       }
     }
