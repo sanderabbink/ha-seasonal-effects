@@ -18,7 +18,8 @@
 (() => {
   if (window.__seasonalEffects) return;
   window.__seasonalEffects = true;
-  const NL = String(document.documentElement.lang || navigator.language || 'en').toLowerCase().startsWith('nl');
+  const TAAL = String(document.documentElement.lang || navigator.language || 'en').toLowerCase();
+  const NL = TAAL.startsWith('nl'), DE = TAAL.startsWith('de');
   const rustig = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Home Assistant's clock: the integration sends its time and time zone, so a tablet that runs a
   // little fast or in another time zone still counts down to the right midnight.
@@ -168,6 +169,62 @@
 
   /* ---------- nieuwe figuren (december 2026) ---------- */
   const svg = (vb, w, h, inhoud) => `<svg viewBox="${vb}" width="${w}" height="${h}" xmlns="http://www.w3.org/2000/svg">${inhoud}</svg>`;
+  // Nikolaus (Germany, 6 December): a bishop on foot with his crozier and a sack of presents, a donkey
+  // with gift baskets behind him, and a filled boot left on the doorstep.
+  const NIKOLAUS = svg('-48 -50 108 152', 104, 146, `<g class="hs-stap">
+    <path d="M-38 10 Q-46 32 -35 46 Q-21 54 -10 42 Q-5 24 -15 10 Q-26 3 -38 10 Z" fill="#8b6a3e"/>
+    <path d="M-36 14 Q-26 20 -16 13" stroke="#5e4526" stroke-width="2" fill="none"/>
+    <circle cx="-31" cy="8" r="5" fill="#ff9a1f"/><circle cx="-22" cy="6" r="4" fill="#8a5a2b"/>
+    <path d="M-17 10 L-15 -5 Q-14 -11 -8 -9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M-17 10 L-15 -5 Q-14 -11 -8 -9" stroke="#e0483e" stroke-width="3" fill="none" stroke-dasharray="2.5 2.5" stroke-linecap="round"/>
+    <path d="M-15 42 L-19 96 L19 96 L15 42 Z" fill="#f4f2ec"/>
+    <path d="M-12 98 L-3 98 M4 98 L13 98" stroke="#333" stroke-width="5" stroke-linecap="round"/>
+    <path d="M-14 22 Q0 16 14 22 L25 91 Q0 97 -25 91 Z" fill="#b5122b"/>
+    <path d="M-6 24 L-9 93 M6 24 L9 93" stroke="#e8c45a" stroke-width="4"/>
+    <path d="M-25 91 Q0 97 25 91" stroke="#e8c45a" stroke-width="3" fill="none"/>
+    <path d="M-10 26 Q-18 18 -20 11" stroke="#b5122b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="-20" cy="10" r="4" fill="#f2c9a5"/>
+    <path d="M31 100 L31 -18" stroke="#e8c45a" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M31 -18 Q29 -40 43 -40 Q53 -38 51 -28 Q49 -21 43 -25" stroke="#e8c45a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M10 27 Q22 36 28 42" stroke="#b5122b" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <circle cx="30" cy="43" r="4" fill="#f2c9a5"/>
+    <circle cx="0" cy="4" r="11" fill="#f2c9a5"/>
+    <path d="M-11 2 Q-13 30 0 35 Q13 30 11 2 Q7 12 0 12 Q-7 12 -11 2 Z" fill="#fff"/>
+    <path d="M-6 11 Q0 7 6 11" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <circle cx="-3.5" cy="2" r="1.3" fill="#222"/><circle cx="4" cy="2" r="1.3" fill="#222"/>
+    <circle cx="1" cy="6" r="1.8" fill="#e8a888"/>
+    <path d="M-11 -5 L-11 -22 Q-6 -37 0 -43 Q6 -37 11 -22 L11 -5 Z" fill="#f7f3e6" stroke="#e8c45a" stroke-width="1.5"/>
+    <path d="M0 -36 L0 -13 M-6 -27 L6 -27" stroke="#c8102e" stroke-width="2.8"/>
+    <rect x="-12" y="-8" width="24" height="5" fill="#e8c45a"/>
+  </g>`);
+  const ESEL = svg('0 0 126 92', 112, 82, `<g class="hs-stap">
+    <path d="M28 62 L26 87 M40 62 L42 87 M80 62 L78 87 M92 60 L96 87" stroke="#8a8580" stroke-width="6" stroke-linecap="round"/>
+    <path d="M23 88 L29 88 M39 88 L45 88 M75 88 L81 88 M93 88 L99 88" stroke="#3a3530" stroke-width="4" stroke-linecap="round"/>
+    <path d="M23 48 Q12 52 14 68" stroke="#8a8580" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <ellipse cx="14" cy="70" rx="3" ry="5" fill="#4a4540"/>
+    <ellipse cx="60" cy="52" rx="38" ry="16" fill="#9e9891"/>
+    <ellipse cx="60" cy="61" rx="26" ry="6" fill="#c9c4bd"/>
+    <path d="M88 48 Q98 32 101 23 L113 29 Q107 44 97 58 Z" fill="#9e9891"/>
+    <path d="M90 44 Q99 30 102 22" stroke="#4a4540" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M100 22 L93 1 L104 17 Z" fill="#8a8580"/><path d="M106 20 L107 -1 L111 18 Z" fill="#8a8580"/>
+    <ellipse cx="110" cy="30" rx="13" ry="8" fill="#9e9891" transform="rotate(30 110 30)"/>
+    <ellipse cx="116" cy="36" rx="6" ry="5" fill="#c9c4bd"/>
+    <circle cx="107" cy="26" r="1.6" fill="#222"/>
+    <path d="M43 37 L77 37 L79 57 L41 57 Z" fill="#c8102e"/>
+    <path d="M41 57 L79 57" stroke="#e8c45a" stroke-width="3"/>
+    <rect x="47" y="40" width="9" height="9" fill="#3fa364"/><path d="M51.5 40 L51.5 49 M47 44.5 L56 44.5" stroke="#ffd34d" stroke-width="2"/>
+    <rect x="59" y="37" width="10" height="12" fill="#5b8def"/><path d="M64 37 L64 49" stroke="#fff" stroke-width="2"/>
+    <circle cx="73" cy="44" r="4.5" fill="#ff9a1f"/>
+    <rect x="45" y="47" width="30" height="18" rx="3" fill="#b07b3e"/>
+    <path d="M45 53 L75 53 M45 59 L75 59 M52 47 L52 65 M60 47 L60 65 M68 47 L68 65" stroke="#8b5e2b" stroke-width="1.4"/>
+  </g>`);
+  const STIEFEL = svg('0 0 40 46', 34, 39, `
+    <circle cx="11" cy="9" r="5" fill="#ff9a1f"/><circle cx="20" cy="7" r="4.5" fill="#8a5a2b"/>
+    <path d="M25 12 L26 1 Q27 -3 31 -1" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M25 12 L26 1 Q27 -3 31 -1" stroke="#e0483e" stroke-width="2.6" fill="none" stroke-dasharray="2 2" stroke-linecap="round"/>
+    <path d="M7 14 L7 38 Q7 44 14 44 L34 44 Q39 44 37 37 Q35 32 26 31 L26 14 Z" fill="#c8102e"/>
+    <rect x="5" y="10" width="23" height="7" rx="3.5" fill="#fff"/>`);
+
   const wiel = (x, y, r, cls = 'hs-wiel') => `<g class="${cls}"><circle cx="${x}" cy="${y}" r="${r}" fill="#2b2b2b"/><circle cx="${x}" cy="${y}" r="${r * 0.42}" fill="#bdbdbd"/><path d="M${x} ${y - r * 0.8} L${x} ${y + r * 0.8} M${x - r * 0.8} ${y} L${x + r * 0.8} ${y}" stroke="#8a8a8a" stroke-width="2"/></g>`;
   const hart = (x, y, s, k) => `<path transform="translate(${x} ${y}) scale(${s})" d="M0 -6 C-6 -17 -24 -10 -17 5 L0 20 L17 5 C24 -10 6 -17 0 -6 Z" fill="${k}"/>
     <path transform="translate(${x} ${y}) scale(${s})" d="M-11 -6 Q-12 -1 -8 3" stroke="#fff" stroke-opacity=".5" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
@@ -343,7 +400,11 @@
     organic: ['#7fb38f', 'ORGANIC'], green: ['#7fb38f', 'GREEN'], garden: ['#7fb38f', 'GARDEN'], compost: ['#7fb38f', 'COMPOST'],
     paper: ['#5b8def', 'PAPER'], plastic: ['#d98e4a', 'PLASTIC'], packaging: ['#d98e4a', 'PACKAGING'],
     recycling: ['#d98e4a', 'RECYCLING'], residual: ['#8fa9b8', 'GENERAL'], general: ['#8fa9b8', 'GENERAL'],
-    rest: ['#8fa9b8', 'REST'], textile: ['#9b7ede', 'TEXTILE'], glass: ['#3fa364', 'GLASS']
+    rest: ['#8fa9b8', 'REST'], textile: ['#9b7ede', 'TEXTILE'], glass: ['#3fa364', 'GLASS'],
+    // German bins
+    bio: ['#8b6a3e', 'BIO'], 'biomüll': ['#8b6a3e', 'BIO'], biotonne: ['#8b6a3e', 'BIO'], altpapier: ['#5b8def', 'PAPIER'],
+    gelb: ['#e8b923', 'GELB'], 'gelbe tonne': ['#e8b923', 'GELB'], 'gelber sack': ['#e8b923', 'GELB'], wertstoff: ['#e8b923', 'WERTSTOFF'],
+    'restmüll': ['#5f6b73', 'RESTMÜLL'], glas: ['#3fa364', 'GLAS']
   };
   // A darker shade of a colour, for text and the bin.
   const donker = (hex, f = 0.62) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * f)
@@ -361,7 +422,8 @@
   };
   const ICOON_VAN = {organic: 'gft', green: 'gft', garden: 'gft', compost: 'gft', paper: 'papier', plastic: 'pmd',
     packaging: 'pmd', recycling: 'recycle', residual: 'restafval', general: 'restafval', rest: 'restafval',
-    textile: 'textiel', glass: 'glas'};
+    textile: 'textiel', glass: 'glas', bio: 'gft', 'biomüll': 'gft', biotonne: 'gft', altpapier: 'papier',
+    gelb: 'pmd', 'gelbe tonne': 'pmd', 'gelber sack': 'pmd', wertstoff: 'pmd', 'restmüll': 'restafval'};
   // Rear loader in the colour of the waste. Halfway it stops, lifts the bin into the back and drives on.
   const VUILNISWAGEN = (soort, duur) => {
     const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 9)];
@@ -505,7 +567,7 @@
 
   // Warm weather: a retro ice-cream van with a big cone on the roof. Halfway it stops, opens its
   // hatch and holds out a cone; little music notes float up while it drives (no sound).
-  const IJS_TEKST = NL ? 'IJS' : 'ICE CREAM';
+  const IJS_TEKST = NL ? 'IJS' : DE ? 'EIS' : 'ICE CREAM';
   const IJSCO = (duur) => {
     const tijd = `dur="${duur.toFixed(1)}s" fill="freeze"`;
     const noot = (x, vertraging) => `<text x="${x}" y="0" font-family="sans-serif" font-size="15" fill="#e06a9a" opacity="0">♪
@@ -655,7 +717,15 @@
   // Wat er voorbijkomt per naam. Elke functie geeft een lijst figuurtjes terug.
   const FIGUREN = {
     'christmas': () => [{cls: 'vlieg', svg: KERSTMAN, duur: rnd(13, 18), top: rnd(30, 55) + 'vh'}],
+    'nikolaus': () => {
+      const duur = rnd(28, 34);
+      return [
+        {cls: 'loop', svg: NIKOLAUS, duur, breed: 104, stap: '.5s', stiefel: true},
+        {cls: 'loop', svg: ESEL, duur: duur * rnd(0.95, 1.05), wacht: rnd(2.6, 3.6), breed: 112, stap: '.42s'}];
+    },
     'sinterklaas': () => {
+      // In Germany St. Nicholas comes on foot, as Nikolaus.
+      if (config && config.country === 'de') return FIGUREN.nikolaus();
       // Sint voorop, de twee pieten elk met een eigen tempo en een eigen start erachter.
       const duur = rnd(26, 32);
       return [
@@ -720,6 +790,15 @@
           const x = e.getBoundingClientRect().left + 20;
           if (x < 0 || x > window.innerWidth - 40) return;
           zet(l, {cls: 'envelop', svg: ENVELOP, duur: 14, left: x + 'px', los: true});
+        }, rnd(0.35, 0.6) * o.duur * 1000);
+      }
+      if (o.stiefel) {
+        // Nikolaus fills a boot on the way, and it stays on the doorstep for a while.
+        setTimeout(() => {
+          if (!e.isConnected) return;
+          const x = e.getBoundingClientRect().left + 10;
+          if (x < 0 || x > window.innerWidth - 40) return;
+          zet(l, {cls: 'ei', svg: STIEFEL, duur: 60, left: x + 'px', los: true});
         }, rnd(0.35, 0.6) * o.duur * 1000);
       }
       if (o.eieren) {
@@ -1055,7 +1134,7 @@
     l.appendChild(d);
   };
   const grootWeg = () => { const l = document.getElementById('hs-aftel'); if (l) l.remove(); };
-  const nieuwjaarsgroet = (jaar) => (NL ? `Gelukkig nieuwjaar ${jaar}!` : `Happy New Year ${jaar}!`);
+  const nieuwjaarsgroet = (jaar) => (NL ? `Gelukkig nieuwjaar ${jaar}!` : DE ? `Frohes neues Jahr ${jaar}!` : `Happy New Year ${jaar}!`);
   const aftellenAan = () => !config || config.countdown !== false;
 
   // Oud en Nieuw: af en toe een vuurwerkpijl. De laatste tien seconden tellen af (op de klok van
@@ -1321,6 +1400,20 @@
         mothers_day: "Mother's Day", fathers_day: "Father's Day", halloween: 'Halloween', st_martin: "St. Martin's Day"},
     },
   };
+  TEKSTEN.de = {
+    title: 'Saisonale Effekte', effects: 'Effekte', today: 'Heute', theme: 'Thema',
+    automatic: 'Automatisch', holidaysSection: 'Feiertage', weatherSection: 'Wetter', passSection: 'Vorbeikommer',
+    holidays: 'Feiertagsthema', snow: 'Schnee', rain: 'Regen und Gewitter', leaves: 'Herbstblätter',
+    waste: 'Müllwagen', package: 'Lieferwagen', mail: 'Briefträger', vacuum: 'Saugroboter', ice_cream: 'Eiswagen', bedtime: 'Schlafenszeit-Mond',
+    edTitle: 'Titel', edStatus: 'Statuszeile anzeigen', edTheme: 'Themenwahl anzeigen', edTry: 'Knöpfe zum Ausprobieren', edGroups: 'Gruppen',
+    snowModes: {automatic: 'Automatisch (Wetter)', on: 'Immer an', off: 'Aus'},
+    tryIt: 'Jetzt auf diesem Bildschirm zeigen', notFound: 'Saisonale Effekte ist nicht eingerichtet.', off: 'aus',
+    snowing: 'es schneit', raining: 'Regen', thunder: 'Gewitter', windy: 'Blätter',
+    seasons: {spring: 'Frühling', summer: 'Sommer', autumn: 'Herbst', winter: 'Winter'},
+    themes: {none: 'Keins', new_year: 'Silvester', birthday: 'Geburtstag', sinterklaas: 'Nikolaus', christmas: 'Weihnachten',
+      kings_day: 'Königstag', easter: 'Ostern', carnival: 'Karneval', valentine: 'Valentinstag', liberation_day: 'Befreiungstag',
+      mothers_day: 'Muttertag', fathers_day: 'Vatertag', halloween: 'Halloween', st_martin: 'Sankt Martin'},
+  };
   const ICONEN = {
     effects: 'mdi:creation', holidays: 'mdi:party-popper', snow: 'mdi:snowflake', rain: 'mdi:weather-lightning-rainy',
     leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', mail: 'mdi:email-fast', vacuum: 'mdi:robot-vacuum',
@@ -1390,7 +1483,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 
     _t() {
       const taal = String((this._hass && (this._hass.locale && this._hass.locale.language || this._hass.language)) || 'en');
-      return TEKSTEN[taal.startsWith('nl') ? 'nl' : 'en'];
+      return TEKSTEN[taal.startsWith('nl') ? 'nl' : taal.startsWith('de') ? 'de' : 'en'];
     }
 
     _schakelaar(sleutel) {
@@ -1551,7 +1644,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 
     _t() {
       const taal = String((this._hass && (this._hass.locale && this._hass.locale.language || this._hass.language)) || 'en');
-      return TEKSTEN[taal.startsWith('nl') ? 'nl' : 'en'];
+      return TEKSTEN[taal.startsWith('nl') ? 'nl' : taal.startsWith('de') ? 'de' : 'en'];
     }
 
     _schema() {
@@ -1599,8 +1692,8 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
     window.customCards = window.customCards || [];
     window.customCards.push({
       type: 'seasonal-effects-card',
-      name: NL ? 'Seizoenseffecten' : 'Seasonal Effects',
-      description: NL ? 'Zet de seizoenseffecten aan en uit.' : 'Turn the seasonal effects on and off.',
+      name: NL ? 'Seizoenseffecten' : DE ? 'Saisonale Effekte' : 'Seasonal Effects',
+      description: NL ? 'Zet de seizoenseffecten aan en uit.' : DE ? 'Schalte die saisonalen Effekte ein und aus.' : 'Turn the seasonal effects on and off.',
       preview: true,
     });
   }

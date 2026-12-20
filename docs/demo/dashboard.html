@@ -40,7 +40,7 @@
 <main id="raster"></main>
 <home-assistant></home-assistant>
 <script>
-  if (new URLSearchParams(location.search).get('lang') === 'nl') document.documentElement.lang = 'nl';
+  { const t = new URLSearchParams(location.search).get('lang'); if (t) document.documentElement.lang = t; }
   // Headless screenshots may report the page as hidden, which clears passers-by; keep it 'visible'.
   Object.defineProperty(document, 'hidden', {get: () => false});
   Object.defineProperty(document, 'visibilityState', {get: () => 'visible'});
@@ -110,6 +110,7 @@
       active: true, entity_id: 'sensor.seasonal_effects_theme', dashboards: [], browsers: [],
       // ?now=2026-12-31T22:59:45Z&tz=Europe/Amsterdam shows the New Year's countdown at any moment.
       now: q.get('now') ? new Date(Date.parse(q.get('now')) + (Date.now() - geladen)).toISOString() : undefined,
+      country: q.get('country') || 'nl',
       time_zone: q.get('tz') || undefined, countdown: q.get('countdown') !== 'off',
       entities: {theme: 'sensor.seasonal_effects_theme', theme_mode: 'select.seasonal_effects_theme_mode',
         snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',

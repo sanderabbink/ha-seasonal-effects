@@ -1,0 +1,329 @@
+{
+  "title": "Saisonale Effekte",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Saisonale Effekte",
+        "description": "Animationen zu Feiertagen und Wetter auf deinen Dashboards. Welche Entitäten verfolgt werden, wählst du danach unter Konfigurieren.",
+        "data": {
+          "country": "Feiertagskalender",
+          "users": "Benutzer"
+        },
+        "data_description": {
+          "users": "Wer die Effekte sieht. Leer lassen für alle.",
+          "country": "Feiertage fallen je nach Land auf andere Tage, zum Beispiel Muttertag, Vatertag, Nikolaus und Karneval."
+        }
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Saisonale Effekte ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Allgemein",
+        "data": {
+          "country": "Feiertagskalender",
+          "users": "Benutzer",
+          "dashboards": "Dashboards",
+          "browsers": "Bildschirme (Browser Mod)"
+        },
+        "data_description": {
+          "users": "Wer die Effekte sieht. Leer lassen für alle.",
+          "dashboards": "Nur auf diesen Dashboards. Leer: auf jeder Seite, auch in den Einstellungen.",
+          "browsers": "Nur auf diesen bei Browser Mod registrierten Browsern. Leer: auf jedem Bildschirm.",
+          "country": "Feiertage fallen je nach Land auf andere Tage, zum Beispiel Muttertag, Vatertag, Nikolaus und Karneval."
+        }
+      },
+      "effects": {
+        "title": "Effekte",
+        "data": {
+          "themes": "Themen",
+          "carnival_style": "Aussehen des Karnevalswagens",
+          "countdown": "Silvester-Countdown"
+        },
+        "data_description": {
+          "themes": "Welche Feiertage eine Animation bekommen.",
+          "countdown": "Die letzten zehn Sekunden vor Mitternacht zählen auf dem Bildschirm herunter, nach der Uhr von Home Assistant."
+        },
+        "sections": {
+          "weather": {
+            "name": "Wetter",
+            "description": "Schnee, Regen, Gewitter und fallende Blätter. Schalte sie mit den Schaltern oder der Einstellungskarte ein und aus.",
+            "data": {
+              "weather_entity": "Wetter-Entität",
+              "temperature_entity": "Außentemperatur (optional)",
+              "snow_on_below": "Schnee unter",
+              "snow_off_above": "Kein Schnee mehr über",
+              "leaves_wind": "Blätter ab Windgeschwindigkeit"
+            },
+            "data_description": {
+              "temperature_entity": "Ohne diesen Sensor wird die Temperatur der Wetter-Entität verwendet.",
+              "snow_on_below": "Es schneit auch auf dem Bildschirm, wenn die Wetter-Entität Schnee oder Hagel meldet."
+            }
+          },
+          "home": {
+            "name": "Zuhause",
+            "description": "Dinge, die ab und zu vorbeikommen. Lass ein Feld leer, um es zu überspringen.",
+            "data": {
+              "waste_entity": "Müllabfuhr heute",
+              "package_entity": "Paket heute erwartet",
+              "mail_entity": "Post heute erwartet",
+              "vacuum_entities": "Saugroboter",
+              "vacuum_style": "Aussehen des Saugroboters",
+              "ice_cream_above": "Eiswagen ab",
+              "bedtime_entity": "Schlafenszeit",
+              "tree_light_entity": "Weihnachtsbaumbeleuchtung"
+            },
+            "data_description": {
+              "waste_entity": "Ein Sensor mit der heutigen Müllart (zum Beispiel bio, papier, gelb), oder leer / none, wenn nichts abgeholt wird.",
+              "mail_entity": "Ein, oder eine Zahl über null (zum Beispiel ein Briefsensor): ein Briefträger radelt vorbei.",
+              "bedtime_entity": "Ein Mond geht einmal unter, wenn dies eingeschaltet wird.",
+              "tree_light_entity": "Die Lichter im gezeichneten Baum folgen diesem Licht."
+            }
+          },
+          "birthday": {
+            "name": "Geburtstag",
+            "description": "Girlanden und Konfetti an einem Geburtstag.",
+            "data": {
+              "birthday_calendar": "Geburtstagskalender",
+              "birthday_keyword": "Stichwort (optional)"
+            },
+            "data_description": {
+              "birthday_keyword": "Nur ein Termin, dessen Beschreibung diesen Text enthält, zählt. Leer: jeder Termin zählt."
+            }
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "country": {
+      "options": {
+        "nl": "Niederlande",
+        "be": "Belgien",
+        "de": "Deutschland",
+        "generic": "Anderes Land (allgemeine Feiertage)"
+      }
+    },
+    "themes": {
+      "options": {
+        "new_year": "Silvester",
+        "birthday": "Geburtstag",
+        "sinterklaas": "Nikolaus",
+        "christmas": "Weihnachten",
+        "kings_day": "Königstag (NL)",
+        "easter": "Ostern",
+        "carnival": "Karneval / Fasching",
+        "valentine": "Valentinstag",
+        "liberation_day": "Befreiungstag (NL)",
+        "mothers_day": "Muttertag",
+        "fathers_day": "Vatertag",
+        "halloween": "Halloween",
+        "st_martin": "Sankt Martin"
+      }
+    },
+    "vacuum_style": {
+      "options": {
+        "disc": "Rund mit Staubspur",
+        "face": "Mit Gesicht",
+        "cat": "Mit Katze obendrauf",
+        "mixed": "Wechselnd"
+      }
+    },
+    "carnival_style": {
+      "options": {
+        "head": "Großer nickender Kopf",
+        "dancers": "Tänzer und Konfetti",
+        "band": "Kleiner Wagen mit Blaskapelle",
+        "mixed": "Wechselnd"
+      }
+    },
+    "effect": {
+      "options": {
+        "fireworks": "Feuerwerk",
+        "confetti": "Konfetti",
+        "santa": "Vorbeifliegender Weihnachtsmann",
+        "snow_burst": "Schneeschauer",
+        "countdown": "Countdown ab 10, dann Feuerwerk",
+        "pass_by": "Vorbeikommer"
+      }
+    },
+    "passer_by": {
+      "options": {
+        "waste": "Müllwagen",
+        "package": "Lieferwagen",
+        "mail": "Briefträger",
+        "vacuum": "Saugroboter",
+        "ice_cream": "Eiswagen",
+        "bedtime": "Schlafenszeit-Mond",
+        "carnival": "Karnevalswagen"
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "theme": {
+        "name": "Thema",
+        "state": {
+          "new_year": "Silvester",
+          "birthday": "Geburtstag",
+          "sinterklaas": "Nikolaus",
+          "christmas": "Weihnachten",
+          "kings_day": "Königstag (NL)",
+          "easter": "Ostern",
+          "carnival": "Karneval / Fasching",
+          "valentine": "Valentinstag",
+          "liberation_day": "Befreiungstag (NL)",
+          "mothers_day": "Muttertag",
+          "fathers_day": "Vatertag",
+          "halloween": "Halloween",
+          "st_martin": "Sankt Martin",
+          "none": "Keins"
+        },
+        "state_attributes": {
+          "season": {
+            "name": "Jahreszeit",
+            "state": {
+              "spring": "Frühling",
+              "summer": "Sommer",
+              "autumn": "Herbst",
+              "winter": "Winter"
+            }
+          },
+          "weather": {
+            "name": "Wettereffekt",
+            "state": {
+              "none": "Keiner",
+              "rain": "Regen",
+              "thunder": "Gewitter",
+              "leaves": "Blätter"
+            }
+          }
+        }
+      },
+      "next_theme": {
+        "name": "Nächstes Thema",
+        "state": {
+          "new_year": "Silvester",
+          "sinterklaas": "Nikolaus",
+          "christmas": "Weihnachten",
+          "kings_day": "Königstag (NL)",
+          "easter": "Ostern",
+          "carnival": "Karneval / Fasching",
+          "valentine": "Valentinstag",
+          "liberation_day": "Befreiungstag (NL)",
+          "mothers_day": "Muttertag",
+          "fathers_day": "Vatertag",
+          "halloween": "Halloween",
+          "st_martin": "Sankt Martin",
+          "none": "Keins"
+        },
+        "state_attributes": {
+          "starts": {
+            "name": "Beginnt"
+          },
+          "date": {
+            "name": "Datum"
+          },
+          "days": {
+            "name": "Tage"
+          }
+        }
+      }
+    },
+    "select": {
+      "theme_mode": {
+        "name": "Themenmodus",
+        "state": {
+          "new_year": "Silvester",
+          "birthday": "Geburtstag",
+          "sinterklaas": "Nikolaus",
+          "christmas": "Weihnachten",
+          "kings_day": "Königstag (NL)",
+          "easter": "Ostern",
+          "carnival": "Karneval / Fasching",
+          "valentine": "Valentinstag",
+          "liberation_day": "Befreiungstag (NL)",
+          "mothers_day": "Muttertag",
+          "fathers_day": "Vatertag",
+          "halloween": "Halloween",
+          "st_martin": "Sankt Martin",
+          "none": "Keins",
+          "automatic": "Automatisch"
+        }
+      },
+      "snow_mode": {
+        "name": "Schnee",
+        "state": {
+          "automatic": "Automatisch (Wetter)",
+          "on": "Immer an",
+          "off": "Aus"
+        }
+      }
+    },
+    "binary_sensor": {
+      "snow": {
+        "name": "Schnee"
+      }
+    },
+    "switch": {
+      "effects": {
+        "name": "Effekte"
+      },
+      "holidays": {
+        "name": "Feiertagsthema"
+      },
+      "rain": {
+        "name": "Regen und Gewitter"
+      },
+      "leaves": {
+        "name": "Herbstblätter"
+      },
+      "waste": {
+        "name": "Müllwagen"
+      },
+      "package": {
+        "name": "Lieferwagen"
+      },
+      "mail": {
+        "name": "Briefträger"
+      },
+      "vacuum": {
+        "name": "Saugroboter"
+      },
+      "ice_cream": {
+        "name": "Eiswagen"
+      },
+      "bedtime": {
+        "name": "Schlafenszeit-Mond"
+      }
+    }
+  },
+  "services": {
+    "play": {
+      "name": "Effekt abspielen",
+      "description": "Zeigt einen Effekt einmal auf den Bildschirmen mit Saisonalen Effekten, zum Beispiel Feuerwerk um Mitternacht oder den Lieferwagen, wenn die Türklingel einen Boten sieht.",
+      "fields": {
+        "effect": {
+          "name": "Effekt",
+          "description": "Was gezeigt wird."
+        },
+        "passer_by": {
+          "name": "Vorbeikommer",
+          "description": "Wer vorbeikommt, beim Effekt Vorbeikommer."
+        },
+        "browsers": {
+          "name": "Bildschirme",
+          "description": "Browser-IDs von Browser Mod. Leer: jeder Bildschirm, der die Effekte zeigt."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "passer_by_needed": {
+      "message": "Wähle einen Vorbeikommer für den Effekt Vorbeikommer."
+    }
+  }
+}

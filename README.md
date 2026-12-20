@@ -59,9 +59,12 @@ Under **Configure** you can then set:
 
 ### Holiday calendars
 
+The integration speaks English, Dutch and German; the screens and the settings card follow your Home Assistant language.
+
+
 | | Netherlands | Belgium | Germany | Other |
 |---|---|---|---|---|
-| St. Nicholas | 15 Nov – 5 Dec | 15 Nov – 6 Dec | 6 Dec (Nikolaustag) | – |
+| St. Nicholas | 15 Nov – 5 Dec | 15 Nov – 6 Dec | 6 Dec: Nikolaus walks by with his donkey and fills a boot | – |
 | Christmas | 6 – 26 Dec | 7 – 26 Dec | 1 – 26 Dec | 1 – 26 Dec |
 | Carnival | Sunday – Tuesday | Sunday – Tuesday | Weiberfastnacht – Tuesday | – |
 | Mother's Day | 2nd Sunday of May | 2nd Sunday of May | 2nd Sunday of May | – |
@@ -73,7 +76,7 @@ New Year's Eve (from 18:00 until 01:00), Easter (Sunday and Monday), Valentine's
 
 ### Waste types
 
-The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
+The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`, and German ones like `bio`, `altpapier`, `gelbe tonne`, `gelber sack` or `restmüll`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
 
 ## Settings card
 
