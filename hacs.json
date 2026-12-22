@@ -1,5 +1,7 @@
 {
   "name": "Seasonal Effects",
   "render_readme": true,
+  "zip_release": true,
+  "filename": "seasonal_effects.zip",
   "homeassistant": "2025.6.0"
 }

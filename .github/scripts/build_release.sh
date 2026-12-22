@@ -3,7 +3,7 @@
 #   build_release.sh <tag> <prerelease: true|false> [output dir]
 # Checks that the tag (v0.2.0, v0.2.0b1, v0.2.0rc1, ...) matches the version in manifest.json and that
 # a beta or release candidate is a GitHub pre-release and a normal version is not. The Marketplace
-# installs the source of the tag; the zip is only for people who install by hand.
+# installs this zip (zip_release in hacs.json).
 set -euo pipefail
 
 tag="${1:?tag missing}"

@@ -2,7 +2,7 @@
 # Make a release: scripts/release.sh 0.2.0b1   (beta, published as a pre-release)
 #                 scripts/release.sh 0.2.0     (normal release)
 # Sets the version in manifest.json, commits and pushes it to main, then creates the tag and the
-# GitHub release. The Marketplace installs the source of that tag.
+# GitHub release. The Release workflow then attaches the zip that the Marketplace installs.
 set -euo pipefail
 
 version="${1:?usage: scripts/release.sh <version, e.g. 0.2.0b1 or 0.2.0>}"

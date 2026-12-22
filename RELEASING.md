@@ -1,6 +1,7 @@
 # Releasing
 
-The Marketplace installs the source code of a release's tag, so the version in
+The Marketplace installs `seasonal_effects.zip` from the release (`zip_release` in `hacs.json`), so
+GitHub counts the downloads per version. The version in
 `custom_components/seasonal_effects/manifest.json` must match the tag. `scripts/release.sh` takes care
 of that.
 
@@ -19,6 +20,7 @@ Without that, they get the latest normal release; while there is none, they get 
 2. Run the script. It sets the version in `manifest.json`, commits and pushes that, and creates the tag
    and the GitHub release (a pre-release for a beta or release candidate).
 3. The *Release* workflow then checks that the tag matches `manifest.json` and the pre-release flag,
-   and attaches `seasonal_effects.zip` for people who install by hand. If it fails, delete the release
+   and attaches `seasonal_effects.zip`. Without that zip the Marketplace can't install the release, so
+   check that the workflow succeeded. If it fails, delete the release
    and its tag (`gh release delete v0.2.0b1 --cleanup-tag --yes`), fix the cause and run the script
    again with the same version.
