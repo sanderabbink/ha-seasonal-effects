@@ -1,7 +1,6 @@
 # Releasing
 
-The Marketplace installs `seasonal_effects.zip` from the release (`zip_release` in `hacs.json`), so
-GitHub counts the downloads per version. The version in
+The Marketplace installs `seasonal_effects.zip` from the release (`zip_release` in `hacs.json`). The version in
 `custom_components/seasonal_effects/manifest.json` must match the tag. `scripts/release.sh` takes care
 of that.
 
