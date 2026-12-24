@@ -22,14 +22,61 @@ jobs:
           category: integration
 
   tests:
+    name: tests (${{ matrix.name }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The minimum version promised in hacs.json (Home Assistant 2025.6.3).
+          - name: oldest
+            python: "3.13"
+            packages: "pytest-homeassistant-custom-component==0.13.254 pycares<5"
+          # The newest Home Assistant the test helper supports.
+          - name: newest
+            python: "3.14"
+            packages: "pytest-homeassistant-custom-component"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.13"
-      - run: pip install pytest-homeassistant-custom-component
+          python-version: ${{ matrix.python }}
+      - name: Install Home Assistant and the test helper
+        env:
+          PACKAGES: ${{ matrix.packages }}
+        run: |
+          set -f
+          pip install $PACKAGES
+      - name: Use the habluetooth version Home Assistant asks for
+        if: matrix.name == 'newest'
+        run: |
+          constraints=$(python -c "import importlib.util as u; print(u.find_spec('homeassistant').submodule_search_locations[0])")/package_constraints.txt
+          pip install "$(grep '^habluetooth==' "$constraints")"
+      # pip silently picks an old release when a new one needs a newer Python.
+      - name: Check that this really is the newest version
+        if: matrix.name == 'newest'
+        run: |
+          python - <<'EOF'
+          import json, sys, urllib.request
+          from importlib.metadata import version
+
+          name = "pytest-homeassistant-custom-component"
+          with urllib.request.urlopen(f"https://pypi.org/pypi/{name}/json") as reply:
+              newest = json.load(reply)["info"]
+          if version(name) != newest["version"]:
+              sys.exit(
+                  f"Installed {name} {version(name)}, newest is {newest['version']} "
+                  f"(Python {newest['requires_python']}): raise the Python version."
+              )
+          EOF
+      - name: Show the Home Assistant version
+        run: python -c "from importlib.metadata import version; print(version('homeassistant'))"
       - run: pytest -q
+
+  javascript:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
