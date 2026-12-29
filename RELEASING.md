@@ -11,7 +11,7 @@ of that.
 | Normal release | `scripts/release.sh 0.2.0` | normal release |
 
 Users only see betas and release candidates when they turn on *Show beta versions* for this repository.
-Without that, they get the latest normal release; while there is none, they get `main`.
+Without that, they get the latest normal release.
 
 ## Steps
 

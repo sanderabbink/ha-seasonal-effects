@@ -22,14 +22,13 @@ Only one thing passes by at a time, nothing moves while the screen is off, and w
 ### Marketplace (HACS)
 
 1. Open the Marketplace in Home Assistant and search for **Seasonal Effects**.
-   Not listed yet? Add `https://github.com/sanderabbink/ha-seasonal-effects` as a custom repository of type *Integration*.
 2. Download it and restart Home Assistant.
 3. Go to **Settings → Devices & services → Add integration → Seasonal Effects**.
 4. Refresh the browser (or the app) on the screens that should show the effects.
 
 ### Beta versions
 
-New features first appear as beta versions (such as `0.2.0b1`). While there is no normal release yet, every version is a beta, and without the beta option you get the newest code from `main`. To try them, open Seasonal Effects in the Marketplace, choose **Redownload** in the menu, turn on **Show beta versions** and pick the version. Please report what you run into in the [issues](https://github.com/sanderabbink/ha-seasonal-effects/issues). Switch the option off again to go back to normal releases.
+New features first appear as beta versions (such as `0.2.0b1`). To try them, open Seasonal Effects in the Marketplace, choose **Redownload** in the menu, turn on **Show beta versions** and pick the version. Please report what you run into in the [issues](https://github.com/sanderabbink/ha-seasonal-effects/issues). Switch the option off again to go back to normal releases.
 
 ### Manually
 
