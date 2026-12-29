@@ -83,7 +83,7 @@
     if (i === 0 && q.has('card')) {
       const vak = document.createElement('div');
       vak.className = 'kaartvak';
-      vak.appendChild(document.createElement('seasonal-effects-card'));
+      vak.appendChild(document.createElement('seasonal-effects-integration-card'));
       raster.appendChild(vak);
     }
   });
@@ -160,7 +160,7 @@
     Object.assign(states, nieuw);
     const h = {...hass, states: {...states}};
     document.querySelector('home-assistant').hass = h;
-    const k = document.querySelector('seasonal-effects-card');
+    const k = document.querySelector('seasonal-effects-integration-card');
     if (k) k.hass = h;
     if (weer) {
       document.getElementById('temp').textContent = weer.temp;
@@ -170,13 +170,13 @@
 </script>
 <script src="seasonal-effects.js"></script>
 <script>
-  const kaart = document.querySelector('seasonal-effects-card');
+  const kaart = document.querySelector('seasonal-effects-integration-card');
   if (kaart) { kaart.setConfig(q.get('groups') ? {groups: q.get('groups').split(',')} : {}); kaart.hass = hass; }
   // A passer-by for the picture, once the theme is drawn.
   const langs = q.get('pass');
   if (langs) setTimeout(() => {
     const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco'], carnival: ['carnival']}[langs];
-    if (args) window.seasonalEffects.passBy(...args);
+    if (args) window.seasonalEffectsIntegration.passBy(...args);
     // With pass_pos=s: hold the passer-by s seconds into its walk (screenshots don't wait).
     const pos = Number(q.get('pass_pos'));
     if (pos) for (const x of document.getAnimations()) {

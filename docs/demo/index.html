@@ -176,25 +176,25 @@
     s.override = k === 'automatic' ? null : k;
     if (k !== 'automatic' && k !== 'none') s.toggles.holidays = true;
     bijwerken();
-    if (k === 'birthday') setTimeout(() => alle((w) => w.seasonalEffects.confetti()), 600);
+    if (k === 'birthday') setTimeout(() => alle((w) => w.seasonalEffectsIntegration.confetti()), 600);
   });
   for (const [k, w] of Object.entries(WEER)) knop['w_' + k] = maak('weer', w.label, () => { s.weer = k; bijwerken(); });
   for (const [k, label] of SNEEUW) knop['s_' + k] = maak('sneeuw', label, () => { s.snowMode = k; bijwerken(); });
-  const alle = (fn) => { for (const f of frames()) if (f.contentWindow && f.contentWindow.seasonalEffects) fn(f.contentWindow); };
+  const alle = (fn) => { for (const f of frames()) if (f.contentWindow && f.contentWindow.seasonalEffectsIntegration) fn(f.contentWindow); };
   const VOORBIJ = [
     ['🚛 Waste truck', ['Afval', 'paper']], ['📦 Delivery van', ['Pakket']], ['✉️ Postman', ['Post']], ['🤖 Robot vacuum', ['Stofzuiger', 'Robbie']],
     ['🍦 Ice-cream cart', ['IJsco']],
   ];
-  for (const [label, args] of VOORBIJ) maak('voorbij', label, () => alle((w) => w.seasonalEffects.passBy(...args))).classList.add('actie');
+  for (const [label, args] of VOORBIJ) maak('voorbij', label, () => alle((w) => w.seasonalEffectsIntegration.passBy(...args))).classList.add('actie');
   for (const [soort, lijst] of Object.entries(STIJLEN)) for (const [k, label] of lijst) {
     knop[soort + '_' + k] = maak('stijl', label, () => {
       s.styles[soort] = k; bijwerken();
-      alle((w) => w.seasonalEffects.passBy(...(soort === 'vacuum' ? ['Stofzuiger', 'Robbie'] : ['carnival'])));
+      alle((w) => w.seasonalEffectsIntegration.passBy(...(soort === 'vacuum' ? ['Stofzuiger', 'Robbie'] : ['carnival'])));
     });
   }
   for (const [label, effect] of [['🎆 Fireworks', 'fireworks'], ['🎊 Confetti', 'confetti'], ['🎅 Santa', 'santa'],
     ['❄️ Snow shower', 'snow_burst'], ['🔟 Countdown', 'countdown']]) {
-    maak('actie', label, () => alle((w) => w.seasonalEffects.play(effect))).classList.add('actie');
+    maak('actie', label, () => alle((w) => w.seasonalEffectsIntegration.play(effect))).classList.add('actie');
   }
   knop.bedtijd = maak('meer', '🌙 Bedtime moon', () => { s.bedtijd = !s.bedtijd; if (s.bedtijd) s.toggles.bedtime = true; bijwerken(); });
   knop.effects = maak('meer', '✨ Effects on', () => { s.effects = !s.effects; bijwerken(); });

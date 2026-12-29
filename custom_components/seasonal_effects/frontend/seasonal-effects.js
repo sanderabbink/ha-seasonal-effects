@@ -9,15 +9,18 @@
 // at midnight).
 //
 // Try it in the browser console:
-//   seasonalEffects.theme('easter')          // or christmas, sinterklaas, kings_day, carnival, ...
-//   seasonalEffects.passBy('Afval', 'paper') // also 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
-//   seasonalEffects.weather('thunder')       // 'rain', 'leaves' or null
-//   seasonalEffects.confetti()
+//   seasonalEffectsIntegration.theme('easter')          // or christmas, sinterklaas, kings_day, carnival, ...
+//   seasonalEffectsIntegration.passBy('Afval', 'paper') // also 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
+//   seasonalEffectsIntegration.weather('thunder')       // 'rain', 'leaves' or null
+//   seasonalEffectsIntegration.confetti()
 //
-// It also defines the settings card: type: custom:seasonal-effects-card
+// It also defines the settings card: type: custom:seasonal-effects-integration-card
 (() => {
-  if (window.__seasonalEffects) return;
-  window.__seasonalEffects = true;
+  if (window.__seasonalEffectsIntegration) return;
+  window.__seasonalEffectsIntegration = true;
+
+  // Text from entities, calendars and the card's settings always goes through this before it becomes markup.
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const TAAL = String(document.documentElement.lang || navigator.language || 'en').toLowerCase();
   const NL = TAAL.startsWith('nl'), DE = TAAL.startsWith('de');
   const rustig = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -442,7 +445,7 @@
       <path d="M56 24 V86 M78 24 V86 M100 24 V86 M122 24 V86 M144 24 V86" stroke="#fff" stroke-opacity=".2" stroke-width="3"/>
       <rect x="58" y="38" width="96" height="30" rx="6" fill="#fff"/>
       <g transform="translate(64 41)"><path d="${icoon}" fill="none" stroke="${d}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></g>
-      <text x="122" y="58" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="${d}"${pas}>${tekst}</text>
+      <text x="122" y="58" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="13" fill="${d}"${pas}>${esc(tekst)}</text>
       <path d="M8 38 L34 28 L34 92 L12 92 Q8 92 8 88 Z" fill="#4a4f57"/>
       <path d="M8 80 L34 80" stroke="#ffd34d" stroke-width="4" stroke-dasharray="5 4"/>
       <g>
@@ -518,7 +521,7 @@
   // Robot vacuum: drives by with its name on top
   // Robot vacuum, in three looks to choose from. The name of the vacuum rides along on a tag.
   const naamlabel = (x, y, naam) => `<rect x="${x - 26}" y="${y}" width="52" height="15" rx="7.5" fill="#5b8def"/>
-    <text x="${x}" y="${y + 11}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">${naam}</text>`;
+    <text x="${x}" y="${y + 11}" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="10" fill="#fff">${esc(naam)}</text>`;
   const ROBOTS = {
     // Round dark disc with a spinning side brush, pushing a little dust ahead of it.
     disc: (naam) => svg('0 -4 140 70', 128, 64, `
@@ -1071,7 +1074,6 @@
     if (DE) return een ? `${voornaam(een.name)} wird ${een.age}!` : 'Alles Gute!';
     return een ? `${voornaam(een.name)} turns ${een.age}!` : 'Happy birthday!';
   };
-  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'})[c]);
   const BALLONNEN_JARIG = (lijst) => {
     const meer = lijst.length > 4 ? lijst.length - 3 : 0;
     const namen = lijst.slice(0, meer ? 3 : 4).map((p) => String(p.name).split(' ')[0]);
@@ -1457,7 +1459,7 @@
     huis(a);
   };
 
-  window.seasonalEffects = {
+  window.seasonalEffectsIntegration = {
     theme: (naam) => zetThema(naam || 'none'),
     passBy: (naam, extra) => voorbij(naam, true, extra),
     weather: (soort) => zetWeer(WEER[soort] || soort || null),
@@ -1482,7 +1484,7 @@
   // Only reads the states the browser already has (no network), so it can run often.
   setInterval(controleer, 2000);
 
-  /* ---------- settings card: type: custom:seasonal-effects-card ---------- */
+  /* ---------- settings card: type: custom:seasonal-effects-integration-card ---------- */
   const TEKSTEN = {
     nl: {
       title: 'Seizoenseffecten', effects: 'Effecten', today: 'Vandaag', theme: 'Thema',
@@ -1614,7 +1616,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 
   class SeasonalEffectsCard extends HTMLElement {
     static getStubConfig() { return {}; }
-    static getConfigElement() { return document.createElement('seasonal-effects-card-editor'); }
+    static getConfigElement() { return document.createElement('seasonal-effects-integration-card-editor'); }
     setConfig(config) {
       this._config = config || {};
       this._gebouwd = false;
@@ -1805,7 +1807,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       uitleg.style.paddingLeft = '0';
       uitleg.textContent = t.tryNote;
       g.appendChild(uitleg);
-      const se = () => window.seasonalEffects;
+      const se = () => window.seasonalEffectsIntegration;
       const rij = (icoon, naam, knoppen) => {
         g.appendChild(this._rij(icoon, naam));
         const chips = document.createElement('div');
@@ -1888,7 +1890,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 
       const kop = document.createElement('div');
       kop.className = 'kop';
-      kop.innerHTML = `<ha-icon icon="${ICONEN.effects}"></ha-icon><div class="titel">${this._config.title || t.title}</div>`;
+      kop.innerHTML = `<ha-icon icon="${ICONEN.effects}"></ha-icon><div class="titel">${esc(this._config.title || t.title)}</div>`;
       kop.appendChild(this._schakelaar('effects'));
       const status = document.createElement('div');
       status.className = 'status';
@@ -1930,7 +1932,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
             b.innerHTML = '<ha-icon icon="mdi:play-circle-outline"></ha-icon>';
             b.addEventListener('click', () => {
               const s = this._hass.states[e.theme];
-              window.seasonalEffects.passBy(...PROBEER[k](s && s.attributes));
+              window.seasonalEffectsIntegration.passBy(...PROBEER[k](s && s.attributes));
             });
             r.appendChild(b);
           }
@@ -2057,12 +2059,12 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
     }
   }
 
-  if (!customElements.get('seasonal-effects-card')) {
-    customElements.define('seasonal-effects-card', SeasonalEffectsCard);
-    customElements.define('seasonal-effects-card-editor', SeasonalEffectsCardEditor);
+  if (!customElements.get('seasonal-effects-integration-card')) {
+    customElements.define('seasonal-effects-integration-card', SeasonalEffectsCard);
+    customElements.define('seasonal-effects-integration-card-editor', SeasonalEffectsCardEditor);
     window.customCards = window.customCards || [];
     window.customCards.push({
-      type: 'seasonal-effects-card',
+      type: 'seasonal-effects-integration-card',
       name: NL ? 'Seizoenseffecten' : DE ? 'Saisonale Effekte' : 'Seasonal Effects',
       description: NL ? 'Zet de seizoenseffecten aan en uit.' : DE ? 'Schalte die saisonalen Effekte ein und aus.' : 'Turn the seasonal effects on and off.',
       preview: true,

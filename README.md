@@ -84,10 +84,10 @@ The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, 
 Add the card to any dashboard to turn things on and off in one place:
 
 ```yaml
-type: custom:seasonal-effects-card
+type: custom:seasonal-effects-integration-card
 ```
 
-It is also in the card picker as *Seasonal Effects*. It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by.
+It is also in the card picker as *Seasonal Effects*. (Up to 0.3.2 the type was `custom:seasonal-effects-card`, a name another plugin uses too. Change the type of a card you added before; its options stay the same.) It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by.
 
 The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. At the bottom, *Try it out* plays things on the screen you are looking at, and nowhere else: the effects (fireworks, confetti, countdown, snow shower, Santa) once, and any theme or the weather (rain, thunder, leaves) for half a minute, whatever day it is and also when the effects are turned off. *Stop* ends it at once.
 
@@ -134,11 +134,11 @@ For example: the delivery van when your doorbell camera sees a courier, firework
 Pick a theme with the *Theme mode* select, or open the browser console on a screen and type:
 
 ```js
-seasonalEffects.theme('easter')          // christmas, sinterklaas, kings_day, carnival, new_year, ...
-seasonalEffects.passBy('Afval', 'paper') // 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
-seasonalEffects.weather('thunder')       // 'rain', 'leaves', null
-seasonalEffects.confetti()
-seasonalEffects.play('countdown')       // the play action, on this screen only
+seasonalEffectsIntegration.theme('easter')          // christmas, sinterklaas, kings_day, carnival, new_year, ...
+seasonalEffectsIntegration.passBy('Afval', 'paper') // 'Pakket', 'Post', 'Stofzuiger', 'IJsco', 'Bedtijd'
+seasonalEffectsIntegration.weather('thunder')       // 'rain', 'leaves', null
+seasonalEffectsIntegration.confetti()
+seasonalEffectsIntegration.play('countdown')       // the play action, on this screen only
 ```
 
 ## How it works
