@@ -47,6 +47,9 @@
       "waste": {
         "default": "mdi:trash-can"
       },
+      "waste_tomorrow": {
+        "default": "mdi:trash-can-clock"
+      },
       "package": {
         "default": "mdi:truck-delivery"
       },

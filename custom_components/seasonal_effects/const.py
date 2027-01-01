@@ -32,6 +32,7 @@ CONF_LEAVES_WIND: Final = "leaves_wind"
 
 # Home section
 CONF_WASTE_ENTITY: Final = "waste_entity"
+CONF_WASTE_TOMORROW_ENTITY: Final = "waste_tomorrow_entity"
 CONF_PACKAGE_ENTITY: Final = "package_entity"
 CONF_MAIL_ENTITY: Final = "mail_entity"
 CONF_VACUUM_STYLE: Final = "vacuum_style"
@@ -43,7 +44,9 @@ ATTR_EFFECT: Final = "effect"
 ATTR_PASSER_BY: Final = "passer_by"
 ATTR_BROWSERS: Final = "browsers"
 PLAY_EFFECTS: Final = ["fireworks", "confetti", "santa", "snow_burst", "countdown", "pass_by"]
-PASSERS_BY: Final = ["waste", "package", "mail", "vacuum", "ice_cream", "bedtime", "carnival"]
+PASSERS_BY: Final = [
+    "waste", "waste_tomorrow", "package", "mail", "vacuum", "ice_cream", "bedtime", "carnival"
+]
 CONF_CARNIVAL_STYLE: Final = "carnival_style"
 # Looks to choose from for some passers-by; "mixed" picks another one each time.
 STYLE_MIXED: Final = "mixed"
@@ -64,6 +67,7 @@ CONF_PER_HOUR: Final = "per_hour"
 MAX_PER_HOUR: Final = 30
 DEFAULT_SCHEDULE: Final[dict[str, dict[str, str | int]]] = {
     "waste": {CONF_FROM: "06:30", CONF_TO: "12:00", CONF_PER_HOUR: 2},
+    "waste_tomorrow": {CONF_FROM: "17:00", CONF_TO: "22:00", CONF_PER_HOUR: 2},
     "package": {CONF_FROM: "08:00", CONF_TO: "21:00", CONF_PER_HOUR: 1},
     "mail": {CONF_FROM: "08:00", CONF_TO: "18:00", CONF_PER_HOUR: 1},
     "vacuum": {CONF_FROM: "00:00", CONF_TO: "00:00", CONF_PER_HOUR: 25},
@@ -184,6 +188,7 @@ TOGGLE_HOLIDAYS: Final = "holidays"
 TOGGLE_RAIN: Final = "rain"
 TOGGLE_LEAVES: Final = "leaves"
 TOGGLE_WASTE: Final = "waste"
+TOGGLE_WASTE_TOMORROW: Final = "waste_tomorrow"
 TOGGLE_PACKAGE: Final = "package"
 TOGGLE_MAIL: Final = "mail"
 TOGGLE_VACUUM: Final = "vacuum"
@@ -194,6 +199,7 @@ TOGGLES: Final = [
     TOGGLE_RAIN,
     TOGGLE_LEAVES,
     TOGGLE_WASTE,
+    TOGGLE_WASTE_TOMORROW,
     TOGGLE_PACKAGE,
     TOGGLE_MAIL,
     TOGGLE_VACUUM,

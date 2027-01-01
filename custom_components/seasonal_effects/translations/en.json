@@ -92,6 +92,7 @@
         "description": "Things that pass by now and then. Leave a field empty to skip it.",
         "data": {
           "waste_entity": "Waste collection today",
+          "waste_tomorrow_entity": "Waste collection tomorrow (optional)",
           "package_entity": "Package expected today",
           "mail_entity": "Mail expected today",
           "vacuum_entities": "Robot vacuums",
@@ -102,6 +103,7 @@
         },
         "data_description": {
           "waste_entity": "A sensor with today's waste type (for example gft, paper, pmd), or empty / none when there is no collection.",
+          "waste_tomorrow_entity": "A sensor with tomorrow's waste type, such as Afvalwijzer's Tomorrow. The waste truck then also comes by the evening before, with a sign TOMORROW on its roof.",
           "mail_entity": "On, or a number above zero (for example a PostNL letters sensor): a postman cycles by.",
           "bedtime_entity": "A moon goes down once when this turns on.",
           "tree_light_entity": "The lights in the drawn tree follow this light."
@@ -113,6 +115,14 @@
         "sections": {
           "waste": {
             "name": "Waste truck",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "waste_tomorrow": {
+            "name": "Waste truck (tomorrow)",
             "data": {
               "from": "From",
               "to": "To",
@@ -218,6 +228,7 @@
     "passer_by": {
       "options": {
         "waste": "Waste truck",
+        "waste_tomorrow": "Waste truck (tomorrow)",
         "package": "Delivery van",
         "mail": "Postman",
         "vacuum": "Robot vacuum",
@@ -368,6 +379,9 @@
       },
       "waste": {
         "name": "Waste truck"
+      },
+      "waste_tomorrow": {
+        "name": "Waste truck (tomorrow)"
       },
       "package": {
         "name": "Delivery van"

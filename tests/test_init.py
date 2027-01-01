@@ -549,7 +549,7 @@ async def test_schedule_options(hass: HomeAssistant) -> None:
     times = {"from": "07:15:00", "to": "20:00:00", "per_hour": 4.0}
     result = await hass.config_entries.options.async_configure(
         result["flow_id"],
-        {"waste": times, "package": times, "mail": times, "vacuum": times, "ice_cream": times,
+        {"waste": times, "waste_tomorrow": times, "package": times, "mail": times, "vacuum": times, "ice_cream": times,
          "holiday": {"per_hour": 6}},
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
@@ -583,3 +583,29 @@ async def test_schedule_from_card(hass: HomeAssistant, hass_ws_client) -> None:
     settings = (await client.receive_json())["result"]["settings"]
     assert settings["schedule"]["waste"] == {"from": "06:30", "to": "18:00", "per_hour": 5}
     assert settings["schedule"]["mail"] == {"from": "08:00", "to": "18:00", "per_hour": 1}
+
+
+async def test_waste_tomorrow(hass: HomeAssistant) -> None:
+    """Tomorrow's waste has its own sensor and switch, next to today's."""
+    hass.states.async_set("sensor.today", "geen")
+    hass.states.async_set("sensor.tomorrow", "PMD, papier")
+    await _setup(hass, {"country": "nl", "users": [], "themes": [],
+                        "home": {"waste_entity": "sensor.today", "waste_tomorrow_entity": "sensor.tomorrow"}})
+    theme = "sensor.seasonal_effects_theme"
+    attributes = hass.states.get(theme).attributes
+    assert attributes["waste"] is None
+    assert attributes["waste_tomorrow"] == "pmd"
+    assert attributes["schedule"]["waste_tomorrow"] == {"from": "17:00", "to": "22:00", "per_hour": 2}
+
+    hass.states.async_set("sensor.today", "gft")
+    switch = "switch.seasonal_effects_waste_truck_tomorrow"
+    await hass.services.async_call("switch", "turn_off", {"entity_id": switch}, blocking=True)
+    await hass.async_block_till_done()
+    attributes = hass.states.get(theme).attributes
+    assert attributes["waste"] == "gft"
+    assert attributes["waste_tomorrow"] is None
+
+    await hass.services.async_call("switch", "turn_on", {"entity_id": switch}, blocking=True)
+    hass.states.async_set("sensor.tomorrow", "geen")
+    await hass.async_block_till_done()
+    assert hass.states.get(theme).attributes["waste_tomorrow"] is None

@@ -50,7 +50,7 @@
     constructor() { super(); this.attachShadow({mode: 'open'}).innerHTML = '<style>:host{display:block;background:#1c1f26;border-radius:12px}</style><slot></slot>'; }
   });
   const EMOJI = {'mdi:creation': '✨', 'mdi:calendar-star': '📅', 'mdi:party-popper': '🎉', 'mdi:snowflake': '❄️',
-    'mdi:weather-lightning-rainy': '⛈️', 'mdi:leaf': '🍂', 'mdi:trash-can': '🚛', 'mdi:truck-delivery': '📦',
+    'mdi:weather-lightning-rainy': '⛈️', 'mdi:leaf': '🍂', 'mdi:trash-can': '🚛', 'mdi:trash-can-clock': '🗑️', 'mdi:email-fast': '✉️', 'mdi:truck-delivery': '📦',
     'mdi:robot-vacuum': '🤖', 'mdi:ice-cream': '🍦', 'mdi:weather-night': '🌙', 'mdi:play-circle-outline': '▶'};
   customElements.define('ha-icon', class extends HTMLElement {
     connectedCallback() { this.textContent = EMOJI[this.getAttribute('icon')] || ''; this.style.cssText = 'width:24px;text-align:center;font-size:17px;line-height:24px'; }
@@ -103,7 +103,7 @@
     'select.seasonal_effects_snow': st('automatic', {options: ['automatic', 'on', 'off']}),
     'switch.seasonal_effects_effects': st('on'),
   };
-  const delen = ['holidays', 'rain', 'leaves', 'waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
+  const delen = ['holidays', 'rain', 'leaves', 'waste', 'waste_tomorrow', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime'];
   for (const k of delen) states['switch.se_' + k] = st(k === 'bedtime' ? 'off' : 'on');
   const geladen = Date.now();
   // The settings the card can change; set_options changes them here, like Home Assistant would.
@@ -116,7 +116,7 @@
   const instellingen = {country: land, countries: Object.keys(LANDEN), available_themes: LANDEN[land], themes: [...LANDEN[land]],
     countdown: true, carnival_style: 'dancers', carnival_styles: ['head', 'dancers', 'band', 'mixed'],
     vacuum_style: 'disc', vacuum_styles: ['disc', 'face', 'cat', 'mixed'], birthday_calendars: ['calendar.family'],
-    schedule: {waste: {from: '06:30', to: '12:00', per_hour: 2}, package: {from: '08:00', to: '21:00', per_hour: 1},
+    schedule: {waste: {from: '06:30', to: '12:00', per_hour: 2}, waste_tomorrow: {from: '17:00', to: '22:00', per_hour: 2}, package: {from: '08:00', to: '21:00', per_hour: 1},
       mail: {from: '08:00', to: '18:00', per_hour: 1}, vacuum: {from: '00:00', to: '00:00', per_hour: 25},
       ice_cream: {from: '11:00', to: '20:00', per_hour: 2}, holiday: {per_hour: 0}}};
   states['calendar.family'] = st('off', {friendly_name: 'Family birthdays'});
@@ -150,7 +150,7 @@
         snow_mode: 'select.seasonal_effects_snow', effects: 'switch.seasonal_effects_effects',
         next_birthday: 'sensor.seasonal_effects_next_birthday',
         ...Object.fromEntries(delen.map((k) => [k, 'switch.se_' + k]))},
-      configured: {holidays: true, rain: true, leaves: true, waste: true, package: true, mail: true, vacuum: true, ice_cream: true, bedtime: true},
+      configured: {holidays: true, rain: true, leaves: true, waste: true, waste_tomorrow: true, package: true, mail: true, vacuum: true, ice_cream: true, bedtime: true},
       };
     },
     // In the playground the page around it plays Home Assistant: it applies the change to every screen.
@@ -180,7 +180,7 @@
   // A passer-by for the picture, once the theme is drawn.
   const langs = q.get('pass');
   if (langs) setTimeout(() => {
-    const args = {waste: ['Afval', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco'], carnival: ['carnival']}[langs];
+    const args = {waste: ['Afval', 'paper'], waste_tomorrow: ['Afval morgen', 'paper'], vacuum: ['Stofzuiger', 'Robbie'], package: ['Pakket'], mail: ['Post'], ice_cream: ['IJsco'], carnival: ['carnival']}[langs];
     if (args) window.seasonalEffectsIntegration.passBy(...args);
     // With pass_pos=s: hold the passer-by s seconds into its walk (screenshots don't wait).
     const pos = Number(q.get('pass_pos'));

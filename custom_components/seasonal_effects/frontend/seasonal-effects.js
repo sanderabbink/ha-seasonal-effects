@@ -428,7 +428,8 @@
     textile: 'textiel', glass: 'glas', bio: 'gft', 'biomüll': 'gft', biotonne: 'gft', altpapier: 'papier',
     gelb: 'pmd', 'gelbe tonne': 'pmd', 'gelber sack': 'pmd', wertstoff: 'pmd', 'restmüll': 'restafval'};
   // Rear loader in the colour of the waste. Halfway it stops, lifts the bin into the back and drives on.
-  const VUILNISWAGEN = (soort, duur) => {
+  // For tomorrow's waste it carries a sign on the roof that says so.
+  const VUILNISWAGEN = (soort, duur, morgen) => {
     const [k, tekst] = AFVAL[soort] || ['#9e9e9e', String(soort || '').toUpperCase().slice(0, 9)];
     const d = donker(k);
     const icoon = AFVAL_ICOON[soort] || AFVAL_ICOON[ICOON_VAN[soort]] || AFVAL_ICOON.recycle;
@@ -436,7 +437,11 @@
     // drawing's own coordinates, so every browser turns the bin around the same point.
     const tijd = `dur="${duur.toFixed(1)}s" fill="freeze"`;
     const pas = tekst.length > 7 ? ` textLength="${Math.min(58, tekst.length * 8)}" lengthAdjust="spacingAndGlyphs"` : '';
-    return svg('-14 -56 264 178', 240, 162, `
+    const bord = !morgen ? '' : `
+      <path d="M74 16 V6 M138 16 V6" stroke="#3b3f46" stroke-width="4"/>
+      <rect x="58" y="-16" width="96" height="24" rx="5" fill="#ffd34d" stroke="#3b3f46" stroke-width="2"/>
+      <text x="106" y="1" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="14" fill="#2f3237">${NL || DE ? 'MORGEN' : 'TOMORROW'}</text>`;
+    return svg('-14 -56 264 178', 240, 162, `${bord}
       <g fill="#cfd6dd" opacity="0"><circle cx="30" cy="10" r="6"/><circle cx="40" cy="4" r="4.5"/><circle cx="22" cy="2" r="3.5"/>
         <animate attributeName="opacity" values="0;0;.9;0;0" keyTimes="0;.48;.51;.59;1" ${tijd}/>
         <animateTransform attributeName="transform" type="translate" values="0 0;0 0;0 -16;0 -16" keyTimes="0;.48;.59;1" ${tijd}/></g>
@@ -781,6 +786,10 @@
       const duur = rnd(26, 32);
       return [{cls: 'afval', svg: VUILNISWAGEN(soort, duur), duur, breed: 240}];
     },
+    'Afval morgen': (soort) => {
+      const duur = rnd(26, 32);
+      return [{cls: 'afval', svg: VUILNISWAGEN(soort, duur, true), duur, breed: 240}];
+    },
     'Pakket': () => {
       const duur = rnd(22, 26);
       return [{cls: 'stopt', svg: BUSJE(duur), duur, breed: 240, doos: true}];
@@ -879,7 +888,8 @@
 
   // When the passers-by come, unless the settings say otherwise (the same as DEFAULT_SCHEDULE in const.py).
   const TIJDEN = {
-    waste: {from: '06:30', to: '12:00', per_hour: 2}, package: {from: '08:00', to: '21:00', per_hour: 1},
+    waste: {from: '06:30', to: '12:00', per_hour: 2}, waste_tomorrow: {from: '17:00', to: '22:00', per_hour: 2},
+    package: {from: '08:00', to: '21:00', per_hour: 1},
     mail: {from: '08:00', to: '18:00', per_hour: 1}, vacuum: {from: '00:00', to: '00:00', per_hour: 25},
     ice_cream: {from: '11:00', to: '20:00', per_hour: 2},
   };
@@ -1300,6 +1310,7 @@
   };
   const SPEEL_VOORBIJ = {
     waste: () => ['Afval', (laatst && laatst.waste) || (NL ? 'gft' : 'paper')],
+    waste_tomorrow: () => ['Afval morgen', (laatst && laatst.waste_tomorrow) || (NL ? 'gft' : 'paper')],
     package: () => ['Pakket'],
     mail: () => ['Post'],
     vacuum: () => ['Stofzuiger', (laatst && laatst.vacuums && laatst.vacuums[0]) || 'Robot'],
@@ -1354,6 +1365,9 @@
     // Waste day: the truck passes by a few times, in the colour of the waste type.
     if (a.waste) planVoorbij('afval', 'waste', r, [10, 40], () => voorbij('Afval', false, laatst && laatst.waste));
     else planStop('afval');
+    // Waste tomorrow: in the evening, as a reminder to put the bin out.
+    if (a.waste_tomorrow) planVoorbij('afvalmorgen', 'waste_tomorrow', r, [10, 40], () => voorbij('Afval morgen', false, laatst && laatst.waste_tomorrow));
+    else planStop('afvalmorgen');
 
     // Package today: now and then the delivery van drives by.
     if (a.package) planVoorbij('pakket', 'package', r, [15, 60], () => voorbij('Pakket')); else planStop('pakket');
@@ -1511,7 +1525,7 @@
       title: 'Seizoenseffecten', effects: 'Effecten', today: 'Vandaag', theme: 'Thema',
       automatic: 'Automatisch', holidaysSection: 'Feestdagen', weatherSection: 'Weer', passSection: 'Voorbijkomers',
       holidays: 'Feestdagthema', snow: 'Sneeuw', rain: 'Regen en onweer', leaves: 'Herfstblaadjes',
-      waste: 'Vuilniswagen', package: 'Bezorgbusje', mail: 'Postbode', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
+      waste: 'Vuilniswagen', waste_tomorrow: 'Vuilniswagen (morgen)', package: 'Bezorgbusje', mail: 'Postbode', vacuum: 'Robotstofzuiger', ice_cream: 'IJscokar', bedtime: 'Bedtijdmaan',
       edTitle: 'Titel', edStatus: 'Statusregel tonen', edTheme: 'Themakeuze tonen', edTry: 'Knoppen om voorbijkomers te proberen', edGroups: 'Groepen',
       snowModes: {automatic: 'Automatisch (weer)', on: 'Altijd aan', off: 'Uit'},
       tryIt: 'Laat nu op dit scherm zien', notFound: 'Seizoenseffecten is niet ingesteld.', off: 'uit',
@@ -1525,7 +1539,7 @@
       title: 'Seasonal Effects', effects: 'Effects', today: 'Today', theme: 'Theme',
       automatic: 'Automatic', holidaysSection: 'Holidays', weatherSection: 'Weather', passSection: 'Passing by',
       holidays: 'Holiday theme', snow: 'Snow', rain: 'Rain and thunder', leaves: 'Autumn leaves',
-      waste: 'Waste truck', package: 'Delivery van', mail: 'Mail bike', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
+      waste: 'Waste truck', waste_tomorrow: 'Waste truck (tomorrow)', package: 'Delivery van', mail: 'Mail bike', vacuum: 'Robot vacuum', ice_cream: 'Ice-cream cart', bedtime: 'Bedtime moon',
       edTitle: 'Title', edStatus: 'Show the status line', edTheme: 'Show the theme choice', edTry: 'Buttons to try passers-by', edGroups: 'Groups',
       snowModes: {automatic: 'Automatic (weather)', on: 'Always on', off: 'Off'},
       tryIt: 'Show it on this screen now', notFound: 'Seasonal Effects is not set up.', off: 'off',
@@ -1540,7 +1554,7 @@
     title: 'Saisonale Effekte', effects: 'Effekte', today: 'Heute', theme: 'Thema',
     automatic: 'Automatisch', holidaysSection: 'Feiertage', weatherSection: 'Wetter', passSection: 'Vorbeikommer',
     holidays: 'Feiertagsthema', snow: 'Schnee', rain: 'Regen und Gewitter', leaves: 'Herbstblätter',
-    waste: 'Müllwagen', package: 'Lieferwagen', mail: 'Briefträger', vacuum: 'Saugroboter', ice_cream: 'Eiswagen', bedtime: 'Schlafenszeit-Mond',
+    waste: 'Müllwagen', waste_tomorrow: 'Müllwagen (morgen)', package: 'Lieferwagen', mail: 'Briefträger', vacuum: 'Saugroboter', ice_cream: 'Eiswagen', bedtime: 'Schlafenszeit-Mond',
     edTitle: 'Titel', edStatus: 'Statuszeile anzeigen', edTheme: 'Themenwahl anzeigen', edTry: 'Knöpfe zum Ausprobieren', edGroups: 'Gruppen',
     snowModes: {automatic: 'Automatisch (Wetter)', on: 'Immer an', off: 'Aus'},
     tryIt: 'Jetzt auf diesem Bildschirm zeigen', notFound: 'Saisonale Effekte ist nicht eingerichtet.', off: 'aus',
@@ -1589,12 +1603,13 @@
   for (const [taal, extra] of Object.entries(INSTELLING_TEKSTEN)) Object.assign(TEKSTEN[taal], extra);
   const ICONEN = {
     effects: 'mdi:creation', holidays: 'mdi:party-popper', snow: 'mdi:snowflake', rain: 'mdi:weather-lightning-rainy',
-    leaves: 'mdi:leaf', waste: 'mdi:trash-can', package: 'mdi:truck-delivery', mail: 'mdi:email-fast', vacuum: 'mdi:robot-vacuum',
+    leaves: 'mdi:leaf', waste: 'mdi:trash-can', waste_tomorrow: 'mdi:trash-can-clock', package: 'mdi:truck-delivery', mail: 'mdi:email-fast', vacuum: 'mdi:robot-vacuum',
     ice_cream: 'mdi:ice-cream', bedtime: 'mdi:weather-night',
   };
   // What the try button shows on this screen.
   const PROBEER = {
     waste: (a) => ['Afval', (a && a.waste) || (NL ? 'gft' : 'paper')],
+    waste_tomorrow: (a) => ['Afval morgen', (a && a.waste_tomorrow) || (NL ? 'gft' : 'paper')],
     package: () => ['Pakket'],
     mail: () => ['Post'],
     vacuum: (a) => ['Stofzuiger', (a && a.vacuums && a.vacuums[0]) || 'Robot'],
@@ -1604,7 +1619,7 @@
   const GROEPEN = [
     ['holidaysSection', ['holidays']],
     ['weatherSection', ['snow', 'rain', 'leaves']],
-    ['passSection', ['waste', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime']],
+    ['passSection', ['waste', 'waste_tomorrow', 'package', 'mail', 'vacuum', 'ice_cream', 'bedtime']],
   ];
   const GROEP_ID = {holidaysSection: 'holidays', weatherSection: 'weather', passSection: 'passers_by'};
   const ALLE_GROEPEN = ['holidays', 'birthdays', 'weather', 'passers_by', 'try'];

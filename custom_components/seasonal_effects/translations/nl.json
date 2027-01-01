@@ -92,6 +92,7 @@
         "description": "Dingen die af en toe voorbijkomen. Laat een veld leeg om het over te slaan.",
         "data": {
           "waste_entity": "Afval vandaag",
+          "waste_tomorrow_entity": "Afval morgen (optioneel)",
           "package_entity": "Pakket vandaag",
           "mail_entity": "Post vandaag",
           "vacuum_entities": "Robotstofzuigers",
@@ -102,6 +103,7 @@
         },
         "data_description": {
           "waste_entity": "Een sensor met de afvalsoort van vandaag (bijvoorbeeld gft, papier, pmd), of leeg / geen als er niets wordt opgehaald.",
+          "waste_tomorrow_entity": "Een sensor met de afvalsoort van morgen, zoals Tomorrow van Afvalwijzer. De vuilniswagen komt dan de avond ervoor al langs, met een bord MORGEN op het dak.",
           "mail_entity": "Aan, of een getal boven nul (bijvoorbeeld een PostNL-sensor met brieven): er fietst een postbode voorbij.",
           "bedtime_entity": "Er zakt één keer een maantje als deze aan gaat.",
           "tree_light_entity": "De lampjes in de getekende boom volgen deze lamp."
@@ -113,6 +115,14 @@
         "sections": {
           "waste": {
             "name": "Vuilniswagen",
+            "data": {
+              "from": "Van",
+              "to": "Tot",
+              "per_hour": "Aantal per uur"
+            }
+          },
+          "waste_tomorrow": {
+            "name": "Vuilniswagen (morgen)",
             "data": {
               "from": "Van",
               "to": "Tot",
@@ -218,6 +228,7 @@
     "passer_by": {
       "options": {
         "waste": "Vuilniswagen",
+        "waste_tomorrow": "Vuilniswagen (morgen)",
         "package": "Bezorgbusje",
         "mail": "Postbode",
         "vacuum": "Robotstofzuiger",
@@ -368,6 +379,9 @@
       },
       "waste": {
         "name": "Vuilniswagen"
+      },
+      "waste_tomorrow": {
+        "name": "Vuilniswagen (morgen)"
       },
       "package": {
         "name": "Bezorgbusje"

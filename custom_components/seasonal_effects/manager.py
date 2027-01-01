@@ -51,6 +51,7 @@ from .const import (
     CONF_USERS,
     CONF_VACUUM_ENTITIES,
     CONF_WASTE_ENTITY,
+    CONF_WASTE_TOMORROW_ENTITY,
     CONF_WEATHER_ENTITY,
     COUNTRY_NL,
     DEFAULT_ICE_CREAM_ABOVE,
@@ -75,6 +76,7 @@ from .const import (
     TOGGLE_RAIN,
     TOGGLE_VACUUM,
     TOGGLE_WASTE,
+    TOGGLE_WASTE_TOMORROW,
     TOGGLES,
 )
 from .logic import birthday_person, full_schedule, season, snow_for, theme_for, weather_for
@@ -94,6 +96,7 @@ class EffectsState:
     snow: bool = False
     weather: str = "none"
     waste: str | None = None
+    waste_tomorrow: str | None = None
     package: bool = False
     mail: bool = False
     vacuums: list[str] = field(default_factory=list)
@@ -114,6 +117,7 @@ class EffectsState:
             "snow": self.snow,
             "weather": self.weather,
             "waste": self.waste,
+            "waste_tomorrow": self.waste_tomorrow,
             "package": self.package,
             "mail": self.mail,
             "vacuums": self.vacuums,
@@ -140,6 +144,13 @@ def _number(value: Any) -> float | None:
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def _waste_type(state: State | None) -> str | None:
+    """The waste type a sensor gives (the first, if there are more), None when nothing is collected."""
+    if state is None or state.state.strip().lower() in EMPTY_STATES:
+        return None
+    return state.state.split(",")[0].strip().lower()
 
 
 def _post_expected(state: State | None) -> bool:
@@ -213,6 +224,7 @@ class EffectsManager:
             TOGGLE_RAIN: has_weather,
             TOGGLE_LEAVES: has_weather,
             TOGGLE_WASTE: bool(home.get(CONF_WASTE_ENTITY)),
+            TOGGLE_WASTE_TOMORROW: bool(home.get(CONF_WASTE_TOMORROW_ENTITY)),
             TOGGLE_PACKAGE: bool(home.get(CONF_PACKAGE_ENTITY)),
             TOGGLE_MAIL: bool(home.get(CONF_MAIL_ENTITY)),
             TOGGLE_VACUUM: bool(home.get(CONF_VACUUM_ENTITIES)),
@@ -237,6 +249,7 @@ class EffectsManager:
             weather.get(CONF_WEATHER_ENTITY),
             weather.get(CONF_TEMPERATURE_ENTITY),
             home.get(CONF_WASTE_ENTITY),
+            home.get(CONF_WASTE_TOMORROW_ENTITY),
             home.get(CONF_PACKAGE_ENTITY),
             home.get(CONF_MAIL_ENTITY),
             home.get(CONF_BEDTIME_ENTITY),
@@ -433,11 +446,6 @@ class EffectsManager:
             leaves=on[TOGGLE_LEAVES],
         )
 
-        waste_state = self._state(home.get(CONF_WASTE_ENTITY))
-        waste = None
-        if on[TOGGLE_WASTE] and waste_state and waste_state.state.strip().lower() not in EMPTY_STATES:
-            waste = waste_state.state.split(",")[0].strip().lower()
-
         package_state = self._state(home.get(CONF_PACKAGE_ENTITY))
         mail_state = self._state(home.get(CONF_MAIL_ENTITY))
         vacuums = []
@@ -456,7 +464,10 @@ class EffectsManager:
             season=current_season,
             snow=snow,
             weather=weather_effect,
-            waste=waste,
+            waste=_waste_type(self._state(home.get(CONF_WASTE_ENTITY))) if on[TOGGLE_WASTE] else None,
+            waste_tomorrow=_waste_type(self._state(home.get(CONF_WASTE_TOMORROW_ENTITY)))
+            if on[TOGGLE_WASTE_TOMORROW]
+            else None,
             package=on[TOGGLE_PACKAGE] and bool(package_state and package_state.state == STATE_ON),
             mail=on[TOGGLE_MAIL] and _post_expected(mail_state),
             vacuums=vacuums,

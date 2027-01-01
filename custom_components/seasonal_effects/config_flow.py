@@ -43,6 +43,7 @@ from .const import (
     CONF_USERS,
     CONF_VACUUM_ENTITIES,
     CONF_WASTE_ENTITY,
+    CONF_WASTE_TOMORROW_ENTITY,
     CONF_WEATHER_ENTITY,
     BROWSER_MOD_DOMAIN,
     COUNTRIES,
@@ -363,6 +364,7 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
             data_schema=vol.Schema(
                 {
                     _optional(CONF_WASTE_ENTITY, home): _entity("sensor"),
+                    _optional(CONF_WASTE_TOMORROW_ENTITY, home): _entity("sensor"),
                     _optional(CONF_PACKAGE_ENTITY, home): _entity(["binary_sensor", "input_boolean"]),
                     _optional(CONF_MAIL_ENTITY, home): _entity(
                         ["binary_sensor", "input_boolean", "sensor"]

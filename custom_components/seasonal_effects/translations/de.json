@@ -92,6 +92,7 @@
         "description": "Dinge, die ab und zu vorbeikommen. Lass ein Feld leer, um es zu überspringen.",
         "data": {
           "waste_entity": "Müllabfuhr heute",
+          "waste_tomorrow_entity": "Müllabfuhr morgen (optional)",
           "package_entity": "Paket heute erwartet",
           "mail_entity": "Post heute erwartet",
           "vacuum_entities": "Saugroboter",
@@ -102,6 +103,7 @@
         },
         "data_description": {
           "waste_entity": "Ein Sensor mit der heutigen Müllart (zum Beispiel bio, papier, gelb), oder leer / none, wenn nichts abgeholt wird.",
+          "waste_tomorrow_entity": "Ein Sensor mit der Müllart von morgen. Der Müllwagen kommt dann schon am Abend davor vorbei, mit einem Schild MORGEN auf dem Dach.",
           "mail_entity": "Ein, oder eine Zahl über null (zum Beispiel ein Briefsensor): ein Briefträger radelt vorbei.",
           "bedtime_entity": "Ein Mond geht einmal unter, wenn dies eingeschaltet wird.",
           "tree_light_entity": "Die Lichter im gezeichneten Baum folgen diesem Licht."
@@ -113,6 +115,14 @@
         "sections": {
           "waste": {
             "name": "Müllwagen",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "waste_tomorrow": {
+            "name": "Müllwagen (morgen)",
             "data": {
               "from": "Von",
               "to": "Bis",
@@ -218,6 +228,7 @@
     "passer_by": {
       "options": {
         "waste": "Müllwagen",
+        "waste_tomorrow": "Müllwagen (morgen)",
         "package": "Lieferwagen",
         "mail": "Briefträger",
         "vacuum": "Saugroboter",
@@ -368,6 +379,9 @@
       },
       "waste": {
         "name": "Müllwagen"
+      },
+      "waste_tomorrow": {
+        "name": "Müllwagen (morgen)"
       },
       "package": {
         "name": "Lieferwagen"

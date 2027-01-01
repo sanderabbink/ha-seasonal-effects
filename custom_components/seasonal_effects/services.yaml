@@ -20,6 +20,7 @@ play:
           translation_key: passer_by
           options:
             - waste
+            - waste_tomorrow
             - package
             - mail
             - vacuum

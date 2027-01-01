@@ -13,7 +13,7 @@ Holiday and weather animations on top of your Home Assistant dashboards. Made fo
 
 - **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and balloons with the names). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, in the Netherlands King's Day and Liberation Day as well, and in Belgium the Flemish Community Day.
 - **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
-- **Around the house** (all optional): the waste truck in the colour of today's waste, a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
+- **Around the house** (all optional): the waste truck in the colour of today's waste (and, if you like, of tomorrow's the evening before), a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
 Only one thing passes by at a time, nothing moves while the screen is off, and with *reduce motion* on in your operating system the animations stay away.
 
@@ -49,7 +49,7 @@ Under **Configure** a menu takes you to one part at a time: *General* (users, da
 - **New Year's countdown**: the last ten seconds before midnight count down on screen, then *Happy New Year*. It runs on Home Assistant's clock, so every screen hits zero at the same moment, even a tablet whose own clock is a little off.
 - **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
-- **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
+- **Home**: a sensor with today's waste type, optionally one with tomorrow's, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
 - **Times and frequency**: between which times each passer-by comes, and about how often per hour. See [below](#times-and-frequency).
 - **Birthday**: one or more calendars (for example the birthdays of your contacts, or a family calendar) and optionally a keyword the event has to contain. The name comes from the event title: *Verjaardag van Jan*, *Jan's birthday*, *Geburtstag von Jan*, *Jan jarig* and *Jan (1986)* all give *Jan*, and a birth year or an age gives the age. On the day a bunch of balloons floats in the bottom-right corner, one balloon per birthday person with their name on it, and a card that says *Jan wordt 40!* (or *Gefeliciteerd!* when more people share the day).
 
@@ -75,11 +75,14 @@ New Year's Eve (from 18:00 until 01:00), Easter (Sunday and Monday), Valentine's
 
 The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`, and German ones like `bio`, `altpapier`, `gelbe tonne`, `gelber sack` or `restmüll`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
 
+With a second sensor for **tomorrow's** waste (Afvalwijzer's *tomorrow*) the truck also comes by the evening before, as a reminder to put the bin out. It then has a sign *TOMORROW* on its roof, and its own times and switch.
+
 ### Times and frequency
 
 | | Between | Times per hour |
 |---|---|---|
 | Waste truck | 06:30 – 12:00 | 2 |
+| Waste truck for tomorrow | 17:00 – 22:00 | 2 |
 | Delivery van | 08:00 – 21:00 | 1 |
 | Mail bike | 08:00 – 18:00 | 1 |
 | Ice-cream cart | 11:00 – 20:00 | 2 |
@@ -121,7 +124,7 @@ Only administrators can change settings, as in Home Assistant itself; for other 
 | `sensor.seasonal_effects_next_theme` | The next holiday, with `starts` (when its theme begins), `date` (the day itself) and `days` (days until then). For a countdown card: *6 nights until Christmas*. Birthdays are left out. |
 | `sensor.seasonal_effects_next_birthday` | Only with a birthday calendar: who is next (today counts), with `date`, `days`, `age` and `upcoming`, the next ten birthdays, for a list of the whole family on a card. |
 | `switch.seasonal_effects_effects` | Turns all effects off and on, for example during a film. |
-| `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, delivery van, mail bike, robot vacuum, ice-cream cart, bedtime moon. |
+| `switch.seasonal_effects_*` | One switch per part: holiday theme, rain and thunder, autumn leaves, waste truck, waste truck for tomorrow, delivery van, mail bike, robot vacuum, ice-cream cart, bedtime moon. |
 
 ## Play an effect from an automation
 
@@ -131,7 +134,7 @@ The action `seasonal_effects.play` shows an effect once, on every screen that sh
 action: seasonal_effects.play
 data:
   effect: pass_by      # fireworks, confetti, santa, snow_burst, countdown, pass_by
-  passer_by: package   # with pass_by: waste, package, mail, vacuum, ice_cream, bedtime, carnival
+  passer_by: package   # with pass_by: waste, waste_tomorrow, package, mail, vacuum, ice_cream, bedtime, carnival
   browsers:            # optional: only these Browser Mod screens
     - kitchen-tablet
 ```
