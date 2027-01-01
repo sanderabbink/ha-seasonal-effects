@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!--
+  The picture in the release notes of 0.4.0 (docs/release-0.4.0.jpg). Made like hero.html, see README.md here.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Seasonal Effects 0.4.0</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1280px; height: 640px; overflow: hidden; }
+  body {
+    font-family: Roboto, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; color: #fff;
+    background:
+      radial-gradient(900px 500px at 85% 10%, rgba(91,141,239,.35), transparent 60%),
+      radial-gradient(700px 500px at 0% 100%, rgba(255,122,0,.14), transparent 60%),
+      linear-gradient(135deg, #18233a 0%, #1f2c47 55%, #26324d 100%);
+    position: relative;
+  }
+  /* Snowflakes and confetti on the background. */
+  .achter { position: absolute; inset: 0; pointer-events: none; }
+  .achter i { position: absolute; font-style: normal; opacity: .22; }
+  .tekst { position: absolute; left: 64px; top: 70px; width: 450px; }
+  .merk { display: flex; align-items: center; gap: 16px; }
+  .merk img { width: 64px; height: 64px; border-radius: 15px; box-shadow: 0 8px 24px rgba(0,0,0,.35); }
+  .merk span { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: #a9bde6; }
+  h1 { font-size: 46px; line-height: 1.05; font-weight: 700; margin-top: 26px; letter-spacing: -.01em; }
+  h1 em { font-style: normal; color: #8fb2ff; }
+  p.sub { font-size: 18px; line-height: 1.45; color: #d4dcee; margin-top: 18px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .chips span { font-size: 13px; padding: 7px 12px; border-radius: 999px; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.14); color: #e7ecf7; white-space: nowrap; }
+  .waar { margin-top: 22px; font-size: 13px; color: #a9bde6; }
+  .waar b { color: #fff; font-weight: 500; }
+
+  .tekst { width: 400px; top: 84px; }
+  h1 { font-size: 44px; }
+  ul { list-style: none; padding: 0; margin-top: 26px; }
+  li { font-size: 16px; line-height: 1.4; color: #d4dcee; padding: 11px 0; border-top: 1px solid rgba(255,255,255,.14); }
+  li b { display: block; color: #fff; font-weight: 600; }
+  .scherm { position: absolute; left: 500px; top: 56px; width: 560px; height: 528px; border-radius: 14px; overflow: hidden;
+    background: #111; box-shadow: 0 30px 60px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.08); }
+  .balk { height: 30px; background: #22262d; display: flex; align-items: center; gap: 7px; padding: 0 12px; }
+  .balk i { width: 11px; height: 11px; border-radius: 50%; background: #ff5f57; }
+  .balk i:nth-child(2) { background: #febc2e; } .balk i:nth-child(3) { background: #28c840; }
+  .balk span { margin-left: 14px; font-size: 11px; color: #9aa3b2; }
+  .scherm iframe { border: 0; width: 700px; height: 623px; transform: scale(.8); transform-origin: 0 0; }
+  /* The settings card, cut out of the same dashboard. */
+  .kaart { position: absolute; left: 888px; top: 30px; width: 350px; height: 391px; border-radius: 14px; overflow: hidden;
+    background: #1c1f24; box-shadow: 0 30px 60px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.16); }
+  .kaart iframe { position: absolute; border: 0; width: 1100px; height: 1000px; left: -646px; top: -184px; transform: scale(.918); transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<div class="tekst">
+  <div class="merk"><img src="../demo/icon.png" alt=""><span>Seasonal Effects 0.4.0</span></div>
+  <h1>Passing by,<br><em>when it suits you.</em></h1>
+  <ul>
+    <li><b>Your own times</b>Choose from when until when each passer-by comes.</li>
+    <li><b>As often as you like</b>From once to thirty times per hour.</li>
+    <li><b>Tomorrow's waste, tonight</b>The truck reminds you to put the bin out.</li>
+  </ul>
+</div>
+<div class="scherm"><div class="balk"><i></i><i></i><i></i><span>Home Assistant · Overview</span></div>
+  <iframe src="../demo/dashboard.html?theme=none&amp;temp=9&amp;weather_text=Cloudy%20%C2%B7%209%20%C2%B0C&amp;waste_text=Paper%20%C2%B7%20tomorrow&amp;pass=waste_tomorrow&amp;pass_at=300&amp;pass_pos=14.2" title=""></iframe></div>
+<div class="kaart"><iframe src="../demo/dashboard.html?theme=none&amp;card=1&amp;groups=passers_by" title=""></iframe></div>
+</body>
+</html>

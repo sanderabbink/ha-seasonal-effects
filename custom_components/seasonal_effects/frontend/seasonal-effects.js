@@ -659,6 +659,8 @@
 #hs-voorbij .vlieg svg{animation:hs-dobber 1.6s ease-in-out infinite alternate}
 #hs-voorbij .loop{position:absolute;left:calc(var(--breed,200px) * -1);bottom:var(--onder,0px);will-change:transform;animation:hs-loop var(--duur) linear both}
 #hs-voorbij .afval,#hs-voorbij .stopt{position:absolute;left:calc(var(--breed,240px) * -1);bottom:0;will-change:transform;animation:hs-afval var(--duur) both}
+/* The bin swings out a little past the drawing while it is lifted. */
+#hs-voorbij .afval svg{overflow:visible}
 #hs-voorbij .afval .hs-wiel2,#hs-voorbij .stopt .hs-wiel2{transform-box:fill-box;transform-origin:center;animation:hs-wiel2 var(--duur) both}
 #hs-voorbij .zak{position:absolute;top:-170px;will-change:transform,opacity;animation:hs-zak var(--duur) ease-out forwards}
 #hs-voorbij .envelop{position:absolute;bottom:0;animation:hs-dwarrel var(--duur) ease-out forwards}

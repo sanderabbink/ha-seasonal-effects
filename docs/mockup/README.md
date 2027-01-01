@@ -17,3 +17,5 @@ so it shows the real effects script and settings card.
 
 `pass_pos` in `hero.html` holds the waste truck at a set point of its drive, so the picture does
 not depend on timing.
+
+`docs/release-0.4.0.jpg`, for the release notes of 0.4.0, is made the same way from `release-0.4.0.html`.
