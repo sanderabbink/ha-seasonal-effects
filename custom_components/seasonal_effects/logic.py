@@ -9,14 +9,17 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 import re
+from typing import Any
 
 from .const import (
     ALL_THEMES,
+    CONF_PER_HOUR,
     COUNTRY_BE,
     COUNTRY_DE,
     COUNTRY_GENERIC,
     COUNTRY_NL,
     COUNTRY_THEMES,
+    DEFAULT_SCHEDULE,
     RAIN_CONDITIONS,
     SNOWY_CONDITIONS,
     THEME_BIRTHDAY,
@@ -296,3 +299,16 @@ def birthday_person(title: str | None, year: int) -> tuple[str | None, int | Non
     if not name or name.isdigit():
         return None, age
     return name, age
+
+
+def full_schedule(chosen: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
+    """When each passer-by comes by: the chosen values, with the defaults for the rest."""
+    result = {}
+    for key, defaults in DEFAULT_SCHEDULE.items():
+        values = {**defaults, **((chosen or {}).get(key) or {})}
+        # The time field of the options screen gives seconds too.
+        result[key] = {
+            name: int(values[name]) if name == CONF_PER_HOUR else str(values[name])[:5]
+            for name in defaults
+        }
+    return result

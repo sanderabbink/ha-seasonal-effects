@@ -38,7 +38,7 @@ class ThemeSensor(SeasonalEffectsEntity, SensorEntity):
     # The frontend reads these; they change often and are of no use in the history.
     _unrecorded_attributes = frozenset(
         {"automatic_theme", "season", "snow", "weather", "waste", "package", "mail",
-         "vacuums", "ice_cream", "bedtime", "tree_lights", "styles", "birthdays", "enabled"}
+         "vacuums", "ice_cream", "bedtime", "tree_lights", "styles", "schedule", "birthdays", "enabled"}
     )
 
     def __init__(self, manager) -> None:

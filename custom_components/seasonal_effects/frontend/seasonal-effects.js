@@ -852,9 +852,11 @@
 
   // Planners: per sleutel een eigen klok. Lukt het niet (scherm uit of druk), dan over 30-60 s opnieuw.
   const planners = {};
-  const planStart = (sleutel, fn, minMin, maxMin, eerste) => {
-    if (planners[sleutel]) return;
-    const p = {klok: null};
+  const planStart = (sleutel, fn, minMin, maxMin, eerste, teken) => {
+    // Running already; start over only when its times or frequency were changed.
+    if (planners[sleutel] && planners[sleutel].teken === teken) return;
+    planStop(sleutel);
+    const p = {klok: null, teken};
     const stap = () => {
       const ok = fn();
       if (planners[sleutel] !== p) return;
@@ -874,6 +876,27 @@
     probeer();
   };
   const uur = () => { const h = haNu(); return h.u + h.mi / 60; };
+
+  // When the passers-by come, unless the settings say otherwise (the same as DEFAULT_SCHEDULE in const.py).
+  const TIJDEN = {
+    waste: {from: '06:30', to: '12:00', per_hour: 2}, package: {from: '08:00', to: '21:00', per_hour: 1},
+    mail: {from: '08:00', to: '18:00', per_hour: 1}, vacuum: {from: '00:00', to: '00:00', per_hour: 25},
+    ice_cream: {from: '11:00', to: '20:00', per_hour: 2},
+  };
+  const alsUur = (tijd) => { const [u, m] = String(tijd).split(':').map(Number); return u + (m || 0) / 60; };
+  // Twice the same time: all day. An end before the start: past midnight.
+  const binnenTijd = (t, nu) => {
+    const van = alsUur(t.from), tot = alsUur(t.to);
+    if (van === tot) return true;
+    return van < tot ? nu >= van && nu < tot : nu >= van || nu < tot;
+  };
+  // Lets something pass by between its times, about per_hour times an hour. Outside them it looks
+  // again every 30-60 seconds, so the first one comes right after the start time.
+  const planVoorbij = (sleutel, soort, rooster, eerste, fn) => {
+    const t = {...TIJDEN[soort], ...((rooster || {})[soort] || {})};
+    const gemiddeld = 60 / Math.max(1, t.per_hour);
+    planStart(sleutel, () => binnenTijd(t, uur()) && fn(), gemiddeld * 2 / 3, gemiddeld * 4 / 3, eerste, JSON.stringify(t));
+  };
 
   /* ---------- weer: regen, onweer, herfstblaadjes ---------- */
   let weerNu = null, flitsKlok = null;
@@ -944,7 +967,9 @@
     const l = document.getElementById('hs-thema');
     if (l) l.remove();
   };
+  let themaPlan = null;
   const themaStop = () => {
+    themaPlan = null;
     planStop('thema');
     const l = document.getElementById('hs-voorbij'); if (l) l.remove();
   };
@@ -954,7 +979,12 @@
     if (vul) vul(l);
     document.body.appendChild(l);
     // The first one comes within a few seconds, so a new theme is visible at once.
-    planStart('thema', () => voorbij(naam), minMin, maxMin, [2, 6]);
+    // How often is up to the theme, unless the settings give a number per hour.
+    themaPlan = () => {
+      const n = (((laatst && laatst.schedule) || {}).holiday || {}).per_hour || 0;
+      planStart('thema', () => voorbij(naam), n ? 40 / n : minMin, n ? 80 / n : maxMin, [2, 6], n);
+    };
+    themaPlan();
     opruimen = themaStop;
   };
   // Vallende confetti (Koningsdag, Carnaval, en eenmalig op je verjaardag).
@@ -1319,36 +1349,27 @@
   let vorigeBedtijd = null;
   let laatst = null;
   const huis = (a) => {
-    // Waste day: in the morning the truck passes by a few times, in the colour of the waste type.
-    if (a.waste) planStart('afval', () => {
-      const u = uur();
-      return (u < 6.5 || u >= 12) ? true : voorbij('Afval', false, laatst && laatst.waste);
-    }, 20, 40, [10, 40]); else planStop('afval');
+    const r = a.schedule;
+    if (themaPlan) themaPlan();
+    // Waste day: the truck passes by a few times, in the colour of the waste type.
+    if (a.waste) planVoorbij('afval', 'waste', r, [10, 40], () => voorbij('Afval', false, laatst && laatst.waste));
+    else planStop('afval');
 
     // Package today: now and then the delivery van drives by.
-    if (a.package) planStart('pakket', () => {
-      const u = uur();
-      return (u < 8 || u >= 21) ? true : voorbij('Pakket');
-    }, 30, 60, [15, 60]); else planStop('pakket');
+    if (a.package) planVoorbij('pakket', 'package', r, [15, 60], () => voorbij('Pakket')); else planStop('pakket');
 
     // Mail today: now and then the cargo bike brings the post.
-    if (a.mail) planStart('post', () => {
-      const u = uur();
-      return (u < 8 || u >= 18) ? true : voorbij('Post');
-    }, 40, 80, [20, 70]); else planStop('post');
+    if (a.mail) planVoorbij('post', 'mail', r, [20, 70], () => voorbij('Post')); else planStop('post');
 
     // Robot vacuums: while one is cleaning, a little robot drives around.
-    if (a.vacuums && a.vacuums.length) planStart('stofzuiger', () => {
+    if (a.vacuums && a.vacuums.length) planVoorbij('stofzuiger', 'vacuum', r, [5, 15], () => {
       const nu = (laatst && laatst.vacuums) || [];
       if (!nu.length) return true;
       return voorbij('Stofzuiger', false, nu[Math.floor(Math.random() * nu.length)]);
-    }, 1.5, 3, [5, 15]); else planStop('stofzuiger');
+    }); else planStop('stofzuiger');
 
     // Warm: in the afternoon the ice-cream cart comes by.
-    if (a.ice_cream) planStart('ijsco', () => {
-      const u = uur();
-      return (u < 11 || u >= 20) ? true : voorbij('IJsco');
-    }, 25, 45, [20, 90]); else planStop('ijsco');
+    if (a.ice_cream) planVoorbij('ijsco', 'ice_cream', r, [20, 90], () => voorbij('IJsco')); else planStop('ijsco');
 
     // Bedtime turns on: the moon goes down once.
     const b = a.bedtime ? 'on' : 'off';
@@ -1532,7 +1553,7 @@
   // Texts for the settings that can be changed in the card.
   const INSTELLING_TEKSTEN = {
     nl: {calendar: 'Feestdagenkalender', countries: {nl: 'Nederland', be: 'België', de: 'Duitsland', generic: 'Ander land'},
-      countdown: 'Aftellen met Oud en Nieuw', themesLabel: "Thema's", carnivalLook: 'Carnavalswagen', vacuumLook: 'Uiterlijk robot',
+      countdown: 'Aftellen met Oud en Nieuw', themesLabel: "Thema's", carnivalLook: 'Carnavalswagen', vacuumLook: 'Uiterlijk robot', perHour: (n) => `${n}× per uur`, from: 'Van', to: 'Tot', often: 'Aantal per uur', figures: 'Feestfiguren', timesNote: 'Twee keer dezelfde tijd: de hele dag.',
       vacuumStyles: {disc: 'Rond met stofspoor', face: 'Met gezichtje', cat: 'Met kat erop', mixed: 'Wisselend'},
       carnivalStyles: {head: 'Groot knikkend hoofd', dancers: 'Dansers en confetti', band: 'Met fanfare', mixed: 'Wisselend'},
       birthdaysSection: 'Verjaardagen', addCalendar: 'Agenda toevoegen…', noCalendar: 'Nog geen verjaardagsagenda gekozen.',
@@ -1543,7 +1564,7 @@
       effectNames: {fireworks: 'Vuurwerk', confetti: 'Confetti', countdown: 'Aftellen', snow_burst: 'Sneeuwbui', santa: 'Kerstman'},
       weatherNames: {rain: 'Regen', thunder: 'Onweer', leaves: 'Blaadjes'}},
     en: {calendar: 'Holiday calendar', countries: {nl: 'Netherlands', be: 'Belgium', de: 'Germany', generic: 'Other country'},
-      countdown: "New Year's countdown", themesLabel: 'Themes', carnivalLook: 'Carnival float', vacuumLook: 'Robot look',
+      countdown: "New Year's countdown", themesLabel: 'Themes', carnivalLook: 'Carnival float', vacuumLook: 'Robot look', perHour: (n) => `${n}× per hour`, from: 'From', to: 'To', often: 'Times per hour', figures: 'Holiday figures', timesNote: 'The same time twice: all day.',
       vacuumStyles: {disc: 'Round with dust trail', face: 'With a face', cat: 'With a cat', mixed: 'Changing'},
       carnivalStyles: {head: 'Big nodding head', dancers: 'Dancers and confetti', band: 'With brass band', mixed: 'Changing'},
       birthdaysSection: 'Birthdays', addCalendar: 'Add a calendar…', noCalendar: 'No birthday calendar chosen yet.',
@@ -1554,7 +1575,7 @@
       effectNames: {fireworks: 'Fireworks', confetti: 'Confetti', countdown: 'Countdown', snow_burst: 'Snow shower', santa: 'Santa'},
       weatherNames: {rain: 'Rain', thunder: 'Thunder', leaves: 'Leaves'}},
     de: {calendar: 'Feiertagskalender', countries: {nl: 'Niederlande', be: 'Belgien', de: 'Deutschland', generic: 'Anderes Land'},
-      countdown: 'Silvester-Countdown', themesLabel: 'Themen', carnivalLook: 'Karnevalswagen', vacuumLook: 'Aussehen Roboter',
+      countdown: 'Silvester-Countdown', themesLabel: 'Themen', carnivalLook: 'Karnevalswagen', vacuumLook: 'Aussehen Roboter', perHour: (n) => `${n}× pro Stunde`, from: 'Von', to: 'Bis', often: 'Anzahl pro Stunde', figures: 'Feiertagsfiguren', timesNote: 'Zweimal dieselbe Zeit: den ganzen Tag.',
       vacuumStyles: {disc: 'Rund mit Staubspur', face: 'Mit Gesicht', cat: 'Mit Katze', mixed: 'Wechselnd'},
       carnivalStyles: {head: 'Großer nickender Kopf', dancers: 'Tänzer und Konfetti', band: 'Mit Blaskapelle', mixed: 'Wechselnd'},
       birthdaysSection: 'Geburtstage', addCalendar: 'Kalender hinzufügen…', noCalendar: 'Noch kein Geburtstagskalender gewählt.',
@@ -1612,7 +1633,9 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
 .jarigen{padding:0 0 6px 36px;font-size:14px}
 .jarigen div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}
 .jarigen .wanneer,.uitleg{color:var(--secondary-text-color)}
-.uitleg{font-size:12px;padding:0 0 6px 36px}`;
+.uitleg{font-size:12px;padding:0 0 6px 36px}
+.tijden{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 0 8px 36px;font-size:13px;color:var(--secondary-text-color)}
+.tijden select{max-width:none;padding:4px 6px}`;
 
   class SeasonalEffectsCard extends HTMLElement {
     static getStubConfig() { return {}; }
@@ -1708,6 +1731,32 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
       return sel;
     }
 
+    // Under a passer-by: between which times it comes, and how often per hour.
+    _tijdenRij(k, t, nu) {
+      const r = document.createElement('div');
+      r.className = 'tijden';
+      const kies = (veld, opties, label, naam) => {
+        const sel = this._lijst(String(nu[veld]), opties, label,
+          (v) => this._wijzig({schedule: {[k]: {[veld]: veld === 'per_hour' ? Number(v) : v}}}));
+        sel.setAttribute('aria-label', t[k] ? `${t[k]}: ${naam}` : naam);
+        sel.title = naam;
+        return sel;
+      };
+      // Every half hour, plus the chosen value when it was set to something else under Configure.
+      const metKeuze = (lijst, v) => (lijst.includes(v) ? lijst : [...lijst, v].sort((a, b) => parseFloat(a.replace(':', '.')) - parseFloat(b.replace(':', '.'))));
+      const halfUren = Array.from({length: 48}, (_, i) => `${String(i >> 1).padStart(2, '0')}:${i % 2 ? '30' : '00'}`);
+      const aantallen = ['1', '2', '3', '4', '5', '6', '8', '10', '12', '15', '20', '25', '30'];
+      if (k === 'holiday') {
+        r.append(kies('per_hour', metKeuze(['0', ...aantallen], String(nu.per_hour)), (o) => (o === '0' ? t.automatic : t.perHour(o)), t.figures));
+        return r.firstChild;
+      }
+      r.append(
+        kies('from', metKeuze(halfUren, nu.from), (o) => o, t.from), '–',
+        kies('to', metKeuze(halfUren, nu.to), (o) => o, t.to),
+        kies('per_hour', metKeuze(aantallen, String(nu.per_hour)), t.perHour, t.often));
+      return r;
+    }
+
     _feestdagRijen(g, t, inst) {
       g.appendChild(this._rij('mdi:earth', t.calendar,
         this._lijst(inst.country, inst.countries, (o) => t.countries[o] || o, (v) => this._wijzig({country: v}))));
@@ -1732,6 +1781,7 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
         chips.appendChild(c);
       }
       g.appendChild(chips);
+      if (inst.schedule && inst.schedule.holiday) g.appendChild(this._rij('mdi:repeat', t.figures, this._tijdenRij('holiday', t, inst.schedule.holiday)));
       if (inst.available_themes.includes('carnival')) g.appendChild(this._rij('mdi:drama-masks', t.carnivalLook,
         this._lijst(inst.carnival_style, inst.carnival_styles, (o) => t.carnivalStyles[o] || o, (v) => this._wijzig({carnival_style: v}))));
     }
@@ -1944,8 +1994,16 @@ button.probeer:hover{background:var(--secondary-background-color,rgba(127,127,12
             r.appendChild(this._schakelaar(k));
           }
           g.appendChild(r);
+          if (inst && inst.schedule && inst.schedule[k]) g.appendChild(this._tijdenRij(k, t, inst.schedule[k]));
           if (k === 'vacuum' && inst) g.appendChild(this._rij('mdi:palette-outline', t.vacuumLook,
             this._lijst(inst.vacuum_style, inst.vacuum_styles, (o) => t.vacuumStyles[o] || o, (v) => this._wijzig({vacuum_style: v}))));
+        }
+        if (g.querySelector('.tijden')) {
+          const u = document.createElement('div');
+          u.className = 'uitleg';
+          u.style.paddingLeft = '0';
+          u.textContent = t.timesNote;
+          g.appendChild(u);
         }
         if (kopje === 'holidaysSection' && inst) this._feestdagRijen(g, t, inst);
         inhoud.appendChild(g);

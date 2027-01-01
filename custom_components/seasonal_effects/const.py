@@ -21,6 +21,7 @@ BROWSER_MOD_DOMAIN: Final = "browser_mod"
 SECTION_WEATHER: Final = "weather"
 SECTION_HOME: Final = "home"
 SECTION_BIRTHDAY: Final = "birthday"
+SECTION_SCHEDULE: Final = "schedule"
 
 # Weather section
 CONF_WEATHER_ENTITY: Final = "weather_entity"
@@ -54,6 +55,22 @@ CONF_VACUUM_ENTITIES: Final = "vacuum_entities"
 CONF_ICE_CREAM_ABOVE: Final = "ice_cream_above"
 CONF_BEDTIME_ENTITY: Final = "bedtime_entity"
 CONF_TREE_LIGHT_ENTITY: Final = "tree_light_entity"
+
+# Schedule section: per passer-by between which times it comes by, and about how often per hour.
+# The same time twice means all day; an end before the start runs past midnight.
+CONF_FROM: Final = "from"
+CONF_TO: Final = "to"
+CONF_PER_HOUR: Final = "per_hour"
+MAX_PER_HOUR: Final = 30
+DEFAULT_SCHEDULE: Final[dict[str, dict[str, str | int]]] = {
+    "waste": {CONF_FROM: "06:30", CONF_TO: "12:00", CONF_PER_HOUR: 2},
+    "package": {CONF_FROM: "08:00", CONF_TO: "21:00", CONF_PER_HOUR: 1},
+    "mail": {CONF_FROM: "08:00", CONF_TO: "18:00", CONF_PER_HOUR: 1},
+    "vacuum": {CONF_FROM: "00:00", CONF_TO: "00:00", CONF_PER_HOUR: 25},
+    "ice_cream": {CONF_FROM: "11:00", CONF_TO: "20:00", CONF_PER_HOUR: 2},
+    # Santa, the Easter bunny and the like: only how often. 0 leaves it to the theme.
+    "holiday": {CONF_PER_HOUR: 0},
+}
 
 # Birthday section
 CONF_BIRTHDAY_CALENDAR: Final = "birthday_calendar"

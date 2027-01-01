@@ -29,7 +29,8 @@
           "holidays": "Holidays: calendar, themes, countdown",
           "birthdays": "Birthdays",
           "weather": "Weather",
-          "home": "Around the house"
+          "home": "Around the house",
+          "schedule": "Times and frequency"
         }
       },
       "general": {
@@ -104,6 +105,59 @@
           "mail_entity": "On, or a number above zero (for example a PostNL letters sensor): a postman cycles by.",
           "bedtime_entity": "A moon goes down once when this turns on.",
           "tree_light_entity": "The lights in the drawn tree follow this light."
+        }
+      },
+      "schedule": {
+        "title": "Times and frequency",
+        "description": "Between which times something passes by, and about how often per hour. The same time twice means all day; an end before the start runs past midnight.",
+        "sections": {
+          "waste": {
+            "name": "Waste truck",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "package": {
+            "name": "Delivery van",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "mail": {
+            "name": "Mail bike",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "vacuum": {
+            "name": "Robot vacuum",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "ice_cream": {
+            "name": "Ice-cream cart",
+            "data": {
+              "from": "From",
+              "to": "To",
+              "per_hour": "Times per hour"
+            }
+          },
+          "holiday": {
+            "name": "Holiday figures",
+            "description": "Such as Santa and the Easter bunny. 0: automatic, different per holiday.",
+            "data": {
+              "per_hour": "Times per hour"
+            }
+          }
         }
       }
     }

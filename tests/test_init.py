@@ -532,3 +532,54 @@ async def test_migration_turns_on_flemish_day(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     assert be.minor_version == 2
     assert be.options["themes"] == ["christmas", "flemish_day"]
+
+
+async def test_schedule_options(hass: HomeAssistant) -> None:
+    """Times and frequency per passer-by: defaults first, then what was chosen."""
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": ["christmas"]})
+    theme = "sensor.seasonal_effects_theme"
+    schedule = hass.states.get(theme).attributes["schedule"]
+    assert schedule["waste"] == {"from": "06:30", "to": "12:00", "per_hour": 2}
+    assert schedule["holiday"] == {"per_hour": 0}
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "schedule"})
+    assert result["step_id"] == "schedule"
+    # The time field gives seconds too, and the number field a float.
+    times = {"from": "07:15:00", "to": "20:00:00", "per_hour": 4.0}
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"],
+        {"waste": times, "package": times, "mail": times, "vacuum": times, "ice_cream": times,
+         "holiday": {"per_hour": 6}},
+    )
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    await hass.async_block_till_done()
+    assert entry.options["themes"] == ["christmas"]
+    schedule = hass.states.get(theme).attributes["schedule"]
+    assert schedule["waste"] == {"from": "07:15", "to": "20:00", "per_hour": 4}
+    assert schedule["holiday"] == {"per_hour": 6}
+
+
+async def test_schedule_from_card(hass: HomeAssistant, hass_ws_client) -> None:
+    """The card sends only what changes; wrong values are refused."""
+    entry = await _setup(hass, {"country": "nl", "users": [], "themes": []})
+    client = await hass_ws_client(hass)
+
+    async def send(schedule: dict) -> bool:
+        await client.send_json_auto_id({"type": "seasonal_effects/set_options", "schedule": schedule})
+        ok = (await client.receive_json())["success"]
+        await hass.async_block_till_done()
+        return ok
+
+    assert await send({"waste": {"to": "18:00"}})
+    assert await send({"waste": {"per_hour": 5}})
+    assert await send({"holiday": {"per_hour": 0}})
+    for wrong in ({"waste": {"to": "25:00"}}, {"waste": {"per_hour": 0}}, {"waste": {"per_hour": 31}},
+                  {"bedtime": {"per_hour": 2}}, {"holiday": {"from": "08:00"}}):
+        assert not await send(wrong)
+    assert entry.options["schedule"]["waste"] == {"to": "18:00", "per_hour": 5}
+
+    await client.send_json_auto_id({"type": "seasonal_effects/config"})
+    settings = (await client.receive_json())["result"]["settings"]
+    assert settings["schedule"]["waste"] == {"from": "06:30", "to": "18:00", "per_hour": 5}
+    assert settings["schedule"]["mail"] == {"from": "08:00", "to": "18:00", "per_hour": 1}

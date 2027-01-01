@@ -59,6 +59,7 @@ from .const import (
     DEFAULT_SNOW_ON_BELOW,
     SECTION_BIRTHDAY,
     SECTION_HOME,
+    SECTION_SCHEDULE,
     SECTION_WEATHER,
     SIGNAL_UPDATE,
     SNOW_AUTOMATIC,
@@ -76,7 +77,7 @@ from .const import (
     TOGGLE_WASTE,
     TOGGLES,
 )
-from .logic import birthday_person, season, snow_for, theme_for, weather_for
+from .logic import birthday_person, full_schedule, season, snow_for, theme_for, weather_for
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -100,6 +101,8 @@ class EffectsState:
     bedtime: bool = False
     tree_lights: bool = False
     styles: dict[str, str] = field(default_factory=dict)
+    # Per passer-by: from, to and how often per hour.
+    schedule: dict[str, dict[str, Any]] = field(default_factory=dict)
     # Who has a birthday today: [{"name": "Jan", "age": 40}], age None when unknown.
     birthdays: list[dict[str, Any]] = field(default_factory=list)
 
@@ -118,6 +121,7 @@ class EffectsState:
             "bedtime": self.bedtime,
             "tree_lights": self.tree_lights,
             "styles": self.styles,
+            "schedule": self.schedule,
             "birthdays": self.birthdays,
         }
 
@@ -215,6 +219,11 @@ class EffectsManager:
             TOGGLE_ICE_CREAM: has_temp,
             TOGGLE_BEDTIME: bool(home.get(CONF_BEDTIME_ENTITY)),
         }
+
+    @property
+    def schedule(self) -> dict[str, dict[str, Any]]:
+        """Between which times each passer-by comes by, and how often per hour."""
+        return full_schedule(self._section(SECTION_SCHEDULE))
 
     @property
     def country(self) -> str:
@@ -463,6 +472,7 @@ class EffectsManager:
                 "vacuum": home.get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
                 "carnival": self.options.get(CONF_CARNIVAL_STYLE, DEFAULT_CARNIVAL_STYLE),
             },
+            schedule=self.schedule,
         )
         if new != self.state:
             self.state = new

@@ -29,7 +29,8 @@
           "holidays": "Feiertage: Kalender, Themen, Countdown",
           "birthdays": "Geburtstage",
           "weather": "Wetter",
-          "home": "Rund ums Haus"
+          "home": "Rund ums Haus",
+          "schedule": "Zeiten und Häufigkeit"
         }
       },
       "general": {
@@ -104,6 +105,59 @@
           "mail_entity": "Ein, oder eine Zahl über null (zum Beispiel ein Briefsensor): ein Briefträger radelt vorbei.",
           "bedtime_entity": "Ein Mond geht einmal unter, wenn dies eingeschaltet wird.",
           "tree_light_entity": "Die Lichter im gezeichneten Baum folgen diesem Licht."
+        }
+      },
+      "schedule": {
+        "title": "Zeiten und Häufigkeit",
+        "description": "Zwischen welchen Zeiten etwas vorbeikommt, und ungefähr wie oft pro Stunde. Zweimal dieselbe Zeit bedeutet den ganzen Tag; ein Ende vor dem Anfang geht über Mitternacht hinaus.",
+        "sections": {
+          "waste": {
+            "name": "Müllwagen",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "package": {
+            "name": "Lieferwagen",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "mail": {
+            "name": "Briefträger",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "vacuum": {
+            "name": "Saugroboter",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "ice_cream": {
+            "name": "Eiswagen",
+            "data": {
+              "from": "Von",
+              "to": "Bis",
+              "per_hour": "Anzahl pro Stunde"
+            }
+          },
+          "holiday": {
+            "name": "Feiertagsfiguren",
+            "description": "Wie der Weihnachtsmann und der Osterhase. 0: automatisch, je nach Feiertag verschieden.",
+            "data": {
+              "per_hour": "Anzahl pro Stunde"
+            }
+          }
         }
       }
     }

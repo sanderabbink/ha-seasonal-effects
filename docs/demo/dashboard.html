@@ -115,7 +115,10 @@
   const land = q.get('country') || 'nl';
   const instellingen = {country: land, countries: Object.keys(LANDEN), available_themes: LANDEN[land], themes: [...LANDEN[land]],
     countdown: true, carnival_style: 'dancers', carnival_styles: ['head', 'dancers', 'band', 'mixed'],
-    vacuum_style: 'disc', vacuum_styles: ['disc', 'face', 'cat', 'mixed'], birthday_calendars: ['calendar.family']};
+    vacuum_style: 'disc', vacuum_styles: ['disc', 'face', 'cat', 'mixed'], birthday_calendars: ['calendar.family'],
+    schedule: {waste: {from: '06:30', to: '12:00', per_hour: 2}, package: {from: '08:00', to: '21:00', per_hour: 1},
+      mail: {from: '08:00', to: '18:00', per_hour: 1}, vacuum: {from: '00:00', to: '00:00', per_hour: 25},
+      ice_cream: {from: '11:00', to: '20:00', per_hour: 2}, holiday: {per_hour: 0}}};
   states['calendar.family'] = st('off', {friendly_name: 'Family birthdays'});
   states['calendar.contacts'] = st('off', {friendly_name: 'Contacts'});
   const dag = (n) => { const d = new Date(Date.now() + n * 864e5); return d.toISOString().slice(0, 10); };
@@ -132,6 +135,8 @@
           instellingen.themes = [...LANDEN[wijziging.country]];
         }
         if (wijziging.birthday_calendars) instellingen.birthday_calendars = wijziging.birthday_calendars;
+        for (const [k, v] of Object.entries(wijziging.schedule || {})) Object.assign(instellingen.schedule[k], v);
+        delete wijziging.schedule;
         Object.assign(instellingen, wijziging);
         return {ok: true};
       }

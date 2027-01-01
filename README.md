@@ -41,7 +41,7 @@ When you add the integration you choose:
 
 Users, dashboards and screens work together: a screen shows the effects only when all three that you filled in allow it.
 
-Under **Configure** a menu takes you to one part at a time: *General* (users, dashboards, screens), *Holidays* (calendar, themes, countdown, carnival float), *Birthdays*, *Weather* and *Around the house*. Most of the holiday and birthday settings can also be changed right in the [settings card](#settings-card). You can set:
+Under **Configure** a menu takes you to one part at a time: *General* (users, dashboards, screens), *Holidays* (calendar, themes, countdown, carnival float), *Birthdays*, *Weather*, *Around the house* and *Times and frequency*. Most of the holiday and birthday settings can also be changed right in the [settings card](#settings-card). You can set:
 
 - **Dashboards**: only show the effects on these dashboards, for example only on `/kitchen`. Empty means every page, settings included.
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
@@ -50,6 +50,7 @@ Under **Configure** a menu takes you to one part at a time: *General* (users, da
 - **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
 - **Home**: a sensor with today's waste type, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
+- **Times and frequency**: between which times each passer-by comes, and about how often per hour. See [below](#times-and-frequency).
 - **Birthday**: one or more calendars (for example the birthdays of your contacts, or a family calendar) and optionally a keyword the event has to contain. The name comes from the event title: *Verjaardag van Jan*, *Jan's birthday*, *Geburtstag von Jan*, *Jan jarig* and *Jan (1986)* all give *Jan*, and a birth year or an age gives the age. On the day a bunch of balloons floats in the bottom-right corner, one balloon per birthday person with their name on it, and a card that says *Jan wordt 40!* (or *Gefeliciteerd!* when more people share the day).
 
 ### Holiday calendars
@@ -74,6 +75,19 @@ New Year's Eve (from 18:00 until 01:00), Easter (Sunday and Monday), Valentine's
 
 The waste sensor's state is today's waste type, such as `gft`, `papier`, `pmd`, `restafval`, `paper`, `plastic`, `organic`, `glass` or `general`, and German ones like `bio`, `altpapier`, `gelbe tonne`, `gelber sack` or `restmüll`; `none`, `geen` or empty when nothing is collected. If there are more, separate them with commas: the first one is used. Unknown types get a grey truck with their name on it. The [Afvalwijzer](https://github.com/xirixiz/homeassistant-afvalwijzer) integration's *today* sensor works as it is.
 
+### Times and frequency
+
+| | Between | Times per hour |
+|---|---|---|
+| Waste truck | 06:30 – 12:00 | 2 |
+| Delivery van | 08:00 – 21:00 | 1 |
+| Mail bike | 08:00 – 18:00 | 1 |
+| Ice-cream cart | 11:00 – 20:00 | 2 |
+| Robot vacuum, while it cleans | all day | 25 |
+| Holiday figures, such as Santa | all day | automatic, different per holiday |
+
+These are the defaults; change them in the settings card or under **Configure** → *Times and frequency*. Something only passes by when there is a reason to (waste today, a package expected, ...). The first one comes within about a minute and a half after you open the dashboard or after the start time, and the rest are spread over the hour with some chance in it. The same time twice means all day, and an end before the start runs past midnight. The ▶ buttons and the `play` action ignore the times.
+
 ## Settings card
 
 Add the card to any dashboard to turn things on and off in one place:
@@ -84,7 +98,7 @@ type: custom:seasonal-effects-integration-card
 
 It is also in the card picker as *Seasonal Effects*. (Up to 0.3.2 the type was `custom:seasonal-effects-card`, a name another plugin uses too. Change the type of a card you added before; its options stay the same.) It shows today's theme, season and weather, the master switch, a theme choice (automatic or a fixed theme for all screens) and a snow choice (automatic by the weather, always on, or off) and a switch for each other part: holiday theme, rain and thunder, autumn leaves, and each passer-by.
 
-The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. At the bottom, *Try it out* plays things on the screen you are looking at, and nowhere else: the effects (fireworks, confetti, countdown, snow shower, Santa) once, and any theme or the weather (rain, thunder, leaves) for half a minute, whatever day it is and also when the effects are turned off. *Stop* ends it at once.
+The card also changes the settings, without going to *Configure*: the holiday calendar, the countdown, which themes are on (tap a theme to turn it on or off), the look of the carnival float and the robot vacuum, [when and how often](#times-and-frequency) things pass by, and the birthday calendars (add one from the list, remove one with ×). Under the calendars it lists the coming birthdays: *Jan · wordt 40 — 15 apr · over 3 dagen*. At the bottom, *Try it out* plays things on the screen you are looking at, and nowhere else: the effects (fireworks, confetti, countdown, snow shower, Santa) once, and any theme or the weather (rain, thunder, leaves) for half a minute, whatever day it is and also when the effects are turned off. *Stop* ends it at once.
 
 Only administrators can change settings, as in Home Assistant itself; for other users, such as a wall tablet's own user, the card shows them without letting them be changed. Only parts with the entities they need are listed. The ▶ button next to a passer-by shows it once on the screen you are looking at. All options can be set in the card's visual editor:
 

@@ -13,6 +13,7 @@ from homeassistant.config_entries import (
     OptionsFlow,
 )
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.data_entry_flow import section
 from homeassistant.helpers import device_registry as dr, selector
 
 from .const import (
@@ -27,6 +28,7 @@ from .const import (
     CONF_CARNIVAL_STYLE,
     CONF_COUNTDOWN,
     CONF_MAIL_ENTITY,
+    CONF_PER_HOUR,
     CONF_VACUUM_STYLE,
     CARNIVAL_STYLES,
     DEFAULT_CARNIVAL_STYLE,
@@ -51,11 +53,15 @@ from .const import (
     DEFAULT_LEAVES_WIND,
     DEFAULT_SNOW_OFF_ABOVE,
     DEFAULT_SNOW_ON_BELOW,
+    DEFAULT_SCHEDULE,
     DOMAIN,
+    MAX_PER_HOUR,
     SECTION_BIRTHDAY,
     SECTION_HOME,
+    SECTION_SCHEDULE,
     SECTION_WEATHER,
 )
+from .logic import full_schedule
 
 
 async def _user_options(hass: HomeAssistant) -> list[selector.SelectOptionDict]:
@@ -141,14 +147,16 @@ def _entity(domain: str | list[str], multiple: bool = False) -> selector.EntityS
     )
 
 
-def _number(minimum: float, maximum: float, step: float, unit: str) -> selector.NumberSelector:
+def _number(
+    minimum: float, maximum: float, step: float, unit: str | None
+) -> selector.NumberSelector:
     return selector.NumberSelector(
         selector.NumberSelectorConfig(
             min=minimum,
             max=maximum,
             step=step,
-            unit_of_measurement=unit,
             mode=selector.NumberSelectorMode.BOX,
+            **({"unit_of_measurement": unit} if unit else {}),
         )
     )
 
@@ -215,7 +223,7 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         """Pick the part to change."""
         return self.async_show_menu(
-            step_id="init", menu_options=["general", "holidays", "birthdays", "weather", "home"]
+            step_id="init", menu_options=["general", "holidays", "birthdays", "weather", "home", "schedule"]
         )
 
     @property
@@ -372,6 +380,33 @@ class SeasonalEffectsOptionsFlow(OptionsFlow):
                         ["input_boolean", "binary_sensor", "switch"]
                     ),
                     _optional(CONF_TREE_LIGHT_ENTITY, home): _entity(["light", "switch"]),
+                }
+            ),
+        )
+
+    async def async_step_schedule(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Between which times each passer-by comes by, and how often."""
+        if user_input is not None:
+            return self._save({SECTION_SCHEDULE: full_schedule(user_input)})
+        current = full_schedule(self._opts.get(SECTION_SCHEDULE))
+        return self.async_show_form(
+            step_id="schedule",
+            data_schema=vol.Schema(
+                {
+                    vol.Required(key): section(
+                        vol.Schema(
+                            {
+                                vol.Required(name, default=value): _number(
+                                    min(1, DEFAULT_SCHEDULE[key][CONF_PER_HOUR]), MAX_PER_HOUR, 1, None
+                                )
+                                if name == CONF_PER_HOUR
+                                else selector.TimeSelector()
+                                for name, value in values.items()
+                            }
+                        ),
+                        {"collapsed": False},
+                    )
+                    for key, values in current.items()
                 }
             ),
         )

@@ -30,6 +30,7 @@ from .const import (
     CONF_CARNIVAL_STYLE,
     CONF_COUNTDOWN,
     CONF_COUNTRY,
+    CONF_PER_HOUR,
     CONF_THEMES,
     CONF_VACUUM_STYLE,
     COUNTRIES,
@@ -37,13 +38,16 @@ from .const import (
     COUNTRY_NL,
     COUNTRY_THEMES,
     DEFAULT_CARNIVAL_STYLE,
+    DEFAULT_SCHEDULE,
     DEFAULT_VACUUM_STYLE,
     DOMAIN,
     FRONTEND_URL,
+    MAX_PER_HOUR,
     PASSERS_BY,
     PLAY_EFFECTS,
     SECTION_BIRTHDAY,
     SECTION_HOME,
+    SECTION_SCHEDULE,
     SERVICE_PLAY,
     THEME_FLEMISH_DAY,
     TOGGLES,
@@ -66,6 +70,22 @@ PLAY_SCHEMA = vol.Schema(
         vol.Required(ATTR_EFFECT): vol.In(PLAY_EFFECTS),
         vol.Optional(ATTR_PASSER_BY): vol.In(PASSERS_BY),
         vol.Optional(ATTR_BROWSERS, default=[]): vol.All(cv.ensure_list, [cv.string]),
+    }
+)
+
+# What the settings card may send: only the passers-by and values that change.
+_TIME = vol.Match(r"^([01]\d|2[0-3]):[0-5]\d$")
+SCHEDULE_SCHEMA = vol.Schema(
+    {
+        vol.Optional(key): {
+            vol.Optional(name): vol.All(
+                int, vol.Range(min=min(1, defaults[CONF_PER_HOUR]), max=MAX_PER_HOUR)
+            )
+            if name == CONF_PER_HOUR
+            else _TIME
+            for name in defaults
+        }
+        for key, defaults in DEFAULT_SCHEDULE.items()
     }
 )
 
@@ -251,6 +271,7 @@ def _settings(manager: EffectsManager) -> dict[str, Any]:
         "vacuum_style": (opts.get(SECTION_HOME) or {}).get(CONF_VACUUM_STYLE, DEFAULT_VACUUM_STYLE),
         "vacuum_styles": list(VACUUM_STYLES),
         "birthday_calendars": manager.calendars,
+        "schedule": manager.schedule,
     }
 
 
@@ -263,6 +284,7 @@ def _settings(manager: EffectsManager) -> dict[str, Any]:
         vol.Optional("carnival_style"): vol.In(CARNIVAL_STYLES),
         vol.Optional("vacuum_style"): vol.In(VACUUM_STYLES),
         vol.Optional("birthday_calendars"): [cv.entity_domain("calendar")],
+        vol.Optional("schedule"): SCHEDULE_SCHEMA,
     }
 )
 @websocket_api.require_admin
@@ -294,6 +316,11 @@ def ws_set_options(
             **(opts.get(SECTION_BIRTHDAY) or {}),
             CONF_BIRTHDAY_CALENDAR: msg["birthday_calendars"],
         }
+    if "schedule" in msg:
+        current = dict(opts.get(SECTION_SCHEDULE) or {})
+        for key, values in msg["schedule"].items():
+            current[key] = {**(current.get(key) or {}), **values}
+        opts[SECTION_SCHEDULE] = current
     # Saving reloads the entry (the update listener), so everything follows at once.
     hass.config_entries.async_update_entry(entry, options=opts)
     connection.send_result(msg["id"], {"ok": True})
