@@ -98,6 +98,16 @@ def test_snow():
     assert snow_for(True, "autumn", "cloudy", None, *args) is True
 
 
+@pytest.mark.parametrize("condition", ["rainy", "pouring", "lightning", "lightning-rainy"])
+def test_no_snow_in_the_rain(condition):
+    assert snow_for(False, "winter", condition, 1, 4.0, 6.0) is False
+    assert snow_for(True, "winter", condition, 5, 4.0, 6.0) is False
+
+
+def test_sleet_is_snow():
+    assert snow_for(False, "winter", "snowy-rainy", 1, 4.0, 6.0) is True
+
+
 def test_weather():
     assert weather_for("lightning-rainy", "summer", 0, 0, 30) == "thunder"
     assert weather_for("pouring", "summer", 0, 0, 30) == "rain"

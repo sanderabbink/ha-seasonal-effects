@@ -84,7 +84,7 @@
         },
         "data_description": {
           "temperature_entity": "Ohne diesen Sensor wird die Temperatur der Wetter-Entität verwendet.",
-          "snow_on_below": "Es schneit auch auf dem Bildschirm, wenn die Wetter-Entität Schnee oder Hagel meldet."
+          "snow_on_below": "Es schneit auch auf dem Bildschirm, wenn die Wetter-Entität Schnee oder Hagel meldet, und nicht, wenn sie Regen oder Gewitter meldet."
         }
       },
       "home": {

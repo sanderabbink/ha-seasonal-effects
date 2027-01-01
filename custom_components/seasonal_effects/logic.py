@@ -208,11 +208,17 @@ def snow_for(
     on_below: float,
     off_above: float,
 ) -> bool:
-    """Snow in autumn and winter when it snows or is cold; between the two limits it keeps its state."""
+    """Snow in autumn and winter when it snows or is cold; between the two limits it keeps its state.
+
+    No snow when it rains or thunders, however cold it is. Sleet (snowy-rainy) counts as snow.
+    """
     if current_season not in ("autumn", "winter"):
         return False
-    snowy = condition in SNOWY_CONDITIONS
-    if snowy or (temperature is not None and temperature < on_below):
+    if condition in SNOWY_CONDITIONS:
+        return True
+    if condition in RAIN_CONDITIONS or condition in THUNDER_CONDITIONS:
+        return False
+    if temperature is not None and temperature < on_below:
         return True
     if temperature is not None and temperature > off_above:
         return False

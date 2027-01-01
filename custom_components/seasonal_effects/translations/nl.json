@@ -84,7 +84,7 @@
         },
         "data_description": {
           "temperature_entity": "Zonder deze wordt de temperatuur van de weerentiteit gebruikt.",
-          "snow_on_below": "Het sneeuwt ook op het scherm als de weerentiteit sneeuw of hagel meldt."
+          "snow_on_below": "Het sneeuwt ook op het scherm als de weerentiteit sneeuw of hagel meldt, en niet als die regen of onweer meldt."
         }
       },
       "home": {

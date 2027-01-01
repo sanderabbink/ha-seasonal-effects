@@ -12,7 +12,7 @@
 Holiday and weather animations on top of your Home Assistant dashboards. Made for a wall or kitchen tablet, but it works on every screen.
 
 - **Holidays**: Christmas (Santa flying by, a tree whose lights follow your real tree), New Year's Eve (fireworks, a countdown from ten and a show at midnight), Easter (a hopping bunny that leaves eggs), Valentine's Day, Halloween, birthdays (banners, confetti and balloons with the names). Pick your country's holiday calendar for St. Nicholas, carnival, Mother's Day, Father's Day and St. Martin's Day on the right days, in the Netherlands King's Day and Liberation Day as well, and in Belgium the Flemish Community Day.
-- **Weather**: snow in autumn and winter when it snows or is cold, rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
+- **Weather**: snow in autumn and winter when it snows or is cold (not while it rains), rain, thunder with lightning flashes, and leaves blowing by on a windy autumn day.
 - **Around the house** (all optional): the waste truck in the colour of today's waste (and, if you like, of tomorrow's the evening before), a delivery van that drops a parcel when a package is expected, a postman on a bike dropping a letter when mail is expected, a little robot while your robot vacuum cleans, an ice-cream cart on warm afternoons, and a moon going down at bedtime.
 
 Only one thing passes by at a time, nothing moves while the screen is off, and with *reduce motion* on in your operating system the animations stay away.
@@ -47,7 +47,7 @@ Under **Configure** a menu takes you to one part at a time: *General* (users, da
 - **Screens**: with [Browser Mod](https://github.com/thomasloven/hass-browser_mod) installed, pick the registered browsers that show the effects. This is the way to tell screens apart that share one user. Empty means every screen. Register a screen first in Browser Mod's panel (*Register* on that screen); rename its device in Home Assistant to give it a clear name.
 - **Themes**: which holidays get an animation.
 - **New Year's countdown**: the last ten seconds before midnight count down on screen, then *Happy New Year*. It runs on Home Assistant's clock, so every screen hits zero at the same moment, even a tablet whose own clock is a little off.
-- **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between); the wind speed from which leaves blow by.
+- **Weather**: a weather entity, and optionally an outside temperature sensor; the temperature limits for snow (default: snow below 4 °C, gone above 6 °C, unchanged in between, and no snow while it rains or thunders); the wind speed from which leaves blow by.
 - **Looks**: the robot vacuum (round with a dust trail, with a little face, or with a cat on top) and the carnival float (big nodding head, dancers and confetti, or a small float with a brass band) each come in three looks. Pick one, or *Changing* for a different one each time.
 - **Home**: a sensor with today's waste type, optionally one with tomorrow's, a package sensor, a mail sensor (on, or a count above zero), robot vacuums, the temperature for the ice-cream cart, a bedtime switch and your Christmas tree light.
 - **Times and frequency**: between which times each passer-by comes, and about how often per hour. See [below](#times-and-frequency).

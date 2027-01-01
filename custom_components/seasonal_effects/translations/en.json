@@ -84,7 +84,7 @@
         },
         "data_description": {
           "temperature_entity": "Without it, the temperature of the weather entity is used.",
-          "snow_on_below": "It also snows on screen when the weather entity reports snow or hail."
+          "snow_on_below": "It also snows on screen when the weather entity reports snow or hail, and not when it reports rain or thunder."
         }
       },
       "home": {
